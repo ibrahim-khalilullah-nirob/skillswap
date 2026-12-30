@@ -378,3 +378,111 @@ html[data-layout="vivid"] a{color:var(--accent)}
   .hero-tag{margin:8px 0 16px}
   .hero-points{gap:10px;font-size:1rem}
 }
+
+/* ============================================================
+   Demo design language — গাঢ় teal + হলুদ accent, পুরো app জুড়ে
+   (theme রঙ বদলালে accent-এর সঙ্গে মিলিয়ে বদলায়, হলুদ স্থির)
+   ============================================================ */
+:root{--gold:#ffc531;--gold-soft:#fff3d6;--radius:24px;--pad:20px}
+html[data-scheme="dark"]{--gold-soft:#3a2f10}
+body{background:
+  radial-gradient(900px 500px at 90% -10%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 60%),
+  radial-gradient(650px 420px at -12% 18%,rgba(255,197,49,.20),transparent 60%),
+  linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,var(--bg)),var(--bg) 340px)}
+h2{font-size:1.7rem;font-weight:900;letter-spacing:-.02em}
+h3{font-size:1.28rem;font-weight:900;display:flex;align-items:center;gap:10px}
+h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(255,197,49,.25);flex:none}
+.card{border-color:transparent;border-radius:24px;box-shadow:0 16px 38px rgba(0,60,50,.12),0 3px 10px rgba(0,60,50,.07)}
+html[data-scheme="dark"] .card{border-color:var(--border)}
+.primary-btn{border-radius:16px;padding:14px 20px;letter-spacing:.01em;
+  background:linear-gradient(135deg,var(--accent),var(--accent-dark));
+  box-shadow:0 12px 26px color-mix(in srgb,var(--accent) 42%,transparent)}
+.ghost-btn{border-width:2px;border-radius:16px;padding:11px 17px}
+input,select,textarea{border-color:transparent;background:color-mix(in srgb,var(--accent) 6%,var(--card));border-radius:16px;padding:13px 15px}
+html[data-scheme="dark"] input,html[data-scheme="dark"] select,html[data-scheme="dark"] textarea{border-color:var(--border)}
+input:focus,select:focus,textarea:focus{background:var(--card);border-color:var(--accent)}
+.seg{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--border),0 6px 18px rgba(0,60,50,.07);border-radius:18px}
+.seg-btn{border-radius:13px;font-weight:800}
+.chip{padding:7px 14px}
+.chip.soft{background:var(--gold-soft);color:#8a5c00;border-color:rgba(255,197,49,.55)}
+html[data-scheme="dark"] .chip.soft{color:var(--gold)}
+.badge{padding:3px 11px}
+.badge.sample{background:var(--gold-soft);border-color:rgba(255,197,49,.6);color:#8a5c00}
+html[data-scheme="dark"] .badge.sample{color:var(--gold)}
+
+/* Appbar — demo-র teal panel-এর মতো */
+.appbar{background:linear-gradient(120deg,var(--accent-dark),var(--accent) 70%);border-bottom:none;
+  padding:13px 16px;box-shadow:0 14px 34px color-mix(in srgb,var(--accent-dark) 38%,transparent)}
+.app-title{color:#fff;font-size:1.35rem}
+.appbar .icon-btn{color:#fff}
+.appbar .icon-btn:hover{background:rgba(255,255,255,.16)}
+.appbar .logo.tiny{background:rgba(255,255,255,.18);color:var(--gold);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.credit-pill{background:var(--gold);color:#4a3200;box-shadow:0 8px 20px rgba(255,197,49,.45)}
+.dot-menu{border-radius:20px;border-color:transparent;padding:9px}
+.dot-menu button,.dot-menu a{border-radius:13px;padding:12px 14px;font-weight:700}
+
+/* Top nav — ভাসমান সাদা pill bar */
+.topnav{background:var(--card);width:fit-content;max-width:94vw;margin:16px auto 6px;padding:6px;gap:4px;
+  border-radius:999px;box-shadow:0 14px 34px rgba(0,60,50,.14);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav button{border:none;background:transparent;box-shadow:none;padding:10px 19px;white-space:nowrap}
+.topnav button:hover{background:var(--soft)}
+.topnav button.active{background:linear-gradient(135deg,var(--accent),var(--accent-dark));color:#fff;
+  box-shadow:0 9px 22px color-mix(in srgb,var(--accent) 42%,transparent)}
+.container{max-width:900px}
+.toolbar input{box-shadow:0 10px 26px rgba(0,60,50,.10);padding:14px 20px}
+
+/* Dashboard stat — প্রথমটা teal, বাকি সাদা */
+.stat{border-color:transparent;border-radius:22px;padding:20px 10px;box-shadow:0 14px 32px rgba(0,60,50,.11)}
+html[data-scheme="dark"] .stat{border-color:var(--border)}
+.stat b{font-size:1.8rem;font-weight:900}
+.stat-row .stat:first-child{background:linear-gradient(140deg,var(--accent-dark),var(--accent));color:rgba(255,255,255,.85)}
+.stat-row .stat:first-child b{color:var(--gold)}
+
+/* Ranking / member row */
+.row-card{border-color:transparent;border-radius:22px;box-shadow:0 13px 30px rgba(0,60,50,.10)}
+html[data-scheme="dark"] .row-card{border-color:var(--border)}
+.avatar{box-shadow:0 0 0 3px var(--card),0 0 0 5px rgba(255,197,49,.75)}
+.name-line{font-size:1.05rem}
+.rank-num{font-weight:900}
+.stars{color:#f0a500}
+
+/* Feed */
+.post-box{border-color:transparent;box-shadow:0 14px 32px rgba(0,60,50,.12);padding:14px 20px;font-weight:600}
+.post-type{background:var(--gold-soft);color:#8a5c00;border-color:rgba(255,197,49,.55)}
+html[data-scheme="dark"] .post-type{color:var(--gold)}
+
+/* Community */
+.comm-card{border-color:transparent;border-radius:24px;box-shadow:0 16px 36px rgba(0,60,50,.13)}
+html[data-scheme="dark"] .comm-card{border-color:var(--border)}
+.comm-cover{height:122px;font-size:56px}
+.comm-body{padding:15px 17px;font-size:1.02rem}
+
+/* Wallet */
+.pack{border-color:transparent;border-radius:24px;padding:24px 14px;box-shadow:0 15px 34px rgba(0,60,50,.12)}
+html[data-scheme="dark"] .pack{border-color:var(--border)}
+.pack.active{border-color:var(--gold);background:var(--gold-soft);
+  box-shadow:0 0 0 4px rgba(255,197,49,.35),0 16px 36px rgba(0,60,50,.14)}
+.pack b{font-size:1.75rem;font-weight:900}
+.ledger-item{padding:12px 2px}
+
+/* Modal / settings / toast */
+.modal-card{border-radius:28px;padding:27px}
+.settings-card h4{font-weight:900;font-size:1.02rem;padding-bottom:6px;border-bottom:3px solid rgba(255,197,49,.55);width:fit-content}
+.swatch{border-radius:18px;width:58px;height:58px}
+.layout-row{border-radius:18px;padding:15px;border-width:2px}
+.layout-row.active{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,197,49,.35)}
+.toast{background:linear-gradient(120deg,var(--accent-dark),var(--accent));color:#fff;
+  border:2px solid rgba(255,197,49,.7);padding:14px 26px}
+.match-banner{border:2px solid rgba(255,197,49,.75);border-radius:24px;font-size:1.05rem}
+.auth-card{border-radius:28px}
+.big-btn{border-radius:18px}
+.rate-row button.on{color:#f0a500}
+
+@media(max-width:560px){
+  .topnav{justify-content:flex-start;margin:12px 10px 4px;width:auto}
+  .topnav button{padding:9px 14px}
+  h3{font-size:1.18rem}
+  .stat b{font-size:1.45rem}
+  .comm-cover{height:96px;font-size:44px}
+}
