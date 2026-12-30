@@ -344,6 +344,11 @@ function createProfile(ev) {
     : (state.lang === "bn" ? "স্বাগতম! ৫ credit free পেয়েছো 🎉" : "Welcome! You got 5 free credits 🎉"));
   return false;
 }
+function togglePass(id, btn) {
+  var inp = $(id);
+  if (inp.type === "password") { inp.type = "text"; btn.textContent = "🙈"; }
+  else { inp.type = "password"; btn.textContent = "👁"; }
+}
 function logout() {
   state.me = null; save(); showScreen("loginScreen");
 }
