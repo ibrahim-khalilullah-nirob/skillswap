@@ -403,6 +403,18 @@ function memberRow(m, rank) {
 }
 
 /* ---------- Dashboard ---------- */
+function renderDashSearch() {
+  var q = ($("dashSearch").value || "").trim().toLowerCase().replace(/^@/, "");
+  var box = $("dashSearchResults");
+  if (!q) { box.innerHTML = ""; return; }
+  var all = ranked(allMembers());
+  var hits = all.filter(function (m) {
+    return m.name.toLowerCase().indexOf(q) !== -1 || m.username.toLowerCase().indexOf(q) !== -1;
+  });
+  box.innerHTML = hits.length
+    ? hits.map(function (m) { return memberRow(m, all.indexOf(m) + 1); }).join("")
+    : '<p class="muted">' + (state.lang === "bn" ? "কাউকে পাওয়া গেল না।" : "No one found.") + "</p>";
+}
 function renderDashboard() {
   if (!state.me) return;
   var me = state.me;
@@ -414,6 +426,7 @@ function renderDashboard() {
     '<div class="stat"><b>' + bnNum(me.credits) + "</b>" + (state.lang === "bn" ? "Credit" : "Credits") + "</div>" +
     '<div class="stat"><b>★ ' + bnNum(me.rating.toFixed(1)) + "</b>My Rating</div>" +
     '<div class="stat"><b>#' + bnNum(myRank()) + "</b>My Ranking</div></div></div>";
+  $("dashSearch").placeholder = state.lang === "bn" ? "নাম / @username দিয়ে খুঁজো" : "Search by name / @username";
   $("dashRanking").innerHTML = ranked(allMembers()).slice(0, 5).map(function (m, i) { return memberRow(m, i + 1); }).join("");
   var skill = $("dashSkill").value || SKILLS[0].name;
   var bySkill = ranked(allMembers().filter(function (m) { return m.skills.indexOf(skill) !== -1; }));
