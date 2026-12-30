@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 
@@ -168,10 +168,12 @@
 <!-- ===== মূল App ===== -->
 <div id="app" class="hidden">
   <header class="appbar">
-    <button class="icon-btn" onclick="goBack()" aria-label="Back">←</button>
-    <button class="icon-btn" onclick="goForward()" aria-label="Forward">→</button>
-    <div class="app-title"><span class="logo tiny">⇄</span> SkillSwap</div>
-    <div class="credit-pill" id="creditPill" title="Credit">🪙 ৫</div>
+   <div class="appbar-top">
+    <button class="icon-btn hist-btn" onclick="goBack()" aria-label="Back">←</button>
+    <button class="icon-btn hist-btn" onclick="goForward()" aria-label="Forward">→</button>
+    <div class="app-title"><span class="logo tiny">⇄</span><span class="brand-text"><strong>SkillSwap</strong><small>SDG 17</small></span></div>
+    <span class="logged-badge" id="loggedBadge"></span>
+    <button class="credit-pill" id="creditPill" title="Credit" onclick="showPage('wallet')"></button>
     <button class="icon-btn bell-btn" onclick="showPage('notifications')" aria-label="Notifications">🔔<span id="bellBadge" class="bell-badge hidden">0</span></button>
     <button class="icon-btn" onclick="openSettings()" aria-label="Settings">⚙</button>
     <div class="menu-wrap">
@@ -191,20 +193,21 @@
         <button onclick="logout()" data-i18n="logout">Logout</button>
       </nav>
     </div>
+   </div>
+   <nav class="topnav">
+    <button data-nav="dashboard" onclick="showPage('dashboard')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span data-i18n="dashboard">ড্যাশবোর্ড</span></button>
+    <button data-nav="profile" onclick="showPage('profile')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span data-i18n="profile">প্রোফাইল</span></button>
+    <button data-nav="post" onclick="showPage('post')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span data-i18n="post">পোস্ট</span></button>
+    <button data-nav="community" onclick="showPage('community')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 14.9c2.2.7 3.7 2.4 3.7 5.1"/></svg><span data-i18n="community">কমিউনিটি</span></button>
+    <button data-nav="wallet" onclick="showPage('wallet')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="15" r="1.3" fill="currentColor"/></svg><span data-i18n="wallet">ওয়ালেট</span></button>
+   </nav>
   </header>
-
-  <nav class="topnav">
-    <button data-nav="dashboard" onclick="showPage('dashboard')" data-i18n="dashboard">Dashboard</button>
-    <button data-nav="feed" onclick="showPage('feed')" data-i18n="feed">ফিড</button>
-    <button data-nav="community" onclick="showPage('community')" data-i18n="community">কমিউনিটি</button>
-    <button data-nav="wallet" onclick="showPage('wallet')" data-i18n="wallet">ওয়ালেট</button>
-    <button data-nav="profile" onclick="showPage('profile')" data-i18n="myProfile">আমার Profile</button>
-  </nav>
 
   <main class="container">
     <!-- Dashboard -->
     <section id="page-dashboard" class="page">
             <div class="dash-hero">
+       <div class="dash-hero-grid">
         <div class="dash-hero-text">
           <h2 class="hero-logo">Skill<span>Swap</span></h2>
           <p class="hero-tag" data-i18n="heroTag">সময়ের বদলে সময়।</p>
@@ -222,6 +225,15 @@
             <button class="ghost-btn" onclick="showPage('wallet')" data-i18n="wallet">ওয়ালেট</button>
           </div>
         </div>
+        <div class="swap-visual" aria-hidden="true">
+          <div class="swap-stage">
+            <div class="orbit"><span class="coin-dot" id="coinDot1">৩</span><span class="coin-dot" id="coinDot2">৪</span></div>
+            <div class="person a" id="heroMe"></div>
+            <div class="person b" id="heroBest"></div>
+          </div>
+          <p class="swap-caption" id="heroCaption"></p>
+        </div>
+       </div>
       </div>
       <div id="dashStats" class="dash-stats"></div>
       <div id="dashMe"></div>
@@ -376,6 +388,6 @@
 <!-- Firebase (compat SDK — plain script-এ চলে) -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="script.js?v=7"></script>
+<script src="script.js?v=8"></script>
 </body>
 </html>
