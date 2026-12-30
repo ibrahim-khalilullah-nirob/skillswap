@@ -31,9 +31,35 @@ var SKILLS = [
   { name: "Drawing", bn: "আঁকা", icon: "🎨", grad: "linear-gradient(135deg,#f43f5e,#f59e0b)" },
   { name: "Bangla Typing", bn: "বাংলা টাইপিং", icon: "⌨️", grad: "linear-gradient(135deg,#14b8a6,#3b82f6)" }
 ];
+/* পরিচিত skill-এর বাংলা↔English dictionary: user বাংলায় লিখলেও English mode-এ English দেখাবে, উল্টোটাও */
+var SKILL_DICT = [
+  ["রং করা", "Painting"], ["আঁকা", "Drawing"], ["রান্না", "Cooking"], ["গান", "Singing"],
+  ["নাচ", "Dancing"], ["ছবি তোলা", "Photography"], ["ফটোগ্রাফি", "Photography"],
+  ["ভিডিও এডিটিং", "Video Editing"], ["ইংরেজি", "English Speaking"], ["ইংরেজি বলা", "English Speaking"],
+  ["গিটার", "Guitar"], ["কম্পিউটার", "Computer"], ["প্রোগ্রামিং", "Programming"],
+  ["সেলাই", "Sewing"], ["মেকআপ", "Makeup"], ["খেলা", "Sports"], ["ক্রিকেট", "Cricket"],
+  ["ফুটবল", "Football"], ["গণিত", "Math"], ["পদার্থ", "Physics"], ["রসায়ন", "Chemistry"],
+  ["জীববিজ্ঞান", "Biology"], ["বাংলা টাইপিং", "Bangla Typing"], ["এক্সেল", "Excel"],
+  ["ডিজাইন", "Design"], ["লেখালেখি", "Writing"], ["কবিতা", "Poetry"], ["হস্তশিল্প", "Handicraft"],
+  ["বাগান করা", "Gardening"], ["যোগব্যায়াম", "Yoga"], ["সাঁতার", "Swimming"], ["দাবা", "Chess"],
+  ["আবৃত্তি", "Recitation"], ["অভিনয়", "Acting"], ["মাটির কাজ", "Clay Work"],
+  ["ক্যালিগ্রাফি", "Calligraphy"], ["মেহেদি", "Mehendi"], ["চুল কাটা", "Haircut"],
+  ["ইলেকট্রিক কাজ", "Electric Work"], ["প্লাম্বিং", "Plumbing"], ["ড্রাইভিং", "Driving"],
+  ["সাইকেল মেরামত", "Cycle Repair"]
+];
 function skillLabel(name) {
-  for (var i = 0; i < SKILLS.length; i++) if (SKILLS[i].name === name) return state.lang === "bn" ? SKILLS[i].bn : SKILLS[i].name;
-  return name;
+  if (!name) return name;
+  var trimmed = String(name).trim();
+  for (var i = 0; i < SKILLS.length; i++) {
+    if (SKILLS[i].name === trimmed || SKILLS[i].bn === trimmed)
+      return state.lang === "bn" ? SKILLS[i].bn : SKILLS[i].name;
+  }
+  for (var j = 0; j < SKILL_DICT.length; j++) {
+    if (trimmed === SKILL_DICT[j][0]) return state.lang === "bn" ? SKILL_DICT[j][0] : SKILL_DICT[j][1];
+    if (trimmed.toLowerCase() === SKILL_DICT[j][1].toLowerCase())
+      return state.lang === "bn" ? SKILL_DICT[j][0] : SKILL_DICT[j][1];
+  }
+  return name; // dictionary-তে না থাকলে যেমন লেখা তেমনই
 }
 function skillMeta(name) {
   for (var i = 0; i < SKILLS.length; i++) if (SKILLS[i].name === name) return SKILLS[i];
