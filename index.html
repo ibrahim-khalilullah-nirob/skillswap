@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SkillSwap — সময়ের বদলে সময়</title>
 <meta name="description" content="SkillSwap — teach to earn credits, spend credits to learn. Start with 5 free credits. SDG 17.">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -31,6 +31,19 @@
     <h2>SkillSwap</h2>
     <p class="muted" data-i18n="loginSub">Login করো</p>
 
+    <div class="seg auth-seg" role="tablist">
+      <button id="tabLogin" class="seg-btn active" onclick="setAuthMode('login')" data-i18n="login">লগইন</button>
+      <button id="tabSignup" class="seg-btn" onclick="setAuthMode('signup')" data-i18n="signup">সাইন আপ</button>
+    </div>
+
+    <!-- Log in: আগে account থাকলে শুধু username + password -->
+    <form id="loginForm" class="form" onsubmit="return doAccountLogin(event)">
+      <label><span data-i18n="username">Username</span><input id="loginUsername" required placeholder="nirob.tss" autocomplete="username"></label>
+      <label><span data-i18n="password">Password</span><span class="pass-wrap"><input id="loginPass" type="password" required placeholder="••••••" autocomplete="current-password"><button type="button" class="eye-btn" onclick="togglePass('loginPass',this)" aria-label="Show password">👁</button></span></label>
+      <button class="primary-btn" type="submit" data-i18n="login">লগইন</button>
+    </form>
+
+    <div id="signupArea" class="hidden">
     <div class="seg" role="tablist">
       <button id="tabStudent" class="seg-btn active" onclick="setLoginType('student')">Student Profile</button>
       <button id="tabGeneral" class="seg-btn" onclick="setLoginType('general')">General Profile</button>
@@ -56,14 +69,14 @@
         <select id="liBatch"><option>2022</option><option>2023</option><option selected>2024</option><option>2025</option><option>2026</option></select></label>
       <label>ID<input id="liId" required placeholder="Student ID"></label>
       <label><span data-i18n="password">Password</span><span class="pass-wrap"><input id="liPass" type="password" required placeholder="••••••"><button type="button" class="eye-btn" onclick="togglePass('liPass',this)" aria-label="Show password">👁</button></span></label>
-      <button class="primary-btn" type="submit" data-i18n="login">Login</button>
+      <button class="primary-btn" type="submit" data-i18n="signup">সাইন আপ</button>
     </form>
 
     <!-- General + password -->
     <form id="generalForm" class="form hidden" onsubmit="return doLogin(event)">
       <label><span data-i18n="mobile">Mobile নম্বর</span><input id="lgMobile" required inputmode="numeric" placeholder="01XXXXXXXXX"></label>
       <label><span data-i18n="password">Password</span><span class="pass-wrap"><input id="lgPass" type="password" required placeholder="••••••"><button type="button" class="eye-btn" onclick="togglePass('lgPass',this)" aria-label="Show password">👁</button></span></label>
-      <button class="primary-btn" type="submit" data-i18n="login">Login</button>
+      <button class="primary-btn" type="submit" data-i18n="signup">সাইন আপ</button>
     </form>
 
     <!-- OTP -->
@@ -72,9 +85,10 @@
       <button class="ghost-btn" type="button" onclick="sendOtp()" data-i18n="sendOtp">OTP পাঠাও</button>
       <p id="otpHint" class="hint hidden"></p>
       <label>OTP code<input id="otpCode" inputmode="numeric" placeholder="6 সংখ্যার code"></label>
-      <button class="primary-btn" type="submit" data-i18n="login">Login</button>
+      <button class="primary-btn" type="submit" data-i18n="signup">সাইন আপ</button>
     </form>
-    <p class="hint" data-i18n="demoHint">Demo account: যেকোনো তথ্য দিয়ে ঢোকা যায়।</p>
+    </div>
+    <p class="hint" data-i18n="demoHint">আগে account থাকলে লগইন করো, নতুন হলে সাইন আপ।</p>
   </div>
 </section>
 
@@ -95,6 +109,7 @@
       </div>
       <label><span data-i18n="name">নাম</span><input id="cpName" required></label>
       <label>Username<input id="cpUsername" required placeholder="nirob.tss" pattern="[a-zA-Z0-9._]+"></label>
+      <label id="cpPassWrap" class="hidden"><span data-i18n="password">Password</span><span class="pass-wrap"><input id="cpPass" type="password" placeholder="••••••" autocomplete="new-password"><button type="button" class="eye-btn" onclick="togglePass('cpPass',this)" aria-label="Show password">👁</button></span></label>
       <div id="cpStudentFields">
         <label><span data-i18n="institution">প্রতিষ্ঠান</span><input id="cpInst" readonly></label>
         <div class="two-col">
@@ -302,6 +317,6 @@
 <!-- Firebase (compat SDK — plain script-এ চলে) -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="script.js?v=3"></script>
+<script src="script.js?v=4"></script>
 </body>
 </html>
