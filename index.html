@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 
@@ -70,12 +70,12 @@
 
     <div id="signupArea" class="hidden">
     <div class="seg" role="tablist">
-      <button id="tabStudent" class="seg-btn active" onclick="setLoginType('student')">Student Profile</button>
-      <button id="tabGeneral" class="seg-btn" onclick="setLoginType('general')">General Profile</button>
+      <button id="tabStudent" class="seg-btn active" onclick="setLoginType('student')" data-i18n="studentProfile">শিক্ষার্থী প্রোফাইল</button>
+      <button id="tabGeneral" class="seg-btn" onclick="setLoginType('general')" data-i18n="generalProfile">সাধারণ প্রোফাইল</button>
     </div>
     <div class="seg small-seg">
       <button id="tabPass" class="seg-btn active" onclick="setLoginMethod('pass')" data-i18n="password">Password</button>
-      <button id="tabOtp" class="seg-btn" onclick="setLoginMethod('otp')">Mobile OTP</button>
+      <button id="tabOtp" class="seg-btn" onclick="setLoginMethod('otp')" data-i18n="mobileOtp">মোবাইল OTP</button>
     </div>
 
     <!-- Student + password -->
@@ -109,7 +109,7 @@
       <label><span data-i18n="mobile">Mobile নম্বর</span><input id="otpMobile" inputmode="numeric" placeholder="01XXXXXXXXX"></label>
       <button class="ghost-btn" type="button" onclick="sendOtp()" data-i18n="sendOtp">OTP পাঠাও</button>
       <p id="otpHint" class="hint hidden"></p>
-      <label>OTP code<input id="otpCode" inputmode="numeric" placeholder="6 সংখ্যার code" data-ph-bn="6 সংখ্যার code" data-ph-en="6-digit code"></label>
+      <label><span data-i18n="otpCode">OTP কোড</span><input id="otpCode" inputmode="numeric" placeholder="6 সংখ্যার code" data-ph-bn="6 সংখ্যার code" data-ph-en="6-digit code"></label>
       <button class="primary-btn" type="submit" data-i18n="signup">সাইন আপ</button>
     </form>
     </div>
@@ -134,13 +134,13 @@
           <input id="cpPhoto" type="file" accept="image/*" hidden onchange="previewPhoto(event)"></label>
       </div>
       <label><span data-i18n="name">নাম</span><input id="cpName" required></label>
-      <label>Username<input id="cpUsername" required placeholder="nirob.tss" pattern="[a-zA-Z0-9._]+"></label>
+      <label><span data-i18n="username">ইউজারনেম</span><input id="cpUsername" required placeholder="nirob.tss" pattern="[a-zA-Z0-9._]+"></label>
       <label id="cpPassWrap" class="hidden"><span data-i18n="password">Password</span><span class="pass-wrap"><input id="cpPass" type="password" placeholder="••••••" autocomplete="new-password"><button type="button" class="eye-btn" onclick="togglePass('cpPass',this)" aria-label="Show password">👁</button></span></label>
       <div id="cpStudentFields">
-        <label><span data-i18n="institution">প্রতিষ্ঠান</span><input id="cpInst" readonly></label>
+        <label><span data-i18n="institution">প্রতিষ্ঠান</span><input id="cpInst"></label>
         <div class="two-col">
-          <label><span data-i18n="dept">বিভাগ</span><input id="cpDept" readonly></label>
-          <label><span data-i18n="batch">ব্যাচ</span><input id="cpBatch" readonly></label>
+          <label><span data-i18n="dept">বিভাগ</span><input id="cpDept"></label>
+          <label><span data-i18n="batch">ব্যাচ</span><input id="cpBatch"></label>
         </div>
       </div>
       <div id="cpGeneralFields" class="hidden">
@@ -179,15 +179,15 @@
       <nav id="dotMenu" class="dot-menu hidden">
         <button onclick="showPage('dashboard')" data-i18n="dashboard">Dashboard</button>
         <button onclick="showPage('ranking')" data-i18n="ranking">Ranking</button>
-        <button onclick="showPage('feed')">Feed</button>
+        <button onclick="showPage('feed')" data-i18n="feed">ফিড</button>
         <button onclick="showPage('post')" data-i18n="post">Post</button>
-        <button onclick="showPage('community')">Skill Community</button>
+        <button onclick="showPage('community')" data-i18n="skillCommunity">স্কিল কমিউনিটি</button>
         <button onclick="showPage('members')" data-i18n="members">সদস্য / Match</button>
         <button onclick="showPage('notifications')" data-i18n="notifications">Notification</button>
         <button onclick="showPage('sessions')" data-i18n="sessions">আমার Session</button>
-        <button onclick="showPage('wallet')">Wallet</button>
+        <button onclick="showPage('wallet')" data-i18n="wallet">ওয়ালেট</button>
         <button onclick="showPage('profile')" data-i18n="myProfile">আমার Profile</button>
-        <a href="docs.html" target="_blank" rel="noopener">Docs</a>
+        <a href="docs.html" target="_blank" rel="noopener" data-i18n="docs">ডকস</a>
         <button onclick="logout()" data-i18n="logout">Logout</button>
       </nav>
     </div>
@@ -195,15 +195,35 @@
 
   <nav class="topnav">
     <button data-nav="dashboard" onclick="showPage('dashboard')" data-i18n="dashboard">Dashboard</button>
-    <button data-nav="feed" onclick="showPage('feed')">Feed</button>
-    <button data-nav="community" onclick="showPage('community')">Community</button>
-    <button data-nav="wallet" onclick="showPage('wallet')">Wallet</button>
+    <button data-nav="feed" onclick="showPage('feed')" data-i18n="feed">ফিড</button>
+    <button data-nav="community" onclick="showPage('community')" data-i18n="community">কমিউনিটি</button>
+    <button data-nav="wallet" onclick="showPage('wallet')" data-i18n="wallet">ওয়ালেট</button>
     <button data-nav="profile" onclick="showPage('profile')" data-i18n="myProfile">আমার Profile</button>
   </nav>
 
   <main class="container">
     <!-- Dashboard -->
     <section id="page-dashboard" class="page">
+            <div class="dash-hero">
+        <div class="dash-hero-text">
+          <h2 class="hero-logo">Skill<span>Swap</span></h2>
+          <p class="hero-tag" data-i18n="heroTag">সময়ের বদলে সময়।</p>
+          <ul class="hero-points">
+            <li data-i18n="dashPoint1">র‍্যাঙ্কিং — গড় রেটিং অনুযায়ী</li>
+            <li data-i18n="dashPoint2">ফিড — পছন্দের স্কিল বেছে নাও</li>
+            <li data-i18n="dashPoint3">কমিউনিটি — প্রতিটা স্কিলের জন্য একটা</li>
+            <li data-i18n="dashPoint4">শেখাও, credit আয় করো · শেখো, credit খরচ করো</li>
+            <li data-i18n="dashPoint5">গোপন রেটিং · swap-এর পরেই WhatsApp</li>
+          </ul>
+          <div class="btn-row dash-hero-btns">
+            <button class="primary-btn" onclick="showPage('ranking')" data-i18n="ranking">র‍্যাঙ্কিং</button>
+            <button class="ghost-btn" onclick="showPage('members')" data-i18n="match">ম্যাচ</button>
+            <button class="ghost-btn" onclick="showPage('community')" data-i18n="community">কমিউনিটি</button>
+            <button class="ghost-btn" onclick="showPage('wallet')" data-i18n="wallet">ওয়ালেট</button>
+          </div>
+        </div>
+      </div>
+      <div id="dashStats" class="dash-stats"></div>
       <div id="dashMe"></div>
       <div class="toolbar"><input id="dashSearch" type="search" placeholder="নাম / @username দিয়ে খুঁজো" data-ph-bn="নাম / @username দিয়ে খুঁজো" data-ph-en="Search by name / @username" oninput="renderDashSearch()"></div>
       <div id="dashSearchResults"></div>
@@ -240,7 +260,7 @@
     <!-- Feed -->
     <section id="page-feed" class="page hidden">
       <div class="toolbar spread">
-        <h3>Feed</h3>
+        <h3 data-i18n="feed">ফিড</h3>
         <button class="ghost-btn" onclick="refreshFeed()">↻ <span data-i18n="refresh">Refresh</span></button>
       </div>
       <div class="card post-box" onclick="showPage('post')">
@@ -260,7 +280,7 @@
             <option value="learn" data-bn="শিখতে চাই" data-en="Want to learn">শিখতে চাই</option>
             <option value="teach" data-bn="শেখাতে চাই" data-en="Want to teach">শেখাতে চাই</option>
           </select></label>
-        <label>Skill<select id="postSkill"></select></label>
+        <label><span data-i18n="skill">স্কিল</span><select id="postSkill"></select></label>
         <label><span data-i18n="details">Details</span>
           <textarea id="postText" rows="3" required placeholder="সব details দিয়ে লেখো…" data-ph-bn="সব details দিয়ে লেখো…" data-ph-en="Write with all the details…"></textarea></label>
         <p id="postCommunityHint" class="hint hidden"></p>
@@ -270,7 +290,7 @@
 
     <!-- Community -->
     <section id="page-community" class="page hidden">
-      <h3>Skill Community</h3>
+      <h3 data-i18n="skillCommunity">স্কিল কমিউনিটি</h3>
       <div id="communityGrid" class="grid"></div>
       <div id="communityDetail" class="hidden"></div>
     </section>
@@ -310,7 +330,7 @@
 
     <!-- Wallet -->
     <section id="page-wallet" class="page hidden">
-      <h3>Wallet</h3>
+      <h3 data-i18n="wallet">ওয়ালেট</h3>
       <div id="walletBox"></div>
     </section>
 
@@ -332,7 +352,7 @@
 <!-- ===== Settings ===== -->
 <div id="settingsModal" class="modal hidden" onclick="if(event.target===this)closeSettings()">
   <div class="modal-card settings-card">
-    <div class="spread"><h3>⚙ Settings</h3><button class="icon-btn" onclick="closeSettings()">✕</button></div>
+    <div class="spread"><h3>⚙ <span data-i18n="settings">সেটিংস</span></h3><button class="icon-btn" onclick="closeSettings()">✕</button></div>
     <h4 data-i18n="language">ভাষা · Language</h4>
     <div class="seg">
       <button id="setLangBn" class="seg-btn" onclick="setLang('bn')">বাংলা</button>
@@ -356,6 +376,6 @@
 <!-- Firebase (compat SDK — plain script-এ চলে) -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="script.js?v=6"></script>
+<script src="script.js?v=7"></script>
 </body>
 </html>
