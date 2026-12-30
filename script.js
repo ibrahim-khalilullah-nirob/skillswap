@@ -135,6 +135,17 @@ function avatarHtml(m, cls) {
   return '<span class="avatar ' + (cls || "") + '" style="display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-weight:800;font-size:1.2rem">' + initials + "</span>";
 }
 function costFor(rating) { return rating >= 4.5 ? 4 : rating >= 4 ? 3 : 2; } // 5★=4, 4★=3, 3★=2 credit
+/* Credit নিয়ম: যে শিখবে সে দাম দেবে, যে শেখাবে সে অর্ধেক পাবে,
+   platform মাঝখান থেকে ৫০% রাখবে। Swap-এ দুজনেই দুজনকে শেখায়,
+   তাই প্রত্যেকে দাম দিয়ে অর্ধেক ফেরত পায় — net কাটে দামের অর্ধেক। */
+function netFor(cost) { return cost / 2; }
+function roundCredit(n) { return Math.round(n * 100) / 100; }
+function swapLedgerText(name, cost) {
+  var half = netFor(cost);
+  return state.lang === "bn"
+    ? "Swap — " + name + " · শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(half) + ", net −" + bnNum(half)
+    : "Swap — " + name + " · Learning −" + cost + ", teaching +" + half + ", net −" + half;
+}
 function bandOf(rating) { return rating <= 0 ? 0 : rating >= 4.5 ? 5 : rating >= 4 ? 4 : 3; } // rating না থাকলে কোনো star band নয়
 
 /* গোপন rating event থেকে প্রতিটা আসল user-এর গড় rating হিসাব */
@@ -734,15 +745,15 @@ function requestSwap(partnerId) {
   var partner = memberById(partnerId);
   if (!partner || partner.id === state.me.id) return;
   var cost = costFor(partner.rating);
-  if (state.me.credits < cost) {
+  if (state.me.credits < netFor(cost)) {
     toast(state.lang === "bn" ? "Credit কম আছে — Wallet থেকে credit কেনো" : "Not enough credits — buy some in Wallet");
     closeProfile(); showPage("wallet"); return;
   }
-  // দুই পক্ষের credit কাটে
-  state.me.credits -= cost;
+  // net অর্ধেক কাটে: শেখার খরচ −দাম, শেখানো আয় +অর্ধেক, platform ৫০%
+  state.me.credits = roundCredit(state.me.credits - netFor(cost));
   if (partner.sample) {
     var o = state.overrides[partner.id] || {};
-    o.credits = Math.max(0, (o.credits != null ? o.credits : partner.credits) - cost);
+    o.credits = Math.max(0, roundCredit((o.credits != null ? o.credits : partner.credits) - netFor(cost)));
     state.overrides[partner.id] = o;
   }
   var session = {
@@ -751,18 +762,18 @@ function requestSwap(partnerId) {
     status: "active", time: Date.now(), rated: 0
   };
   state.sessions.unshift(session);
-  state.ledger.unshift({ text: (state.lang === "bn" ? "Swap — " : "Swap — ") + partner.name, amount: -cost, time: Date.now() });
+  state.ledger.unshift({ text: swapLedgerText(partner.name, cost), amount: -netFor(cost), time: Date.now() });
   save(); saveProfileToCloud(state.me); saveSwapToCloud(session);
   closeProfile(); showPage("sessions");
   toast(state.lang === "bn"
-    ? "Swap নিশ্চিত! দুজনেরই " + bnNum(cost) + " credit কেটেছে, WhatsApp unlock হয়েছে"
-    : "Swap confirmed! " + cost + " credits deducted from both, WhatsApp unlocked");
+    ? "Swap নিশ্চিত! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + " — net −" + bnNum(netFor(cost)) + " credit, WhatsApp unlock"
+    : "Swap confirmed! Learning −" + cost + ", teaching +" + netFor(cost) + " — net −" + netFor(cost) + " credits, WhatsApp unlocked");
 }
 
 
 /* ---------- আগ্রহ / Notification / Accept ----------
    নিয়ম: আগ্রহ পাঠালে credit কাটে না। মালিক profile দেখে accept করলেই
-   দুই পক্ষের credit কাটে, WhatsApp unlock হয়, session তৈরি হয়। */
+   দুই পক্ষের net অর্ধেক credit কাটে (platform ৫০% রাখে), WhatsApp unlock হয়। */
 function allInterests() {
   var seen = {}, out = [];
   state.interests.concat(state.remoteInterests).forEach(function (x) {
@@ -823,26 +834,26 @@ function sampleAccept(id) {
   var partner = memberByUsername(it.toUsername);
   if (!partner) return;
   var cost = costFor(partner.rating);
-  if (state.me.credits < cost) {
+  if (state.me.credits < netFor(cost)) {
     toast(state.lang === "bn" ? "Credit কম — নমুনা swap accept করা গেলো না, Wallet থেকে credit কেনো"
       : "Not enough credits — sample swap could not be accepted, buy credits in Wallet");
     return;
   }
   it.status = "accepted"; it.cost = cost;
-  state.me.credits -= cost;
+  state.me.credits = roundCredit(state.me.credits - netFor(cost));
   var o = state.overrides[partner.id] || {};
-  o.credits = Math.max(0, (o.credits != null ? o.credits : partner.credits) - cost);
+  o.credits = Math.max(0, roundCredit((o.credits != null ? o.credits : partner.credits) - netFor(cost)));
   state.overrides[partner.id] = o;
   state.sessions.unshift({
     id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
     partnerUsername: partner.username, skill: it.skill, cost: cost,
     status: "active", time: Date.now(), rated: 0
   });
-  state.ledger.unshift({ text: "Swap — " + partner.name, amount: -cost, time: Date.now() });
+  state.ledger.unshift({ text: swapLedgerText(partner.name, cost), amount: -netFor(cost), time: Date.now() });
   save(); saveProfileToCloud(state.me); saveInterestToCloud(it); renderAll();
   toast(state.lang === "bn"
-    ? "🔔 " + partner.name + " (নমুনা) তোমার আগ্রহ accept করেছে! দুজনেরই " + bnNum(cost) + " credit কেটেছে, WhatsApp unlock"
-    : "🔔 " + partner.name + " (Sample) accepted your interest! " + cost + " credits deducted from both, WhatsApp unlocked");
+    ? "🔔 " + partner.name + " (নমুনা) accept করেছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", WhatsApp unlock"
+    : "🔔 " + partner.name + " (Sample) accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", WhatsApp unlocked");
 }
 function acceptInterest(id) {
   var it = allInterests().filter(function (x) { return x.id === id; })[0];
@@ -850,16 +861,16 @@ function acceptInterest(id) {
   var partner = memberByUsername(it.fromUsername) ||
     { id: "r-" + it.fromUsername, name: it.fromName, username: it.fromUsername, rating: 4, credits: 0, skills: [], photo: "" };
   var cost = costFor(partner.rating || 4);
-  if (state.me.credits < cost) {
+  if (state.me.credits < netFor(cost)) {
     toast(state.lang === "bn" ? "Credit কম আছে — accept করা যাবে না, Wallet থেকে credit কেনো"
       : "Not enough credits — cannot accept, buy credits in Wallet");
     showPage("wallet"); return;
   }
   it.status = "accepted"; it.cost = cost;
-  state.me.credits -= cost;
+  state.me.credits = roundCredit(state.me.credits - netFor(cost));
   if (partner.sample) {
     var o = state.overrides[partner.id] || {};
-    o.credits = Math.max(0, (o.credits != null ? o.credits : partner.credits) - cost);
+    o.credits = Math.max(0, roundCredit((o.credits != null ? o.credits : partner.credits) - netFor(cost)));
     state.overrides[partner.id] = o;
   }
   var local = state.interests.filter(function (x) { return x.id === id; })[0];
@@ -869,12 +880,12 @@ function acceptInterest(id) {
     partnerUsername: partner.username, skill: it.skill, cost: cost,
     status: "active", time: Date.now(), rated: 0
   });
-  state.ledger.unshift({ text: "Swap — " + partner.name, amount: -cost, time: Date.now() });
+  state.ledger.unshift({ text: swapLedgerText(partner.name, cost), amount: -netFor(cost), time: Date.now() });
   save(); saveProfileToCloud(state.me); saveInterestToCloud(it); renderAll();
   showPage("sessions");
   toast(state.lang === "bn"
-    ? "Swap accept হয়েছে! দুজনেরই " + bnNum(cost) + " credit কেটেছে, WhatsApp unlock হয়েছে"
-    : "Swap accepted! " + cost + " credits deducted from both, WhatsApp unlocked");
+    ? "Swap accept হয়েছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", WhatsApp unlock"
+    : "Swap accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", WhatsApp unlocked");
 }
 function declineInterest(id) {
   var it = allInterests().filter(function (x) { return x.id === id; })[0];
@@ -896,20 +907,20 @@ function applyAcceptedInterests() {
       state.appliedInterests.push(it.id); changed = true; return;
     }
     var cost = it.cost || 3;
-    if (state.me.credits < cost) return; // credit এলে পরের load-এ বসবে
+    if (state.me.credits < netFor(cost)) return; // credit এলে পরের load-এ বসবে
     var partner = memberByUsername(it.toUsername) ||
       { id: "r-" + it.toUsername, name: it.toName, username: it.toUsername, skills: [], photo: "" };
-    state.me.credits -= cost;
+    state.me.credits = roundCredit(state.me.credits - netFor(cost));
     state.sessions.unshift({
       id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
       partnerUsername: partner.username, skill: it.skill, cost: cost,
       status: "active", time: Date.now(), rated: 0
     });
-    state.ledger.unshift({ text: "Swap — " + partner.name, amount: -cost, time: Date.now() });
+    state.ledger.unshift({ text: swapLedgerText(partner.name, cost), amount: -netFor(cost), time: Date.now() });
     state.appliedInterests.push(it.id); changed = true;
     toast(state.lang === "bn"
-      ? "🔔 " + partner.name + " তোমার আগ্রহ accept করেছে! " + bnNum(cost) + " credit কেটেছে, WhatsApp unlock"
-      : "🔔 " + partner.name + " accepted your interest! " + cost + " credits deducted, WhatsApp unlocked");
+      ? "🔔 " + partner.name + " accept করেছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", WhatsApp unlock"
+      : "🔔 " + partner.name + " accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", WhatsApp unlocked");
   });
   if (changed) { save(); saveProfileToCloud(state.me); if (state.me) renderAll(); }
 }
@@ -934,8 +945,8 @@ function renderNotifications() {
       (it.sample ? ' <span class="badge sample">' + (bn ? "নমুনা" : "Sample") + "</span>" : "") + "</div>" +
       '<div class="muted">' + (bn ? "তোমার post-এ আগ্রহী" : "Interested in your post") + " · " + esc(skillLabel(it.skill)) + "</div></div></div>" +
       '<p class="hint">' + (bn
-        ? "Profile দেখে ভালো লাগলে accept করো। Accept করলেই দুই পক্ষের " + bnNum(cost) + " credit কাটবে, তার আগে নয়।"
-        : "View the profile first. Accepting deducts " + cost + " credits from both sides — not before.") + "</p>" +
+        ? "Profile দেখে ভালো লাগলে accept করো। Accept করলে শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + " (platform ৫০% রাখে), net −" + bnNum(netFor(cost)) + " — তার আগে কিছু কাটবে না।"
+        : "View the profile first. On accept: learning −" + cost + ", teaching +" + netFor(cost) + " (platform keeps 50%), net −" + netFor(cost) + " — nothing before that.") + "</p>" +
       '<div class="btn-row"><button class="ghost-btn" onclick="openProfile(\'' + from.id + '\')">' + (bn ? "Profile দেখো" : "View profile") + "</button>" +
       '<button class="primary-btn" onclick="acceptInterest(\'' + it.id + '\')">' + (bn ? "✓ Swap accept করো" : "✓ Accept swap") + "</button>" +
       '<button class="ghost-btn" onclick="declineInterest(\'' + it.id + '\')">' + (bn ? "বাদ দাও" : "Decline") + "</button></div></div>";
@@ -1045,8 +1056,8 @@ function openProfile(id) {
     (state.me && id !== state.me.id
       ? '<div class="btn-row">' + interestButton(m, null, true) + "</div>" +
         '<p class="hint">' + (state.lang === "bn"
-          ? "আগ্রহ পাঠালে ওর কাছে notification যাবে। ও accept করলেই দুই পক্ষের " + bnNum(cost) + " credit কাটবে, তার আগে নয়।"
-          : "Sending interest notifies them. Credits (" + cost + " from both sides) are deducted only if they accept.") + "</p>"
+          ? "আগ্রহ পাঠালে notification যাবে। ও accept করলে শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + " (platform ৫০% রাখে), net −" + bnNum(netFor(cost)) + " — তার আগে নয়।"
+          : "Sending interest notifies them. On accept: learning −" + cost + ", teaching +" + netFor(cost) + " (platform keeps 50%), net −" + netFor(cost) + " — not before.") + "</p>"
       : "");
   $("profileModal").classList.remove("hidden");
 }
