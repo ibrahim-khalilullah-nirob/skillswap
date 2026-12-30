@@ -897,3 +897,9 @@ html[data-layout="normal"] .topnav{border-radius:0}
   font-size:1.05rem;font-weight:900;border-radius:16px;position:relative;z-index:2;
   box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 40%,transparent)}
 @media(max-width:560px){.edit-profile-btn{min-height:54px;font-size:1rem;padding:14px 12px}}
+
+/* wallet — শিক্ষার্থীদের বিশেষ দাম */
+.student-price{display:inline-block;margin:0 0 10px;padding:6px 14px;border-radius:999px;background:#e8f7ee;color:#0b6b3a;font-weight:700;font-size:.92rem}
+html[data-scheme="dark"] .student-price{background:#123324;color:#7fe3ab}
+.pack .old-price{text-decoration:line-through;opacity:.55;font-size:.88em}
+.pack .pack-price{font-weight:800}
