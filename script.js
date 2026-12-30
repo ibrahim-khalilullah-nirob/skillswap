@@ -66,11 +66,11 @@ function skillMeta(name) {
   return { icon: "✨", grad: "linear-gradient(135deg,#0e9f6e,#3b82f6)" };
 }
 
-/* Community cover: আসল ছবি, না এলে gradient+icon fallback */
+/* Community cover: শুধু আসল ছবি, emoji/icon badge নয় (ছবি না এলে gradient) */
 function coverHtml(meta, extraStyle) {
   return '<div class="comm-cover" style="background:' + meta.grad + (extraStyle || "") + '">' +
     (meta.img ? '<img class="comm-img" src="' + meta.img + '" alt="" loading="lazy" onerror="this.remove()">' : "") +
-    '<span class="comm-icon">' + meta.icon + "</span></div>";
+    "</div>";
 }
 
 /* ---------- নমুনা সদস্য (সব জায়গায় "নমুনা" লেবেল) ---------- */
@@ -189,7 +189,7 @@ function toast(msg) {
   clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.add("hidden"); }, 3200);
 }
 function avatarHtml(m, cls) {
-  if (m.photo) return '<img class="avatar ' + (cls || "") + '" src="' + m.photo + '" alt="">';
+  if (m.photo) return '<img class="avatar ' + (cls || "") + '" src="' + esc(m.photo) + '" alt="">';
   var initials = esc((m.name || "?").trim().charAt(0));
   return '<span class="avatar ' + (cls || "") + '" style="display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-weight:800;font-size:1.2rem">' + initials + "</span>";
 }
@@ -381,6 +381,14 @@ function finishAccountLogin(profile, localPhoto) {
   me.photo = localPhoto || me.photo || "";
   if (!me.referral) me.referral = makeReferralCode();
   state.me = me; save(); enterApp();
+  if (me.photo && (!profile.photo || me.photo.length > 700000)) {
+    // আগের বড়/local ছবি ছোট করে cloud-এ তুলি, যাতে অন্যরাও দেখতে পায়
+    shrinkPhoto(me.photo, function (small) {
+      if (small && state.me && state.me.username === me.username) {
+        state.me.photo = small; save(); saveProfileToCloud(state.me); renderAll();
+      }
+    });
+  }
   toast(state.lang === "bn" ? "আবার স্বাগতম, " + me.name + "! 👋" : "Welcome back, " + me.name + "! 👋");
 }
 function normMobile(s) {
@@ -521,11 +529,32 @@ function gotoCreateProfile() {
   $("cpPass").required = !info.pass;
   showScreen("profileScreen");
 }
+/* Profile ছবি 256px বর্গ করে JPEG-এ ছোট করি, যাতে Firestore-এ save হয়ে
+   অন্য phone থেকেও সবাই ছবিটা দেখতে পায় (বড় ছবি cloud-এ উঠত না) */
+function shrinkPhoto(dataUrl, done) {
+  if (!dataUrl || String(dataUrl).indexOf("data:image") !== 0) { done(dataUrl || ""); return; }
+  var img = new Image();
+  img.onload = function () {
+    try {
+      var size = 256, side = Math.min(img.width, img.height);
+      var canvas = document.createElement("canvas");
+      canvas.width = size; canvas.height = size;
+      canvas.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+      done(canvas.toDataURL("image/jpeg", 0.82));
+    } catch (e) { done(dataUrl.length < 200000 ? dataUrl : ""); }
+  };
+  img.onerror = function () { done(""); };
+  img.src = dataUrl;
+}
 function previewPhoto(ev) {
   var file = ev.target.files && ev.target.files[0];
   if (!file) return;
   var reader = new FileReader();
-  reader.onload = function () { state.photoData = reader.result; $("photoPreview").src = reader.result; };
+  reader.onload = function () {
+    shrinkPhoto(reader.result, function (small) {
+      state.photoData = small; if (small) $("photoPreview").src = small;
+    });
+  };
   reader.readAsDataURL(file);
 }
 function skillSelectChanged() {
@@ -653,7 +682,10 @@ function logout() {
 /* ---------- Firestore-এ save/load (ব্যর্থ হলে চুপচাপ local) ---------- */
 function saveProfileToCloud(me) {
   if (!db) return;
-  var data = Object.assign({}, me); delete data.photo; // ছবি বড়, cloud-এ নয়
+  var data = Object.assign({}, me);
+  // ছোট করা ছবি (256px JPEG) cloud-এ যাবে, সবাই দেখতে পাবে;
+  // কোনোভাবে অতিরিক্ত বড় হলে শুধু ছবিটা বাদ, বাকি profile save আটকাবে না
+  if (!data.photo || String(data.photo).length > 700000) delete data.photo;
   db.collection("profiles").doc(me.username).set(data).catch(function () {});
 }
 function savePostToCloud(post) {
@@ -1162,7 +1194,8 @@ function renderSessions() {
     return;
   }
   $("sessionList").innerHTML = state.sessions.map(function (s) {
-    var partner = memberById(s.partnerId) || { name: s.partnerName, username: s.partnerUsername, whatsapp: "", skills: [], photo: "" };
+    var partner = memberById(s.partnerId) || memberByUsername(s.partnerUsername) ||
+      { name: s.partnerName, username: s.partnerUsername, whatsapp: "", skills: [], photo: "" };
     var wa = partner.whatsapp
       ? '<a class="ghost-btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/88' + esc(partner.whatsapp) + '">💬 WhatsApp: ' + esc(partner.whatsapp) + "</a>"
       : "";
