@@ -105,8 +105,8 @@ var SAMPLE_POSTS = [
 
 /* ---------- ভাষা (বাংলা / English) ---------- */
 var I18N = {
-  bn: { heroTag: "সময়ের বদলে সময়।", hero1: "শেখাও → credit আয়", hero2: "শেখো → credit খরচ", hero3: "গোপন রেটিং", dashPoint1: "র‍্যাঙ্কিং — গড় রেটিং অনুযায়ী", dashPoint2: "ফিড — পছন্দের স্কিল বেছে নাও", dashPoint3: "কমিউনিটি — প্রতিটা স্কিলের জন্য একটা", dashPoint4: "শেখালে credit বাড়ে · শিখলে খরচ · platform ৫০% রাখে", dashPoint5: "গোপন রেটিং · swap-এর পরেই WhatsApp", loginSub: "স্বাগতম", signup: "সাইন আপ", username: "ইউজারনেম", usernameOrMobile: "ইউজারনেম / মোবাইল নম্বর", password: "পাসওয়ার্ড", name: "নাম", institution: "প্রতিষ্ঠান", dept: "বিভাগ", batch: "ব্যাচ", mobile: "মোবাইল নম্বর", login: "লগইন", sendOtp: "OTP পাঠাও", demoHint: "আগে অ্যাকাউন্ট থাকলে লগইন করো, নতুন হলে সাইন আপ।", createProfile: "প্রোফাইল তৈরি করো", cp1: "নতুন অ্যাকাউন্টে ৫ credit ফ্রি", cp2: "রেফারেল কোড দিলে দুজনেই +৫ credit", cp3: "WhatsApp নম্বর গোপন থাকবে, swap-এর পরেই দেখা যাবে", addPhoto: "প্রোফাইল ছবি দাও", profession: "পেশা", district: "জেলা", mySkills: "আমার স্কিল", writeSkill: "নিজের স্কিল লেখো", addSkill: "+ স্কিল যোগ করো", referral: "রেফারেল কোড (থাকলে)", dashboard: "ড্যাশবোর্ড", profile: "প্রোফাইল", creditsWord: "ক্রেডিট", loggedIn: "লগইন:", you: "তুমি", swapCaption: "Swap: <b>দুজনেই Credit দেয়</b>", ranking: "র‍্যাঙ্কিং", post: "পোস্ট", feed: "ফিড", community: "কমিউনিটি", skillCommunity: "স্কিল কমিউনিটি", wallet: "ওয়ালেট", docs: "ডকস", settings: "সেটিংস", match: "ম্যাচ", skill: "স্কিল", studentProfile: "শিক্ষার্থী প্রোফাইল", generalProfile: "সাধারণ প্রোফাইল", mobileOtp: "মোবাইল OTP", otpCode: "OTP কোড", members: "সদস্য / ম্যাচ", sessions: "আমার সেশন", myProfile: "আমার প্রোফাইল", logout: "লগআউট", overallRanking: "সার্বিক র‍্যাঙ্কিং", skillRanking: "স্কিল অনুযায়ী র‍্যাঙ্কিং", chooseSkill: "স্কিল বাছো", all: "সব", refresh: "রিফ্রেশ", postPlaceholder: "কী শেখাতে / শিখতে চাও, পোস্ট করো…", createPost: "পোস্ট তৈরি করো", postType: "পোস্টের ধরন", details: "বিস্তারিত", postBtn: "পোস্ট করো", wantLearn: "কোন স্কিল শিখতে চাও?", findMatch: "ম্যাচ খুঁজো", back: "পেছনে", notifications: "নোটিফিকেশন", myInterests: "আমার পাঠানো আগ্রহ", language: "ভাষা", themeColor: "রঙ", scheme: "আলো", layout: "সাজ", editProfile: "প্রোফাইল বদলাও", forgot: "পাসওয়ার্ড ভুলে গেছো?", forgotTitle: "পাসওয়ার্ড বদলাও", newPassword: "নতুন পাসওয়ার্ড", newPasswordAgain: "আবার নতুন পাসওয়ার্ড", resetPassword: "পাসওয়ার্ড বদলাও", sampleBadge: "নমুনা", forgotNote: "এটা নমুনা পদ্ধতি, আসল OTP পরে আসবে।", backToLogin: "← লগইনে ফিরে যাও" },
-  en: { heroTag: "Time for time.", hero1: "Teach → earn Credit", hero2: "Learn → spend Credit", hero3: "Secret rating", loginSub: "Welcome", signup: "Sign up", username: "Username", usernameOrMobile: "Username / Mobile number", password: "Password", name: "Name", institution: "Institution", dept: "Department", batch: "Batch", mobile: "Mobile number", login: "Log in", sendOtp: "Send OTP", demoHint: "Already have an account? Log in. New here? Sign up.", createProfile: "Create Profile", cp1: "5 free credits with a new account", cp2: "Use a referral code — both of you get +5 credits", cp3: "Your WhatsApp number stays hidden until a swap is confirmed", addPhoto: "Add Profile Photo", profession: "Profession", district: "District", mySkills: "My skills", writeSkill: "Write your skill", addSkill: "+ Add skill", referral: "Referral code (if any)", dashboard: "Dashboard", profile: "Profile", creditsWord: "credits", loggedIn: "Logged in:", you: "You", swapCaption: "Swap: <b>Both sides pay Credit</b>", ranking: "Ranking", post: "Post", members: "Members / Match", sessions: "My Sessions", myProfile: "My Profile", logout: "Logout", overallRanking: "Overall Ranking", skillRanking: "Ranking by Skill", chooseSkill: "Choose a skill", all: "All", refresh: "Refresh", postPlaceholder: "Post what you can teach or want to learn…", createPost: "Create Post", postType: "Post type", details: "Details", postBtn: "Post", wantLearn: "Which skill do you want to learn?", findMatch: "Find match", back: "Back", notifications: "Notifications", myInterests: "Interests I sent", language: "ভাষা · Language", themeColor: "Colour", scheme: "Appearance", layout: "Layout", dashPoint1: "Ranking — by average rating", dashPoint2: "Feed — pick a skill you like", dashPoint3: "Community — one for every skill", dashPoint4: "Teach to increase credits · learn to spend them · platform keeps 50%", dashPoint5: "Secret rating · WhatsApp after a swap", feed: "Feed", community: "Community", skillCommunity: "Skill Community", wallet: "Wallet", docs: "Docs", settings: "Settings", match: "Match", skill: "Skill", studentProfile: "Student Profile", generalProfile: "General Profile", mobileOtp: "Mobile OTP", otpCode: "OTP code", editProfile: "Edit Profile", forgot: "Forgot password?", forgotTitle: "Reset password", newPassword: "New password", newPasswordAgain: "New password again", resetPassword: "Change password", sampleBadge: "Sample", forgotNote: "This is a sample method; real OTP will come later.", backToLogin: "← Back to log in" }
+  bn: { heroTag: "সময়ের বদলে সময়।", hero1: "শেখাও → credit আয়", hero2: "শেখো → credit খরচ", hero3: "গোপন রেটিং", dashPoint1: "র‍্যাঙ্কিং — গড় রেটিং অনুযায়ী", dashPoint2: "ফিড — পছন্দের স্কিল বেছে নাও", dashPoint3: "কমিউনিটি — প্রতিটা স্কিলের জন্য একটা", dashPoint4: "শেখালে credit বাড়ে · শিখলে খরচ · platform ৫০% রাখে", dashPoint5: "গোপন রেটিং · swap-এর পরেই WhatsApp", loginSub: "স্বাগতম", signup: "সাইন আপ", username: "ইউজারনেম", usernameOrMobile: "ইউজারনেম / মোবাইল নম্বর", password: "পাসওয়ার্ড", name: "নাম", institution: "প্রতিষ্ঠান", dept: "বিভাগ", batch: "ব্যাচ", mobile: "মোবাইল নম্বর", login: "লগইন", sendOtp: "OTP পাঠাও", demoHint: "আগে অ্যাকাউন্ট থাকলে লগইন করো, নতুন হলে সাইন আপ।", createProfile: "প্রোফাইল তৈরি করো", cp1: "নতুন অ্যাকাউন্টে ৫ credit ফ্রি", cp2: "রেফারেল কোড দিলে দুজনেই +৫ credit", cp3: "WhatsApp নম্বর গোপন থাকবে, swap-এর পরেই দেখা যাবে", addPhoto: "প্রোফাইল ছবি দাও", profession: "পেশা", district: "জেলা", mySkills: "আমার স্কিল", writeSkill: "নিজের স্কিল লেখো", addSkill: "+ স্কিল যোগ করো", referral: "রেফারেল কোড (থাকলে)", dashboard: "ড্যাশবোর্ড", profile: "প্রোফাইল", creditsWord: "ক্রেডিট", loggedIn: "লগইন:", you: "তুমি", swapCaption: "Swap: <b>দুজনেই Credit দেয়</b>", ranking: "র‍্যাঙ্কিং", post: "পোস্ট", feed: "ফিড", community: "কমিউনিটি", skillCommunity: "স্কিল কমিউনিটি", wallet: "ওয়ালেট", docs: "ডকস", settings: "সেটিংস", match: "ম্যাচ", skill: "স্কিল", studentProfile: "শিক্ষার্থী প্রোফাইল", generalProfile: "সাধারণ প্রোফাইল", mobileOtp: "মোবাইল OTP", otpCode: "OTP কোড", members: "সদস্য / ম্যাচ", sessions: "আমার সেশন", myProfile: "আমার প্রোফাইল", logout: "লগআউট", overallRanking: "সার্বিক র‍্যাঙ্কিং", skillRanking: "স্কিল অনুযায়ী র‍্যাঙ্কিং", chooseSkill: "স্কিল বাছো", all: "সব", refresh: "রিফ্রেশ", postPlaceholder: "কী শেখাতে / শিখতে চাও, পোস্ট করো…", createPost: "পোস্ট তৈরি করো", postType: "পোস্টের ধরন", details: "বিস্তারিত", postBtn: "পোস্ট করো", wantLearn: "কোন স্কিল শিখতে চাও?", findMatch: "ম্যাচ খুঁজো", back: "পেছনে", notifications: "নোটিফিকেশন", myInterests: "আমার পাঠানো আগ্রহ", language: "ভাষা", themeColor: "রঙ", scheme: "আলো", editProfile: "প্রোফাইল বদলাও", forgot: "পাসওয়ার্ড ভুলে গেছো?", forgotTitle: "পাসওয়ার্ড বদলাও", newPassword: "নতুন পাসওয়ার্ড", newPasswordAgain: "আবার নতুন পাসওয়ার্ড", resetPassword: "পাসওয়ার্ড বদলাও", sampleBadge: "নমুনা", forgotNote: "এটা নমুনা পদ্ধতি, আসল OTP পরে আসবে।", backToLogin: "← লগইনে ফিরে যাও" },
+  en: { heroTag: "Time for time.", hero1: "Teach → earn Credit", hero2: "Learn → spend Credit", hero3: "Secret rating", loginSub: "Welcome", signup: "Sign up", username: "Username", usernameOrMobile: "Username / Mobile number", password: "Password", name: "Name", institution: "Institution", dept: "Department", batch: "Batch", mobile: "Mobile number", login: "Log in", sendOtp: "Send OTP", demoHint: "Already have an account? Log in. New here? Sign up.", createProfile: "Create Profile", cp1: "5 free credits with a new account", cp2: "Use a referral code — both of you get +5 credits", cp3: "Your WhatsApp number stays hidden until a swap is confirmed", addPhoto: "Add Profile Photo", profession: "Profession", district: "District", mySkills: "My skills", writeSkill: "Write your skill", addSkill: "+ Add skill", referral: "Referral code (if any)", dashboard: "Dashboard", profile: "Profile", creditsWord: "credits", loggedIn: "Logged in:", you: "You", swapCaption: "Swap: <b>Both sides pay Credit</b>", ranking: "Ranking", post: "Post", members: "Members / Match", sessions: "My Sessions", myProfile: "My Profile", logout: "Logout", overallRanking: "Overall Ranking", skillRanking: "Ranking by Skill", chooseSkill: "Choose a skill", all: "All", refresh: "Refresh", postPlaceholder: "Post what you can teach or want to learn…", createPost: "Create Post", postType: "Post type", details: "Details", postBtn: "Post", wantLearn: "Which skill do you want to learn?", findMatch: "Find match", back: "Back", notifications: "Notifications", myInterests: "Interests I sent", language: "ভাষা · Language", themeColor: "Colour", scheme: "Appearance", dashPoint1: "Ranking — by average rating", dashPoint2: "Feed — pick a skill you like", dashPoint3: "Community — one for every skill", dashPoint4: "Teach to increase credits · learn to spend them · platform keeps 50%", dashPoint5: "Secret rating · WhatsApp after a swap", feed: "Feed", community: "Community", skillCommunity: "Skill Community", wallet: "Wallet", docs: "Docs", settings: "Settings", match: "Match", skill: "Skill", studentProfile: "Student Profile", generalProfile: "General Profile", mobileOtp: "Mobile OTP", otpCode: "OTP code", editProfile: "Edit Profile", forgot: "Forgot password?", forgotTitle: "Reset password", newPassword: "New password", newPasswordAgain: "New password again", resetPassword: "Change password", sampleBadge: "Sample", forgotNote: "This is a sample method; real OTP will come later.", backToLogin: "← Back to log in" }
 };
 function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || key; }
 function bnNum(n) { // বাংলায় বাংলা সংখ্যা, English-এ English সংখ্যা
@@ -153,7 +153,7 @@ var state = {
   myPosts: [], sessions: [], ledger: [], overrides: {}, // নমুনা সদস্যের বদলে যাওয়া rating/credit
   remoteProfiles: [], remotePosts: [], interests: [], remoteInterests: [], appliedInterests: [],
   remoteRatings: [], myRatings: [], // গোপন rating event (কে দিলো থাকে না)
-  settings: { theme: "green", scheme: "auto", layout: "normal" },
+  settings: { theme: "green", scheme: "auto" },
   page: "dashboard", history: [], histIdx: -1, starFilter: 0, postCommunity: ""
 };
 function save() {
@@ -177,7 +177,7 @@ function load() {
     state.ledger = d.ledger || []; state.overrides = d.overrides || {};
     state.interests = d.interests || []; state.appliedInterests = d.appliedInterests || [];
     state.myRatings = d.myRatings || [];
-    if (d.settings) state.settings = d.settings;
+    if (d.settings) state.settings = { theme: d.settings.theme || "green", scheme: d.settings.scheme || "auto" }; // আগের save করা layout বাদ — সবসময় normal
   } catch (e) {}
 }
 
@@ -1407,13 +1407,6 @@ var THEMES = [
   { id: "purple", name: ["বেগুনি", "Purple"], accent: "#7c3aed", dark: "#6d28d9" },
   { id: "amber", name: ["হলুদ", "Amber"], accent: "#d97706", dark: "#b45309" }
 ];
-var LAYOUTS = [
-  { id: "normal", name: ["সাধারণ", "Normal"], desc: ["সবার জন্য ঠিকঠাক", "Balanced for everyone"] },
-  { id: "dense", name: ["ঘন", "Dense"], desc: ["ছোট লেখা, বেশি তথ্য একসাথে", "Smaller text, more on screen"] },
-  { id: "compact", name: ["ছোট পর্দা", "Compact"], desc: ["ছোট phone-এর জন্য", "For small phones"] },
-  { id: "open", name: ["খোলামেলা", "Open"], desc: ["বড় লেখা, বেশি ফাঁকা জায়গা", "Bigger text, more space"] },
-  { id: "vivid", name: ["ঝকঝকে", "Vivid"], desc: ["গাঢ় কাচ, neon আভা, নিচে ভাসমান menu", "Dark glass, neon glow, floating menu"] }
-];
 function applySettings() {
   var s = state.settings;
   var theme = THEMES.filter(function (x) { return x.id === s.theme; })[0] || THEMES[0];
@@ -1422,7 +1415,7 @@ function applySettings() {
   var scheme = s.scheme;
   if (scheme === "auto") scheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   document.documentElement.setAttribute("data-scheme", scheme);
-  document.documentElement.setAttribute("data-layout", s.layout);
+  document.documentElement.setAttribute("data-layout", "normal"); // layout সবসময় normal, সবার জন্য balanced
 }
 function renderSettings() {
   var bn = state.lang === "bn";
@@ -1434,10 +1427,6 @@ function renderSettings() {
   document.querySelectorAll("#schemeSeg .seg-btn").forEach(function (b) {
     b.classList.toggle("active", b.getAttribute("data-scheme") === state.settings.scheme);
   });
-  $("layoutList").innerHTML = LAYOUTS.map(function (l) {
-    return '<button class="layout-row' + (state.settings.layout === l.id ? " active" : "") + '" onclick="setLayout(\'' + l.id + '\')">' +
-      "<span><b>" + l.name[bn ? 0 : 1] + '</b><br><span class="muted">' + l.desc[bn ? 0 : 1] + "</span></span></button>";
-  }).join("");
   $("setLangBn").classList.toggle("active", state.lang === "bn");
   $("setLangEn").classList.toggle("active", state.lang === "en");
 }
@@ -1445,11 +1434,6 @@ function openSettings() { renderSettings(); $("settingsModal").classList.remove(
 function closeSettings() { $("settingsModal").classList.add("hidden"); }
 function setTheme(id) { state.settings.theme = id; save(); applySettings(); renderSettings(); }
 function setScheme(s) { state.settings.scheme = s; save(); applySettings(); renderSettings(); }
-function setLayout(id) {
-  state.settings.layout = id; save(); applySettings(); renderSettings();
-  var l = LAYOUTS.filter(function (x) { return x.id === id; })[0];
-  toast((state.lang === "bn" ? "সাজ: " : "Layout: ") + l.name[state.lang === "bn" ? 0 : 1]);
-}
 
 /* ---------- শুরু ---------- */
 load();
