@@ -839,3 +839,22 @@ html[data-scheme="dark"] .minus{color:#fdba74}
   .card{padding:14px 12px}
   .rank-panel{padding:14px 12px}
 }
+
+/* ===== Community card ঠিক করা: আলাদা গোল card, পুরো প্রস্থের cover =====
+   কারণ: compact layout-এ gap:0/radius:0 ছিল, আর cover-এর নির্দিষ্ট height-এর
+   সঙ্গে aspect-ratio মিলে cover ছোট হয়ে বামে পড়ে থাকত। ID selector দিয়ে
+   সব layout-এই community demo-র মতো থাকবে। */
+#communityGrid.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:16px}
+#communityGrid .comm-card{display:block;width:100%;padding:0;overflow:hidden;background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shadow);text-align:left;cursor:pointer}
+#communityGrid .comm-card:hover{transform:translateY(-4px);border-color:var(--accent)}
+#communityGrid .comm-cover{display:flex;align-items:center;justify-content:center;width:100%;height:auto;aspect-ratio:16/9;font-size:2.6rem;color:#fff}
+#communityGrid .comm-body{display:block;padding:16px 18px 18px}
+@media(max-width:560px){
+  #communityGrid.grid{grid-template-columns:1fr 1fr;gap:10px}
+  #communityGrid .comm-cover{font-size:2rem}
+  #communityGrid .comm-body{padding:12px 13px 14px;font-size:.95rem}
+}
+@media(max-width:400px){
+  #communityGrid.grid{gap:8px}
+  #communityGrid .comm-body{padding:10px 11px 12px;font-size:.9rem}
+}
