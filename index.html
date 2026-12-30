@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillSwap — সময়ের বদলে সময়</title>
+<meta name="description" content="SkillSwap — teach to earn credits, spend credits to learn. Start with 5 free credits. SDG 17.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== ভাষা বাছাই (প্রথম পর্দা) ===== -->
+<section id="langScreen" class="screen center-screen">
+  <div class="brand-box">
+    <div class="logo">⇄</div>
+    <h1>SkillSwap</h1>
+    <p class="tagline">সময়ের বদলে সময় · Time for time</p>
+    <p class="muted">ভাষা বাছো · Choose your language</p>
+    <div class="lang-row">
+      <button class="big-btn" onclick="chooseLang('bn')">বাংলা</button>
+      <button class="big-btn alt" onclick="chooseLang('en')">English</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Login ===== -->
+<section id="loginScreen" class="screen center-screen hidden">
+  <div class="card auth-card">
+    <button class="icon-btn corner" onclick="openSettings()" aria-label="Settings">⚙</button>
+    <div class="logo small">⇄</div>
+    <h2>SkillSwap</h2>
+    <p class="muted" data-i18n="loginSub">Login করো</p>
+
+    <div class="seg" role="tablist">
+      <button id="tabStudent" class="seg-btn active" onclick="setLoginType('student')">Student Profile</button>
+      <button id="tabGeneral" class="seg-btn" onclick="setLoginType('general')">General Profile</button>
+    </div>
+    <div class="seg small-seg">
+      <button id="tabPass" class="seg-btn active" onclick="setLoginMethod('pass')" data-i18n="password">Password</button>
+      <button id="tabOtp" class="seg-btn" onclick="setLoginMethod('otp')">Mobile OTP</button>
+    </div>
+
+    <!-- Student + password -->
+    <form id="studentForm" class="form" onsubmit="return doLogin(event)">
+      <label><span data-i18n="name">নাম</span><input id="liName" required placeholder="তোমার নাম"></label>
+      <label><span data-i18n="institution">প্রতিষ্ঠান</span>
+        <select id="liInst">
+          <optgroup label="বিশ্ববিদ্যালয়"><option>Southeast University</option><option>Dhaka University</option><option>BUET</option><option>NSU</option><option>BRAC University</option><option>DIU</option></optgroup>
+          <optgroup label="কলেজ"><option>Dhaka College</option><option>Notre Dame College</option><option>Viqarunnisa Noon College</option></optgroup>
+          <optgroup label="স্কুল"><option>School</option></optgroup>
+          <option>Others</option>
+        </select></label>
+      <label><span data-i18n="dept">বিভাগ</span>
+        <select id="liDept"><option>CSE</option><option>EEE</option><option>BBA</option><option>English</option><option>Pharmacy</option><option>Textile</option><option>Architecture</option><option>Others</option></select></label>
+      <label><span data-i18n="batch">ব্যাচ</span>
+        <select id="liBatch"><option>2022</option><option>2023</option><option selected>2024</option><option>2025</option><option>2026</option></select></label>
+      <label>ID<input id="liId" required placeholder="Student ID"></label>
+      <label><span data-i18n="password">Password</span><input id="liPass" type="password" required placeholder="••••••"></label>
+      <button class="primary-btn" type="submit" data-i18n="login">Login</button>
+    </form>
+
+    <!-- General + password -->
+    <form id="generalForm" class="form hidden" onsubmit="return doLogin(event)">
+      <label><span data-i18n="mobile">Mobile নম্বর</span><input id="lgMobile" required inputmode="numeric" placeholder="01XXXXXXXXX"></label>
+      <label><span data-i18n="password">Password</span><input id="lgPass" type="password" required placeholder="••••••"></label>
+      <button class="primary-btn" type="submit" data-i18n="login">Login</button>
+    </form>
+
+    <!-- OTP -->
+    <form id="otpForm" class="form hidden" onsubmit="return verifyOtp(event)">
+      <label><span data-i18n="mobile">Mobile নম্বর</span><input id="otpMobile" inputmode="numeric" placeholder="01XXXXXXXXX"></label>
+      <button class="ghost-btn" type="button" onclick="sendOtp()" data-i18n="sendOtp">OTP পাঠাও</button>
+      <p id="otpHint" class="hint hidden"></p>
+      <label>OTP code<input id="otpCode" inputmode="numeric" placeholder="6 সংখ্যার code"></label>
+      <button class="primary-btn" type="submit" data-i18n="login">Login</button>
+    </form>
+    <p class="hint" data-i18n="demoHint">Demo account: যেকোনো তথ্য দিয়ে ঢোকা যায়।</p>
+  </div>
+</section>
+
+<!-- ===== Create Profile ===== -->
+<section id="profileScreen" class="screen center-screen hidden">
+  <div class="card auth-card wide">
+    <h2 data-i18n="createProfile">Create Profile</h2>
+    <ul class="bullets">
+      <li data-i18n="cp1">নতুন account-এ ৫ credit free</li>
+      <li data-i18n="cp2">Referral code দিলে দুজনেই +৫ credit</li>
+      <li data-i18n="cp3">WhatsApp নম্বর গোপন থাকবে, swap-এর পরেই দেখা যাবে</li>
+    </ul>
+    <form class="form" onsubmit="return createProfile(event)">
+      <div class="photo-row">
+        <img id="photoPreview" class="avatar big-avatar" alt="">
+        <label class="ghost-btn file-btn"><span data-i18n="addPhoto">Add Profile Photo</span>
+          <input id="cpPhoto" type="file" accept="image/*" hidden onchange="previewPhoto(event)"></label>
+      </div>
+      <label><span data-i18n="name">নাম</span><input id="cpName" required></label>
+      <label>Username<input id="cpUsername" required placeholder="nirob.tss" pattern="[a-zA-Z0-9._]+"></label>
+      <div id="cpStudentFields">
+        <label><span data-i18n="institution">প্রতিষ্ঠান</span><input id="cpInst" readonly></label>
+        <div class="two-col">
+          <label><span data-i18n="dept">বিভাগ</span><input id="cpDept" readonly></label>
+          <label><span data-i18n="batch">ব্যাচ</span><input id="cpBatch" readonly></label>
+        </div>
+      </div>
+      <div id="cpGeneralFields" class="hidden">
+        <div class="two-col">
+          <label><span data-i18n="profession">পেশা</span>
+            <select id="cpProfession"><option>চাকরিজীবী</option><option>ব্যবসায়ী</option><option>Freelancer</option><option>শিক্ষক</option><option>গৃহিণী</option><option>Others</option></select></label>
+          <label><span data-i18n="district">জেলা</span>
+            <select id="cpDistrict"><option>Dhaka</option><option>Chattogram</option><option>Khulna</option><option>Rajshahi</option><option>Sylhet</option><option>Barishal</option><option>Rangpur</option><option>Mymensingh</option><option>Others</option></select></label>
+        </div>
+      </div>
+      <label><span data-i18n="mySkills">আমার skill</span>
+        <select id="cpSkillSelect" onchange="skillSelectChanged()"></select></label>
+      <div id="otherSkillRow" class="hidden">
+        <label><span data-i18n="writeSkill">নিজের skill লেখো</span><input id="cpOtherSkill" placeholder="যেমন: রান্না"></label>
+      </div>
+      <button class="ghost-btn" type="button" onclick="addSkillChip()" data-i18n="addSkill">+ Skill যোগ করো</button>
+      <div id="skillChips" class="chips"></div>
+      <label>WhatsApp<input id="cpWhats" required inputmode="numeric" placeholder="01XXXXXXXXX"></label>
+      <label><span data-i18n="referral">Referral code (থাকলে)</span><input id="cpReferral" placeholder="যেমন: SS-7K2PX9"></label>
+      <button class="primary-btn" type="submit" data-i18n="createProfile">Create Profile</button>
+    </form>
+  </div>
+</section>
+
+<!-- ===== মূল App ===== -->
+<div id="app" class="hidden">
+  <header class="appbar">
+    <button class="icon-btn" onclick="goBack()" aria-label="Back">←</button>
+    <button class="icon-btn" onclick="goForward()" aria-label="Forward">→</button>
+    <div class="app-title"><span class="logo tiny">⇄</span> SkillSwap</div>
+    <div class="credit-pill" id="creditPill" title="Credit">🪙 ৫</div>
+    <button class="icon-btn" onclick="openSettings()" aria-label="Settings">⚙</button>
+    <div class="menu-wrap">
+      <button class="icon-btn" onclick="toggleMenu(event)" aria-label="Menu">⋮</button>
+      <nav id="dotMenu" class="dot-menu hidden">
+        <button onclick="showPage('dashboard')" data-i18n="dashboard">Dashboard</button>
+        <button onclick="showPage('ranking')" data-i18n="ranking">Ranking</button>
+        <button onclick="showPage('feed')">Feed</button>
+        <button onclick="showPage('post')" data-i18n="post">Post</button>
+        <button onclick="showPage('community')">Skill Community</button>
+        <button onclick="showPage('members')" data-i18n="members">সদস্য / Match</button>
+        <button onclick="showPage('sessions')" data-i18n="sessions">আমার Session</button>
+        <button onclick="showPage('wallet')">Wallet</button>
+        <button onclick="showPage('profile')" data-i18n="myProfile">আমার Profile</button>
+        <a href="docs.html" target="_blank" rel="noopener">Docs</a>
+        <button onclick="logout()" data-i18n="logout">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <nav class="topnav">
+    <button data-nav="dashboard" onclick="showPage('dashboard')" data-i18n="dashboard">Dashboard</button>
+    <button data-nav="feed" onclick="showPage('feed')">Feed</button>
+    <button data-nav="community" onclick="showPage('community')">Community</button>
+    <button data-nav="wallet" onclick="showPage('wallet')">Wallet</button>
+    <button data-nav="profile" onclick="showPage('profile')" data-i18n="myProfile">আমার Profile</button>
+  </nav>
+
+  <main class="container">
+    <!-- Dashboard -->
+    <section id="page-dashboard" class="page">
+      <div id="dashMe"></div>
+      <h3 data-i18n="overallRanking">সার্বিক Ranking</h3>
+      <div id="dashRanking"></div>
+      <h3 data-i18n="skillRanking">Skill অনুযায়ী Ranking</h3>
+      <label class="inline-label"><span data-i18n="chooseSkill">Skill বাছো</span>
+        <select id="dashSkill" onchange="renderDashboard()"></select></label>
+      <div id="dashSkillRanking"></div>
+    </section>
+
+    <!-- Ranking -->
+    <section id="page-ranking" class="page hidden">
+      <h3 data-i18n="ranking">Ranking</h3>
+      <div class="toolbar">
+        <input id="rankSearch" type="search" placeholder="নাম / @username" oninput="renderRanking()">
+        <div class="seg small-seg" id="starFilter">
+          <button class="seg-btn active" data-star="0" onclick="setStarFilter(0,this)" data-i18n="all">সব</button>
+          <button class="seg-btn" data-star="3" onclick="setStarFilter(3,this)">3★</button>
+          <button class="seg-btn" data-star="4" onclick="setStarFilter(4,this)">4★</button>
+          <button class="seg-btn" data-star="5" onclick="setStarFilter(5,this)">5★</button>
+        </div>
+      </div>
+      <div id="rankingList"></div>
+    </section>
+
+    <!-- Feed -->
+    <section id="page-feed" class="page hidden">
+      <div class="toolbar spread">
+        <h3>Feed</h3>
+        <button class="ghost-btn" onclick="refreshFeed()">↻ <span data-i18n="refresh">Refresh</span></button>
+      </div>
+      <div class="card post-box" onclick="showPage('post')">
+        <span id="feedAvatar"></span>
+        <span class="muted" data-i18n="postPlaceholder">কী শেখাতে / শিখতে চাও, post করো…</span>
+      </div>
+      <div id="feedList"></div>
+    </section>
+
+    <!-- Post -->
+    <section id="page-post" class="page hidden">
+      <h3 data-i18n="createPost">Create Post</h3>
+      <form class="card form" onsubmit="return submitPost(event)">
+        <label><span data-i18n="postType">Post-এর ধরন</span>
+          <select id="postType">
+            <option value="swap">Swap চাই</option>
+            <option value="learn">শিখতে চাই</option>
+            <option value="teach">শেখাতে চাই</option>
+          </select></label>
+        <label>Skill<select id="postSkill"></select></label>
+        <label><span data-i18n="details">Details</span>
+          <textarea id="postText" rows="3" required placeholder="সব details দিয়ে লেখো…"></textarea></label>
+        <p id="postCommunityHint" class="hint hidden"></p>
+        <button class="primary-btn" type="submit" data-i18n="postBtn">Post করো</button>
+      </form>
+    </section>
+
+    <!-- Community -->
+    <section id="page-community" class="page hidden">
+      <h3>Skill Community</h3>
+      <div id="communityGrid" class="grid"></div>
+      <div id="communityDetail" class="hidden"></div>
+    </section>
+
+    <!-- Members / Match -->
+    <section id="page-members" class="page hidden">
+      <h3 data-i18n="members">সদস্য / Match</h3>
+      <div class="card">
+        <label><span data-i18n="wantLearn">কোন skill শিখতে চাও?</span>
+          <select id="matchSkill"></select></label>
+        <button class="primary-btn" onclick="findMatch()" data-i18n="findMatch">ম্যাচ খুঁজো</button>
+        <div id="matchResult"></div>
+      </div>
+      <div class="toolbar"><input id="memberSearch" type="search" placeholder="নাম / @username / skill" oninput="renderMembers()"></div>
+      <div id="memberList"></div>
+    </section>
+
+    <!-- Sessions -->
+    <section id="page-sessions" class="page hidden">
+      <h3 data-i18n="sessions">আমার Session</h3>
+      <div id="sessionList"></div>
+    </section>
+
+    <!-- Wallet -->
+    <section id="page-wallet" class="page hidden">
+      <h3>Wallet</h3>
+      <div id="walletBox"></div>
+    </section>
+
+    <!-- My Profile -->
+    <section id="page-profile" class="page hidden">
+      <div id="myProfileBox"></div>
+    </section>
+  </main>
+</div>
+
+<!-- ===== Profile modal ===== -->
+<div id="profileModal" class="modal hidden" onclick="if(event.target===this)closeProfile()">
+  <div class="modal-card">
+    <button class="ghost-btn" onclick="closeProfile()">← <span data-i18n="back">পেছনে</span></button>
+    <div id="profileModalBody"></div>
+  </div>
+</div>
+
+<!-- ===== Settings ===== -->
+<div id="settingsModal" class="modal hidden" onclick="if(event.target===this)closeSettings()">
+  <div class="modal-card settings-card">
+    <div class="spread"><h3>⚙ Settings</h3><button class="icon-btn" onclick="closeSettings()">✕</button></div>
+    <h4 data-i18n="language">ভাষা · Language</h4>
+    <div class="seg">
+      <button id="setLangBn" class="seg-btn" onclick="setLang('bn')">বাংলা</button>
+      <button id="setLangEn" class="seg-btn" onclick="setLang('en')">English</button>
+    </div>
+    <h4 data-i18n="themeColor">রঙ</h4>
+    <div id="themeRow" class="swatch-row"></div>
+    <h4 data-i18n="scheme">আলো</h4>
+    <div class="seg" id="schemeSeg">
+      <button class="seg-btn" data-scheme="auto" onclick="setScheme('auto')">Auto</button>
+      <button class="seg-btn" data-scheme="dark" onclick="setScheme('dark')">Dark</button>
+      <button class="seg-btn" data-scheme="light" onclick="setScheme('light')">Light</button>
+    </div>
+    <h4 data-i18n="layout">সাজ</h4>
+    <div id="layoutList"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<!-- Firebase (compat SDK — plain script-এ চলে) -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
