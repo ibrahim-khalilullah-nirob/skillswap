@@ -891,3 +891,122 @@ img{max-width:100%}
 .comm-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.38))}
 .comm-icon{position:relative;z-index:1;background:rgba(255,255,255,.92);border-radius:16px;padding:6px 12px;
   box-shadow:0 8px 20px rgba(0,0,0,.25);line-height:1.2}
+
+/* ============================================================
+   Layout — demo-র মানে, ফাইলের শেষে (আগের design rule যেন
+   চাপা দিতে না পারে)। প্রতিটা layout পুরো চেহারা বদলায়।
+   Demo মান: dense radius12/wrap1260/font.94, compact radius16/
+   wrap850 এক কলাম, classy radius32/wrap1010/hero40 কেন্দ্রে,
+   futuristic radius8/wrap1180/grid পেছনে/clip-path কোণ।
+   ============================================================ */
+/* সাধারণ / Classic */
+html[data-layout="normal"] body{font-size:16px}
+html[data-layout="normal"] .container{max-width:900px}
+html[data-layout="normal"] .card,html[data-layout="normal"] .row-card{border-radius:22px}
+html[data-layout="normal"] .dash-hero{border-radius:28px;padding:34px 30px;text-align:left}
+html[data-layout="normal"] .topnav{position:static;border-radius:999px}
+html[data-layout="normal"] .avatar{width:48px;height:48px}
+
+/* ঘন / Dense — চওড়া, ছোট লেখা, ছোট card, কম ফাঁক */
+html[data-layout="dense"] body{font-size:.94rem;line-height:1.4}
+html[data-layout="dense"] .container{max-width:1260px;padding:6px 14px 44px}
+html[data-layout="dense"] .card{padding:14px;border-radius:12px;margin:8px 0}
+html[data-layout="dense"] .row-card{padding:9px 12px;border-radius:12px;margin:6px 0;gap:9px}
+html[data-layout="dense"] .dash-hero{padding:24px 22px;border-radius:18px}
+html[data-layout="dense"] .dash-hero .hero-logo{font-size:2.1rem}
+html[data-layout="dense"] .appbar{padding:6px 12px;border-radius:14px}
+html[data-layout="dense"] .topnav{margin:8px auto 2px;padding:4px;border-radius:14px}
+html[data-layout="dense"] .topnav button{padding:6px 12px;font-size:.85rem;border-radius:10px}
+html[data-layout="dense"] .avatar{width:36px;height:36px}
+html[data-layout="dense"] .big-avatar{width:54px;height:54px}
+html[data-layout="dense"] .rank-num{width:30px;height:30px;font-size:.95rem}
+html[data-layout="dense"] h2{font-size:1.3rem}html[data-layout="dense"] h3{font-size:1.05rem}
+html[data-layout="dense"] .stat{padding:10px 4px;border-radius:12px}
+html[data-layout="dense"] .stat b{font-size:1.15rem}
+html[data-layout="dense"] .dash-stats{gap:8px}
+html[data-layout="dense"] #communityGrid.grid{grid-template-columns:repeat(auto-fill,minmax(204px,1fr));gap:10px}
+html[data-layout="dense"] #communityGrid .comm-card{border-radius:12px}
+html[data-layout="dense"] #communityGrid .comm-body{padding:10px 12px}
+html[data-layout="dense"] .pack{padding:14px 8px;border-radius:12px}
+html[data-layout="dense"] .primary-btn,html[data-layout="dense"] .ghost-btn{padding:8px 14px;border-radius:10px}
+html[data-layout="dense"] input,html[data-layout="dense"] select,html[data-layout="dense"] textarea{padding:9px 11px;border-radius:10px}
+html[data-layout="dense"] .chip{padding:3px 9px;font-size:.78rem}
+
+/* ছোট পর্দা / Compact — সরু এক কলাম, সমতল, hero সরল */
+html[data-layout="compact"] body{font-size:15px;line-height:1.45}
+html[data-layout="compact"] .container{max-width:850px;padding:8px 12px 48px}
+html[data-layout="compact"] .card{padding:16px;border-radius:16px;margin:10px 0;box-shadow:0 6px 18px rgba(4,86,78,.10)}
+html[data-layout="compact"] .row-card{border-radius:16px;margin:8px 0;box-shadow:none;background:var(--surface2)}
+html[data-layout="compact"] .dash-hero{padding:26px 22px;border-radius:20px}
+html[data-layout="compact"] .dash-hero::before,html[data-layout="compact"] .dash-hero::after{display:none}
+html[data-layout="compact"] .two-col{grid-template-columns:1fr}
+html[data-layout="compact"] .dash-stats{grid-template-columns:repeat(2,1fr)}
+html[data-layout="compact"] .appbar{border-radius:16px;padding:8px 12px}
+html[data-layout="compact"] .topnav{border-radius:16px;width:100%;justify-content:flex-start}
+html[data-layout="compact"] .topnav button{flex:1;padding:8px 6px;font-size:.88rem;border-radius:11px}
+html[data-layout="compact"] .avatar{width:42px;height:42px;border-radius:12px}
+html[data-layout="compact"] #communityGrid.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+html[data-layout="compact"] #communityGrid .comm-card{border-radius:16px}
+html[data-layout="compact"] .primary-btn,html[data-layout="compact"] .ghost-btn{border-radius:12px}
+
+/* খোলামেলা / Open (demo classy) — বড় গোল, কেন্দ্রে hero, pill appbar */
+html[data-layout="open"] body{font-size:17.5px;line-height:1.7;letter-spacing:.01em}
+html[data-layout="open"] .container{max-width:1010px;padding:20px 22px 80px}
+html[data-layout="open"] .card{padding:30px;border-radius:32px;margin:24px 0;box-shadow:0 22px 48px rgba(30,41,59,.14)}
+html[data-layout="open"] .row-card{padding:20px 24px;border-radius:32px;margin:18px 0;gap:20px}
+html[data-layout="open"] .dash-hero{border-radius:40px;padding:46px 42px;text-align:center}
+html[data-layout="open"] .dash-hero-btns{justify-content:center}
+html[data-layout="open"] .hero-points{justify-items:center}
+html[data-layout="open"] .appbar{border-radius:999px;padding:12px 20px}
+html[data-layout="open"] .topnav{gap:10px;padding:8px;border-radius:999px}
+html[data-layout="open"] .topnav button{padding:13px 26px;font-size:1.02rem;border-radius:999px}
+html[data-layout="open"] .avatar{width:72px;height:72px}
+html[data-layout="open"] .big-avatar{width:112px;height:112px}
+html[data-layout="open"] .rank-num{width:56px;height:56px;font-size:1.5rem}
+html[data-layout="open"] h2{font-size:2rem}html[data-layout="open"] h3{font-size:1.5rem}
+html[data-layout="open"] .stat{padding:26px 10px;border-radius:32px}
+html[data-layout="open"] .stat b{font-size:2.2rem}
+html[data-layout="open"] #communityGrid.grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px}
+html[data-layout="open"] #communityGrid .comm-card{border-radius:32px}
+html[data-layout="open"] .pack{padding:30px 16px;border-radius:32px}
+html[data-layout="open"] .primary-btn,html[data-layout="open"] .ghost-btn{padding:16px 28px;border-radius:999px;font-size:1.02rem}
+html[data-layout="open"] input,html[data-layout="open"] select,html[data-layout="open"] textarea{padding:16px 18px;border-radius:20px}
+html[data-layout="open"] .chip{padding:8px 16px;font-size:.95rem}
+
+/* ঝকঝকে / Vivid (demo futuristic) — grid পেছনে, ধারালো কোণ, নিচে menu */
+html[data-layout="vivid"] body{
+  background-image:linear-gradient(rgba(120,200,220,.13) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(120,200,220,.13) 1px,transparent 1px),
+    radial-gradient(820px 460px at 88% -8%,color-mix(in srgb,var(--accent) 42%,transparent),transparent 62%),
+    linear-gradient(180deg,#08101f,#05080f);
+  background-size:34px 34px,34px 34px,100% 100%,100% 100%}
+html[data-layout="vivid"] .container{max-width:1180px;padding-bottom:118px}
+html[data-layout="vivid"] .card,html[data-layout="vivid"] .row-card,
+html[data-layout="vivid"] .stat,html[data-layout="vivid"] .pack{
+  border-radius:8px;border:1.5px solid var(--accent);
+  box-shadow:0 0 0 1px rgba(255,255,255,.18),0 16px 36px rgba(0,0,0,.45),0 0 24px color-mix(in srgb,var(--accent) 30%,transparent)}
+html[data-layout="vivid"] .dash-hero{border-radius:10px;
+  clip-path:polygon(0 0,calc(100% - 34px) 0,100% 34px,100% 100%,34px 100%,0 calc(100% - 34px))}
+html[data-layout="vivid"] .appbar{border-radius:10px}
+html[data-layout="vivid"] .topnav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:45;
+  width:auto;max-width:95vw;margin:0;border-radius:999px;background:rgba(9,16,30,.9);
+  border:1px solid color-mix(in srgb,var(--accent) 55%,transparent)}
+html[data-layout="vivid"] .topnav button{border-radius:6px;text-transform:uppercase;letter-spacing:.06em;font-size:.85rem;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+html[data-layout="vivid"] .primary-btn,html[data-layout="vivid"] .ghost-btn,
+html[data-layout="vivid"] .chip{border-radius:8px}
+html[data-layout="vivid"] h2,html[data-layout="vivid"] h3{letter-spacing:.02em;text-transform:uppercase}
+html[data-layout="vivid"] #communityGrid .comm-card{border-radius:8px;border:1.5px solid var(--accent)}
+html[data-layout="vivid"] .avatar{border-radius:10px}
+
+@media(max-width:640px){
+  html[data-layout="open"] .appbar{border-radius:24px}
+  html[data-layout="open"] .dash-hero{padding:32px 22px}
+  html[data-layout="open"] .card{padding:22px}
+  html[data-layout="open"] .avatar{width:56px;height:56px}
+  html[data-layout="dense"] .container{padding:4px 8px 40px}
+  html[data-layout="compact"] .container{padding:6px 8px 44px}
+  html[data-layout="compact"] #communityGrid.grid,html[data-layout="dense"] #communityGrid.grid{grid-template-columns:1fr 1fr;gap:10px}
+  html[data-layout="vivid"] .topnav{bottom:10px;max-width:96vw}
+  html[data-layout="vivid"] .topnav button{padding:8px 10px;font-size:.78rem}
+}
