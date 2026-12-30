@@ -1,55 +1,65 @@
 # SkillSwap
 
-সময়ের বদলে সময় — শেখাও, credit আয় করো, সেই credit দিয়ে শেখো।
+Time for time — teach to earn credits, spend credits to learn.
 
-SkillSwap is a skill-exchange platform for Bangladesh. Teach and learn with credits — learners spend credits, teachers earn credits, and the platform keeps 50% in between. New accounts start with **5 free credits**; more credits can be bought in the Wallet — that is how the platform earns. A referral code (e.g. `SS-7K2PX9`) gives both the referrer and the new user **+5 credits**.
+SkillSwap is a skill-exchange platform for Bangladesh. Learners spend credits, teachers earn credits, and the platform keeps 50% in between. New accounts start with **5 free credits**; more credits can be bought in the Wallet — that is how the platform earns. A referral code gives both sides **+5 credits**.
 
 - **Domain:** C — SDG 17: Partnerships for the Goals
 - **UN Target:** 17.17
 - **Live app:** https://ibrahim-khalilullah-nirob.github.io/skillswap/
-- **Demo video:** (YouTube/Drive link বসবে)
-- **Docs:** [docs.html](https://ibrahim-khalilullah-nirob.github.io/skillswap/docs.html)
+- **Docs:** https://ibrahim-khalilullah-nirob.github.io/skillswap/docs.html
+- **Demo video:** (link to be added)
 
-## কাদের জন্য
-Student (সব শিক্ষার্থী) আর General user (student ছাড়া সবাই) — যাদের skill আছে, আর যারা নতুন skill শিখতে চায়।
+## Who it is for
+- **Student Profile** — all students (school, college, university)
+- **General Profile** — everyone else (employees, businessmen, freelancers…)
 
 ## Features
-- বাংলা / English ভাষা বাছাই, Settings থেকে বদলানো যায়
-- Student / General login, Mobile OTP option (নমুনা code পর্দায়)
-- Unique username, profile photo, একাধিক skill (dropdown + Others লিখে add)
-- নতুন account-এ ৫ credit free; referral code-এ দুজনেই +৫ credit
-- Facebook-ধাঁচের Feed, তিন ধরনের post (swap / শিখতে চাই / শেখাতে চাই), refresh-এ শেষ post উপরে
-- Skill community, ভেতরে post (Feed-এও যায়)
-- Dashboard ranking (গড় rating অনুযায়ী), skill অনুযায়ী ranking, নাম/@username search, ৩/৪/৫ star filter
-- Swap: rating অনুযায়ী দাম (3★=2, 4★=3, 5★=4 credit)। যে শিখবে তার credit কমবে, যে শেখাবে তার বাড়বে, platform ৫০% রাখে — দুজনেই শেখালে প্রত্যেকের net অর্ধেক কাটে
-- গোপন rating — কে কত দিলো দেখা যায় না, শুধু গড় বদলায়
-- WhatsApp নম্বর swap নিশ্চিত হওয়ার পরেই unlock
-- Wallet-এ credit কেনা (বিকাশ/নগদ/কার্ড — নমুনা payment), ledger
-- Settings: ভাষা, theme রঙ, Auto/Dark/Light, layout সাজ
-- Firebase Firestore-এ profile/post/swap save; ব্যর্থ হলে localStorage fallback
+- Bangla / English language choice; everything follows the chosen language, including skill names (রং করা → Painting) and professions (ব্যবসায়ী → Businessman)
+- Sign up once with full details, then log in from any phone with mobile number or @username + password; password eye toggle; forgot password (sample flow)
+- Mobile OTP login option (sample code shown on screen)
+- Unique @username, multiple skills (dropdown + Others), profile photo, secret WhatsApp number
+- 5 free credits on sign-up; referral code gives both sides +5
+- Dashboard with member/community/swap/average-rating stats, ranking, and name/@username search showing rank position
+- Ranking by average rating, skill-wise ranking, 3/4/5-star filter, "New" badge for unrated users
+- Feed with three post types (want to swap / want to learn / want to teach), refresh puts newest on top
+- Skill communities with real cover photos; posts inside a community also appear in the Feed
+- Interest → notification → profile view → accept: credits are deducted only on accept, then WhatsApp unlocks
+- Swap pricing by rating (3★=2, 4★=3, 5★=4 credits). Learner pays, teacher earns half, platform keeps 50% — when both teach each other, each nets half (price 5 → net 2.5 each, platform earns 5). Full breakdown in the ledger
+- After a swap finishes, you can swap with the same person again
+- Secret ratings — only the average is visible, never who gave how many stars
+- Wallet with credit packs, bKash/Nagad send-money steps + TrxID, card option (sample payment, labelled), ledger
+- Settings: language, theme colours, Auto/Dark/Light, and five layouts (Classic/Dense/Compact/Open/Futuristic) that each change the whole look
+- Firebase Firestore saves profiles, posts, swaps, notifications and ratings across phones (15-second auto-refresh), with localStorage fallback
 
-## চালানোর নিয়ম
-কোনো install লাগবে না। Live link খুললেই চলবে। নিজে চালাতে চাইলে `index.html` browser-এ খুললেই হবে।
-ফাইল: `index.html`, `style.css`, `script.js`, `docs.html` — plain HTML/CSS/JS, কোনো framework নয়।
+## How to run
+No install needed — open the live link. To run locally, open `index.html` in a browser.
+Files: `index.html`, `style.css`, `script.js`, `docs.html` — plain HTML/CSS/JS, no framework.
 
-প্রথমবার Sign up, পরে শুধু username + password দিয়ে Log in (বিস্তারিত docs.html-এ)।
+First time: Sign up and create your profile. Later: log in with mobile number or @username + password. Full demo-account instructions are in docs.html.
 
-## Test করার ধাপ
-1. ভাষা বাছো → Student login → username দিয়ে profile তৈরি করো (৫ credit free)
-2. Feed-এ post করো → refresh দিয়ে উপরে দেখো
-3. Ranking-এ @username search করো
-4. নমুনা সদস্যের সাথে swap করো → credit কাটা আর WhatsApp unlock দেখো
-5. Session শেষে rating দাও → গড় rating বদল দেখো
-6. Wallet-এ credit কেনো → ledger update দেখো
+## Test steps
+1. Choose language → Sign up → create profile (5 free credits)
+2. Log out → log in again with mobile number + password
+3. Search a @username on the Dashboard and see the rank position
+4. Post in the Feed → Refresh → newest post on top
+5. Tap Interested on a post → no credit deducted → accept on the other side → credit deducted, WhatsApp unlocked
+6. Finish the session → give a secret rating → average changes on profile/ranking
+7. Send Interested to the same person again
+8. Post inside a community → it also appears in the Feed
+9. Buy credits in the Wallet (sample) → balance and ledger update
+10. Change language, colour, dark/light and layout in Settings
+11. Reset the password via Forgot password and log in with the new one
 
-## সীমাবদ্ধতা
-- নমুনা সদস্য ও নমুনা post লেবেল দিয়ে দেওয়া — আসল মানুষ নয়।
-- Payment নমুনা — আসল টাকা লেনদেন হয় না; merchant account পরে যোগ হবে।
-- OTP নমুনা — আসল SMS যায় না, code পর্দায় দেখানো হয়।
-- Password hash করে রাখা হয়, তবু demo পর্যায়ের ব্যবস্থা; আসল authentication পরে যোগ হবে।
-- Firestore rules hackathon-এর জন্য অস্থায়ী; আসল login চালু হলে শক্ত করা হবে।
+## Limitations
+- 10 sample members and sample posts, labelled Sample everywhere — not real people.
+- Payment is a labelled sample — no real bKash/Nagad/card transaction; merchant account comes later.
+- OTP and forgot password are sample flows — no real SMS is sent.
+- Passwords are stored as a simple hash — demo-level; real authentication (Firebase Auth) comes later.
+- Profile photos stay in the browser, not uploaded to the cloud.
+- Firestore rules are temporary for the hackathon (profiles/posts/swaps open); they will be tightened with real auth.
 
 ## AI / Third-party disclosure
-এই project SEU CS SPARK 2026 Preliminary round-এ (30–31 Dec 2026) দল নিজে idea, design ও সিদ্ধান্ত নিয়ে বানিয়েছে। Generative AI (Muse) code লেখা, design সাজানো আর documentation-এ সাহায্য করেছে। কোন অংশে AI সাহায্য করেছে তা দল ব্যাখ্যা করতে পারবে।
-Third-party: Firebase (Google) Firestore database, compat SDK CDN থেকে; project `skillswap-68d4a` (free Spark plan)।
-নমুনা সদস্য, নমুনা data, নমুনা payment — সব লেবেল দেওয়া। কোনো আসল ব্যক্তিগত তথ্য ব্যবহার হয়নি।
+Built during the SEU CS SPARK 2026 Preliminary round (30–31 Dec 2026). The team made every idea, design and product decision. Generative AI (Muse) helped with writing code, arranging the design and documentation; every team member can explain the solution.
+Third-party: Firebase (Google) Firestore via compat SDK CDN, project `skillswap-68d4a` (free Spark plan); community cover photos from Unsplash.
+All sample data is labelled; no real personal data is used.
