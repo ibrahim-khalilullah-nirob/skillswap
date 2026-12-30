@@ -545,8 +545,41 @@ function renderChips() {
     return '<span class="chip">' + esc(skillLabel(s)) + ' <button type="button" onclick="removeChip(' + i + ')">✕</button></span>';
   }).join("");
 }
+function editProfile() { // নিজের profile বদলানো — আগের তথ্য ভরা থাকবে
+  var me = state.me; if (!me) return;
+  state.editing = true;
+  state.loginInfo = { type: me.type, inst: me.inst, dept: me.dept, batch: me.batch, mobile: me.mobile, pass: "" };
+  $("cpName").value = me.name; $("cpUsername").value = me.username; $("cpUsername").readOnly = true;
+  $("cpInst").value = me.inst || ""; $("cpDept").value = me.dept || ""; $("cpBatch").value = me.batch || "";
+  if (me.profession) $("cpProfession").value = me.profession;
+  if (me.district) $("cpDistrict").value = me.district;
+  $("cpStudentFields").classList.toggle("hidden", me.type === "general");
+  $("cpGeneralFields").classList.toggle("hidden", me.type !== "general");
+  $("cpWhats").value = me.whatsapp || ""; $("cpReferral").value = "";
+  state.chosenSkills = (me.skills || []).slice(); renderChips();
+  state.photoData = me.photo || ""; if (me.photo) $("photoPreview").src = me.photo;
+  showScreen("profileScreen");
+}
 function createProfile(ev) {
   ev.preventDefault();
+  if (state.editing) { // profile বদলানো save
+    if (!state.chosenSkills.length) addSkillChip();
+    if (!/^01\d{9}$/.test(normMobile($("cpWhats").value))) {
+      toast(state.lang === "bn" ? "সঠিক ১১ সংখ্যার WhatsApp নম্বর দাও" : "Enter a valid 11-digit WhatsApp number");
+      return false;
+    }
+    var me = state.me;
+    me.name = $("cpName").value.trim();
+    if (me.type === "general") { me.profession = $("cpProfession").value; me.district = $("cpDistrict").value; }
+    else { me.inst = $("cpInst").value.trim(); me.dept = $("cpDept").value.trim(); me.batch = $("cpBatch").value.trim(); }
+    me.skills = state.chosenSkills.slice();
+    me.whatsapp = normMobile($("cpWhats").value);
+    if (state.photoData) me.photo = state.photoData;
+    state.editing = false; $("cpUsername").readOnly = false;
+    save(); saveProfileToCloud(me); showScreen("app"); enterApp(); showPage("profile");
+    toast(state.lang === "bn" ? "Profile বদলে গেছে ✓" : "Profile updated ✓");
+    return false;
+  }
   var username = $("cpUsername").value.trim().toLowerCase();
   var taken = allMembers().some(function (m) { return m.username === username; });
   if (taken) { toast(state.lang === "bn" ? "এই username আগেই আছে — তোমার account হলে লগইন করো" : "Username taken — log in if it is your account"); return false; }
@@ -1311,7 +1344,8 @@ function renderMyProfile() {
     '<button class="ghost-btn" onclick="copyReferral()">' + (bn ? "কপি করো" : "Copy") + "</button></div>" +
     '<p class="hint">' + (bn ? "বন্ধু এই কোড দিয়ে অ্যাকাউন্ট খুললে দুজনেই +৫ credit পাবে।" : "When a friend joins with this code, you both get +5 credits.") + "</p>" +
     '<p class="muted">WhatsApp: ' + esc(me.whatsapp) + " 🔒 " + (bn ? "(swap-এর পরেই অন্যরা দেখবে)" : "(others see it only after a swap)") + "</p>" +
-    '<button class="ghost-btn" onclick="logout()">' + t("logout") + "</button></div>";
+    '<div class="toolbar"><button class="primary-btn" onclick="editProfile()">' + (bn ? "প্রোফাইল বদলাও" : "Edit Profile") + '</button>' +
+    '<button class="ghost-btn" onclick="logout()">' + t("logout") + "</button></div></div>";
 }
 function copyReferral() {
   var input = $("myReferral");
