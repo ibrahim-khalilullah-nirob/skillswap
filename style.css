@@ -1010,3 +1010,92 @@ html[data-layout="vivid"] .avatar{border-radius:10px}
   html[data-layout="vivid"] .topnav{bottom:10px;max-width:96vw}
   html[data-layout="vivid"] .topnav button{padding:8px 10px;font-size:.78rem}
 }
+
+/* ============================================================
+   Mobile চূড়ান্ত (৩৬০–৪৩০px) — ফাইলের একদম শেষে, যাতে layout
+   নিয়ম mobile-কে চাপা দিতে না পারে। কিছুই পাশ দিয়ে বের হবে
+   না, প্রতিটা layout-এ demo-র মতো সুন্দর।
+   ============================================================ */
+@media(max-width:560px){
+  html,body{overflow-x:clip;max-width:100%}
+  *,*::before,*::after{box-sizing:border-box}
+  img,video,iframe,canvas,svg{max-width:100%;height:auto}
+  .container,.card,.row-card,.dash-hero,.login-wrap,.modal-card,.topnav,.appbar{max-width:100%}
+  .grow,.name-line,.muted,.hint,.ledger-item>span,.btn-row>*{min-width:0}
+  h2,h3,.name-line,.muted,.hint,button,.chip,.badge{overflow-wrap:anywhere}
+
+  /* appbar + menu: সব layout-এ পর্দার ভিতরে, menu ৫ ভাগ সমান */
+  html[data-layout] .appbar{width:calc(100% - 16px);margin:8px auto 0;padding:8px;gap:6px}
+  html[data-layout] .topnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    width:calc(100% - 16px);margin:10px auto 4px;padding:5px;gap:4px;overflow:visible}
+  html[data-layout] .topnav button{min-width:0;padding:9px 1px;font-size:.76rem;line-height:1.15;
+    white-space:normal;overflow-wrap:anywhere}
+  html[data-layout="vivid"] .topnav{position:fixed;left:50%;transform:translateX(-50%);
+    bottom:10px;width:calc(100% - 16px);margin:0;z-index:45}
+  html[data-layout="vivid"] .topnav button{padding:9px 1px;font-size:.62rem;letter-spacing:.02em}
+  html[data-layout="vivid"] .container{padding-bottom:104px}
+  html[data-layout="vivid"] .toast{bottom:86px}
+
+  /* container/card/hero: সব layout-এ mobile মাপ */
+  html[data-layout] .container{padding:4px 10px 56px}
+  html[data-layout] .card{padding:16px 14px;margin:11px 0}
+  html[data-layout] .row-card{padding:12px;gap:9px;margin:9px 0;flex-wrap:wrap}
+  html[data-layout] .dash-hero{padding:24px 20px;border-radius:24px}
+  html[data-layout] .dash-hero .hero-logo{font-size:clamp(1.9rem,9vw,2.4rem)}
+  .hero-points{font-size:.94rem}
+  .dash-hero-btns{display:flex;gap:8px}
+  .dash-hero-btns .primary-btn,.dash-hero-btns .ghost-btn{flex:1 1 40%;padding:12px 8px}
+
+  /* খোলামেলা layout mobile-এ বড় হয়ে বের হবে না */
+  html[data-layout="open"] body{font-size:16px;line-height:1.55}
+  html[data-layout="open"] .avatar{width:48px;height:48px}
+  html[data-layout="open"] .big-avatar{width:76px;height:76px}
+  html[data-layout="open"] .rank-num{width:42px;height:42px;font-size:1.15rem}
+  html[data-layout="open"] h2{font-size:1.5rem}html[data-layout="open"] h3{font-size:1.25rem}
+  html[data-layout="open"] .stat{padding:16px 6px}
+  html[data-layout="open"] .stat b{font-size:1.55rem}
+  html[data-layout="open"] .pack{padding:16px 6px}
+  html[data-layout="open"] .primary-btn,html[data-layout="open"] .ghost-btn{padding:12px 16px;font-size:.98rem}
+  html[data-layout="open"] input,html[data-layout="open"] select,html[data-layout="open"] textarea{padding:13px 14px}
+  html[data-layout="open"] .appbar{border-radius:22px}
+
+  /* সংখ্যা/community/wallet: ছোট পর্দায় সমান ভাগ */
+  .dash-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .stat-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .stat{min-width:0;overflow-wrap:anywhere}
+  html[data-layout] #communityGrid.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pack-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .pack{min-width:0;overflow-wrap:anywhere}
+
+  /* feed/toolbar/button সারি */
+  .toolbar input{min-width:0;flex:1 1 100%}
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px}
+  .btn-row .primary-btn,.btn-row .ghost-btn{flex:1 1 40%;min-width:0;padding:11px 8px}
+  .seg{flex-wrap:wrap}
+  .seg-btn{min-width:0;overflow-wrap:anywhere}
+  .two-col{grid-template-columns:1fr}
+  .ledger-item{flex-wrap:wrap}
+  .rate-row{flex-wrap:wrap}
+
+  /* login/settings/modal */
+  .center-screen{padding:10px}
+  .login-wrap{flex-direction:column;width:100%}
+  .hero-panel{padding:24px 20px 18px}
+  .login-wrap .auth-card,.auth-card,.auth-card.wide{width:100%;padding:20px 16px 22px}
+  .modal{padding:10px 8px;align-items:flex-end}
+  .modal-card{width:100%;max-height:92dvh;overflow:auto;padding:20px 16px}
+  .dot-menu{max-width:calc(100vw - 24px)}
+  .toast{width:calc(100% - 28px);max-width:none}
+  input,select,textarea{font-size:16px;max-width:100%}
+}
+@media(max-width:400px){
+  html[data-layout] .topnav button{font-size:.7rem;padding:8px 0}
+  html[data-layout="vivid"] .topnav button{font-size:.58rem}
+  .app-title{font-size:.92rem}
+  .credit-pill{padding:5px 9px;font-size:.86rem}
+  .appbar .icon-btn{width:37px;height:37px;min-height:37px}
+  html[data-layout] .card{padding:14px 12px}
+  html[data-layout] .dash-hero{padding:20px 16px}
+  .stat b{font-size:1.18rem}
+  .grid{gap:8px}
+}
