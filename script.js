@@ -110,7 +110,33 @@ function bnNum(n) { // বাংলায় বাংলা সংখ্যা,
 }
 function applyI18n() {
   document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
+  document.querySelectorAll("option[data-bn]").forEach(function (el) {
+    el.textContent = state.lang === "bn" ? el.getAttribute("data-bn") : el.getAttribute("data-en");
+  });
+  document.querySelectorAll("optgroup[data-bn]").forEach(function (el) {
+    el.label = state.lang === "bn" ? el.getAttribute("data-bn") : el.getAttribute("data-en");
+  });
+  document.querySelectorAll("[data-ph-bn]").forEach(function (el) {
+    el.placeholder = state.lang === "bn" ? el.getAttribute("data-ph-bn") : el.getAttribute("data-ph-en");
+  });
   document.documentElement.lang = state.lang;
+}
+/* Profession/District-এর নাম ভাষা অনুযায়ী (save হওয়া value বদলায় না) */
+var PROF_DICT = { "চাকরিজীবী": "Employee", "ব্যবসায়ী": "Businessman", "Freelancer": "ফ্রিল্যান্সার", "শিক্ষক": "Teacher", "গৃহিণী": "Homemaker", "Others": "অন্যান্য" };
+var DISTRICT_DICT = { "Dhaka": "ঢাকা", "Chattogram": "চট্টগ্রাম", "Khulna": "খুলনা", "Rajshahi": "রাজশাহী", "Sylhet": "সিলেট", "Barishal": "বরিশাল", "Rangpur": "রংপুর", "Mymensingh": "ময়মনসিংহ", "Others": "অন্যান্য" };
+function profLabel(v) {
+  if (!v) return "";
+  if (state.lang === "bn") return v === "Freelancer" ? "ফ্রিল্যান্সার" : v === "Others" ? "অন্যান্য" : v;
+  return PROF_DICT[v] && /[^\x00-\x7F]/.test(v) ? PROF_DICT[v] : v;
+}
+function districtLabel(v) {
+  if (!v) return "";
+  return state.lang === "bn" ? (DISTRICT_DICT[v] || v) : v;
+}
+function othersLabel(v) { // Others/School ধরনের value ভাষা অনুযায়ী
+  if (v === "Others") return state.lang === "bn" ? "অন্যান্য" : "Others";
+  if (v === "School") return state.lang === "bn" ? "স্কুল" : "School";
+  return v || "";
 }
 
 /* ---------- State (localStorage-এ থাকে) ---------- */
@@ -405,7 +431,7 @@ function verifyOtp(ev) {
 /* ---------- Create Profile ---------- */
 function fillSkillSelects() {
   var opts = SKILLS.map(function (s) { return '<option value="' + s.name + '">' + skillLabel(s.name) + "</option>"; }).join("");
-  $("cpSkillSelect").innerHTML = opts + '<option value="__others">Others</option>';
+  $("cpSkillSelect").innerHTML = opts + '<option value="__others">' + (state.lang === "bn" ? "অন্যান্য" : "Others") + "</option>";
   $("postSkill").innerHTML = opts;
   $("matchSkill").innerHTML = opts;
   $("dashSkill").innerHTML = opts;
@@ -580,12 +606,12 @@ function renderAll() {
 
 /* ---------- সদস্যের card/সারি ---------- */
 function memberMeta(m) {
-  if (m.type === "general") return esc(m.profession || "") + (m.district ? " · " + esc(m.district) : "");
-  return esc(m.inst || "") + (m.dept ? " · " + esc(m.dept) : "") + (m.batch ? " · " + esc(m.batch) : "");
+  if (m.type === "general") return esc(profLabel(m.profession)) + (m.district ? " · " + esc(districtLabel(m.district)) : "");
+  return esc(othersLabel(m.inst)) + (m.dept ? " · " + esc(othersLabel(m.dept)) : "") + (m.batch ? " · " + bnNum(m.batch) : "");
 }
 function memberRow(m, rank) {
   var sampleBadge = m.sample ? ' <span class="badge sample">' + (state.lang === "bn" ? "নমুনা" : "Sample") + "</span>" : "";
-  var typeBadge = ' <span class="badge">' + (m.type === "general" ? "General" : "Student") + "</span>";
+  var typeBadge = ' <span class="badge">' + (m.type === "general" ? (state.lang === "bn" ? "সাধারণ" : "General") : (state.lang === "bn" ? "শিক্ষার্থী" : "Student")) + "</span>";
   return '<div class="row-card">' +
     (rank ? '<div class="rank-num">#' + bnNum(rank) + "</div>" : "") +
     avatarHtml(m) +
