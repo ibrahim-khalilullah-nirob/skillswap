@@ -23,7 +23,7 @@ SkillSwap is a skill-exchange platform for Bangladesh. Learners spend credits, t
 - Dashboard with member/community/swap/average-rating stats, ranking, and name/@username search showing rank position
 - Ranking by average rating, skill-wise ranking, 3/4/5-star filter, "New" badge for unrated users
 - Feed with three post types (want to swap / want to learn / want to teach), refresh puts newest on top
-- Skill communities with real cover photos; posts inside a community also appear in the Feed
+- Skill communities with real cover photos (no emoji badge); posts inside a community also appear in the Feed
 - Interest → notification → profile view → accept: credits are deducted only on accept, then WhatsApp unlocks
 - Swap pricing by rating (3★=2, 4★=3, 5★=4 credits). Learner pays, teacher earns half, platform keeps 50% — when both teach each other, each nets half (price 5 → net 2.5 each, platform earns 5). Full breakdown in the ledger
 - After a swap finishes, you can swap with the same person again
@@ -56,7 +56,7 @@ First time: Sign up and create your profile. Later: log in with mobile number or
 - Payment is a labelled sample — no real bKash/Nagad/card transaction; merchant account comes later.
 - OTP and forgot password are sample flows — no real SMS is sent.
 - Passwords are stored as a simple hash — demo-level; real authentication (Firebase Auth) comes later.
-- Profile photos stay in the browser, not uploaded to the cloud.
+- Profile photos are shrunk (256px JPEG) and saved to Firestore, so everyone can see them on profile/feed/ranking/community from any phone. No photo means a letter avatar.
 - Firestore rules are temporary for the hackathon (profiles/posts/swaps open); they will be tightened with real auth.
 
 ## AI / Third-party disclosure
