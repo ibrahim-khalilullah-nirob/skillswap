@@ -32,7 +32,7 @@ Student (সব শিক্ষার্থী) আর General user (student ছ
 কোনো install লাগবে না। Live link খুললেই চলবে। নিজে চালাতে চাইলে `index.html` browser-এ খুললেই হবে।
 ফাইল: `index.html`, `style.css`, `script.js`, `docs.html` — plain HTML/CSS/JS, কোনো framework নয়।
 
-Demo account: যেকোনো তথ্য দিয়ে login করা যায় (বিস্তারিত docs.html-এ)।
+প্রথমবার Sign up, পরে শুধু username + password দিয়ে Log in (বিস্তারিত docs.html-এ)।
 
 ## Test করার ধাপ
 1. ভাষা বাছো → Student login → username দিয়ে profile তৈরি করো (৫ credit free)
@@ -46,7 +46,7 @@ Demo account: যেকোনো তথ্য দিয়ে login করা �
 - নমুনা সদস্য ও নমুনা post লেবেল দিয়ে দেওয়া — আসল মানুষ নয়।
 - Payment নমুনা — আসল টাকা লেনদেন হয় না; merchant account পরে যোগ হবে।
 - OTP নমুনা — আসল SMS যায় না, code পর্দায় দেখানো হয়।
-- Password যাচাই demo পর্যায়ে; আসল authentication পরে যোগ হবে।
+- Password hash করে রাখা হয়, তবু demo পর্যায়ের ব্যবস্থা; আসল authentication পরে যোগ হবে।
 - Firestore rules hackathon-এর জন্য অস্থায়ী; আসল login চালু হলে শক্ত করা হবে।
 
 ## AI / Third-party disclosure
