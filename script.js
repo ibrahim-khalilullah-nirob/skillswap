@@ -148,6 +148,11 @@ function memberById(id) {
   for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
   return null;
 }
+function memberByUsername(username) {
+  var list = allMembers();
+  for (var i = 0; i < list.length; i++) if (list[i].username === username) return list[i];
+  return null;
+}
 function ranked(list) { return list.slice().sort(function (a, b) { return b.rating - a.rating || b.swaps - a.swaps; }); }
 function myRank() {
   var list = ranked(allMembers());
@@ -441,7 +446,7 @@ function postTypeLabel(type) {
   return map[type] ? map[type][state.lang === "bn" ? 0 : 1] : type;
 }
 function postCard(p) {
-  var author = memberById(p.authorId) || { name: p.authorName || "?", username: p.authorUsername || "", skills: [], photo: "" };
+  var author = memberById(p.authorId) || memberByUsername(p.authorUsername) || { name: p.authorName || "?", username: p.authorUsername || "", skills: [], photo: "" };
   var sampleBadge = p.sample ? ' <span class="badge sample">' + (state.lang === "bn" ? "নমুনা" : "Sample") + "</span>" : "";
   var when = new Date(p.time).toLocaleString(state.lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   return '<article class="card"><div class="post-head">' + avatarHtml(author) +
@@ -449,7 +454,7 @@ function postCard(p) {
     '<div class="muted">' + esc(memberMeta(author)) + " · " + when + "</div></div>" +
     '<span class="badge post-type">' + postTypeLabel(p.type) + "</span></div>" +
     '<p><span class="chip soft">' + esc(skillLabel(p.skill)) + "</span></p><p>" + esc(p.text) + "</p>" +
-    (author.id && author.id !== state.me.id
+    (author.id && author.username !== state.me.username
       ? '<button class="ghost-btn" onclick="openProfile(\'' + author.id + '\')">' + (state.lang === "bn" ? "Profile দেখো / Swap" : "View profile / Swap") + "</button>" : "") +
     "</article>";
 }
