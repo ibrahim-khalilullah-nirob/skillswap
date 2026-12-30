@@ -11,7 +11,7 @@ SkillSwap is a skill-exchange platform for Bangladesh. Teach to earn credits, sp
 - **Docs:** [docs.html](https://ibrahim-khalilullah-nirob.github.io/skillswap/docs.html)
 
 ## কাদের জন্য
-Student (সব শিক্ষার্থী) আর General user (student ছাড়া সবাই) — যাদের skill আছে, আর যারা শিখতে চায় কিন্তু টাকা দিয়ে শেখা সম্ভব নয়।
+Student (সব শিক্ষার্থী) আর General user (student ছাড়া সবাই) — যাদের skill আছে, আর যারা নতুন skill শিখতে চায়।
 
 ## Features
 - বাংলা / English ভাষা বাছাই, Settings থেকে বদলানো যায়
