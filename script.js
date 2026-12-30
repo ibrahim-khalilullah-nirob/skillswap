@@ -1310,6 +1310,9 @@ var PACKS = [
   { credits: 10, price: 90 }, { credits: 25, price: 199 }, { credits: 60, price: 399 }
 ];
 var walletSel = { pack: 0, method: "bkash" };
+/* শিক্ষার্থীদের জন্য credit কেনায় ২০% ছাড়, সাধারণ profile-এ normal দাম */
+function isStudent() { return !!(state.me && state.me.type !== "general"); }
+function packPrice(pack) { return isStudent() ? Math.round(pack.price * 0.8) : pack.price; }
 function renderWallet() {
   if (!state.me) return;
   var keep = {};
@@ -1317,9 +1320,13 @@ function renderWallet() {
     var el = $(id); if (el) keep[id] = el.value;
   });
   var bn = state.lang === "bn";
+  var student = isStudent();
   var packs = PACKS.map(function (p, i) {
+    var price = packPrice(p);
     return '<button class="pack' + (walletSel.pack === i ? " active" : "") + '" onclick="selectPack(' + i + ')">' +
-      "<b>" + bnNum(p.credits) + "</b> credit<br>" + bnNum(p.price) + "৳</button>";
+      "<b>" + bnNum(p.credits) + "</b> credit<br>" +
+      (student ? '<span class="old-price">' + bnNum(p.price) + "৳</span> " : "") +
+      '<span class="pack-price">' + bnNum(price) + "৳</span></button>";
   }).join("");
   var methodFields = "";
   if (walletSel.method === "card") {
@@ -1332,7 +1339,7 @@ function renderWallet() {
     methodFields =
       '<ol class="bullets"><li>' + appName + " app " + (bn ? "খোলো" : "open") + "</li>" +
       "<li>Send Money " + (bn ? "বাছো" : "choose") + "</li>" +
-      "<li>" + bnNum(PACKS[walletSel.pack].price) + "৳ " + (bn ? "পাঠাও এই নম্বরে: 01700000000 (নমুনা নম্বর)" : "send to: 01700000000 (sample number)") + "</li></ol>" +
+      "<li>" + bnNum(packPrice(PACKS[walletSel.pack])) + "৳ " + (bn ? "পাঠাও এই নম্বরে: 01700000000 (নমুনা নম্বর)" : "send to: 01700000000 (sample number)") + "</li></ol>" +
       '<label>' + (bn ? "তোমার " + appName + " নম্বর" : "Your " + appName + " number") + '<input id="payMobile" inputmode="numeric" placeholder="01XXXXXXXXX"></label>' +
       '<label>TrxID<input id="payTrx" placeholder="যেমন: 9HX7K2LMNP"></label>';
   }
@@ -1341,7 +1348,9 @@ function renderWallet() {
     '<div class="stat"><b>' + bnNum(state.me.credits) + "</b>" + (bn ? "আমার Credit" : "My Credits") + "</div>" +
     '<div class="stat"><b>' + bnNum(state.ledger.filter(function (l) { return l.amount > 0; }).reduce(function (a, l) { return a + l.amount; }, 0)) + "</b>" + (bn ? "মোট আয়" : "Total earned") + "</div>" +
     '<div class="stat"><b>' + bnNum(state.sessions.length) + "</b>Swap</div></div>" +
-    "<h4>" + (bn ? "Credit প্যাক বাছো" : "Choose a credit pack") + '</h4><div class="pack-row">' + packs + "</div>" +
+    "<h4>" + (bn ? "Credit প্যাক বাছো" : "Choose a credit pack") + "</h4>" +
+    (student ? '<p class="student-price">🎓 ' + (bn ? "শিক্ষার্থীদের জন্য বিশেষ দাম — ২০% ছাড়" : "Special student price — 20% off") + "</p>" : "") +
+    '<div class="pack-row">' + packs + "</div>" +
     "<h4>" + (bn ? "পেমেন্ট মাধ্যম" : "Payment method") + '</h4><div class="seg">' +
     '<button class="seg-btn' + (walletSel.method === "bkash" ? " active" : "") + '" onclick="selectMethod(\'bkash\')">' + (bn ? "বিকাশ" : "bKash") + "</button>" +
     '<button class="seg-btn' + (walletSel.method === "nagad" ? " active" : "") + '" onclick="selectMethod(\'nagad\')">' + (bn ? "নগদ" : "Nagad") + "</button>" +
@@ -1376,7 +1385,8 @@ function confirmPayment(ev) {
   }
   state.me.credits += pack.credits;
   state.ledger.unshift({
-    text: detail + " · " + pack.credits + " credit " + (bn ? "কেনা" : "bought") + " (" + pack.price + "৳) · " + (bn ? "নমুনা payment" : "Sample payment"),
+    text: detail + " · " + pack.credits + " credit " + (bn ? "কেনা" : "bought") + " (" + packPrice(pack) + "৳" +
+      (isStudent() ? (bn ? ", শিক্ষার্থী ছাড় ২০%" : ", student discount 20%") : "") + ") · " + (bn ? "নমুনা payment" : "Sample payment"),
     amount: pack.credits, time: Date.now()
   });
   save(); saveProfileToCloud(state.me); renderAll();
