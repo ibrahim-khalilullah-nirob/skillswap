@@ -355,6 +355,7 @@ function enterApp() {
   state.history = ["dashboard"]; state.histIdx = 0;
   showPage("dashboard", true);
   loadFromCloud();
+  if (!state.pollTimer) state.pollTimer = setInterval(loadFromCloud, 15000);
 }
 function showPage(page, skipHistory) {
   state.page = page;
