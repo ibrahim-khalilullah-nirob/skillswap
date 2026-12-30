@@ -8,13 +8,14 @@
 </head>
 <body>
 <main class="container" style="padding-top:24px">
-  <p><a href="index.html">← SkillSwap app-এ ফিরে যাও</a></p>
+  <p><a href="index.html">← SkillSwap app-এ ফিরে যাও / Back to the app</a></p>
   <h1>SkillSwap — Documentation</h1>
-  <p><b>সময়ের বদলে সময় — শেখাও, credit আয় করো, সেই credit দিয়ে শেখো।</b></p>
-  <p>SkillSwap is a skill-exchange platform for Bangladesh. Teach and learn with credits —
-     learners spend credits, teachers earn credits, and the platform keeps 50% in between. New accounts start with <b>5 free credits</b>; more credits
-     can be bought in the Wallet. A referral code (e.g. <code>SS-7K2PX9</code>) gives
-     both the referrer and the new user <b>+5 credits</b>.</p>
+  <p><b>সময়ের বদলে সময় — শেখাও, credit আয় করো, সেই credit দিয়ে শেখো।</b><br>
+  <b>Time for time — teach to earn credits, spend credits to learn.</b></p>
+  <p>SkillSwap is a skill-exchange platform for Bangladesh. Learners spend credits,
+     teachers earn credits, and the platform keeps 50% in between. New accounts start
+     with <b>5 free credits</b>; more credits can be bought in the Wallet — that is how
+     the platform earns. A referral code gives both sides <b>+5 credits</b>.</p>
 
   <h2>Domain ও UN Target</h2>
   <ul>
@@ -24,51 +25,56 @@
         platform-টা টিকে থাকে (social business), আর ৫ credit free থাকায় সবাই সহজে শুরু করতে পারে।</li>
   </ul>
 
-  <h2>কাদের জন্য</h2>
+  <h2>কাদের জন্য / Who it is for</h2>
   <ul>
-    <li><b>Student Profile</b> — সব শিক্ষার্থী (স্কুল, কলেজ, বিশ্ববিদ্যালয়)</li>
-    <li><b>General Profile</b> — student ছাড়া সবাই (চাকরিজীবী, freelancer ইত্যাদি)</li>
-    <li>যাদের skill আছে, আর যারা নতুন skill শিখতে চায়</li>
+    <li><b>Student Profile</b> — সব শিক্ষার্থী (স্কুল, কলেজ, বিশ্ববিদ্যালয়) / all students</li>
+    <li><b>General Profile</b> — student ছাড়া সবাই / everyone else (employees, businessmen, freelancers…)</li>
   </ul>
 
   <h2>Features</h2>
   <ul>
-    <li>বাংলা / English ভাষা বাছাই, Settings থেকে বদলানো যায়</li>
-    <li>Student / General login, Mobile OTP option (নমুনা code পর্দায় দেখানো হয়)</li>
-    <li>Create Profile: unique username, একাধিক skill (dropdown + Others লিখে add), profile photo</li>
-    <li>নতুন account-এ ৫ credit free; referral code-এ দুজনেই +৫</li>
-    <li>Dashboard: গড় rating অনুযায়ী ranking, skill অনুযায়ী ranking, My Rating, My Ranking</li>
-    <li>Ranking page: নাম/@username search, ৩/৪/৫ star filter</li>
-    <li>Feed: তিন ধরনের post (Swap চাই / শিখতে চাই / শেখাতে চাই), Refresh-এ শেষ post উপরে</li>
-    <li>Skill Community: প্রতি skill-এর আলাদা community, ভেতরে post (Feed-এও যায়)</li>
-    <li>Swap: rating অনুযায়ী দাম (3★=2, 4★=3, 5★=4 credit)। যে শিখবে তার credit কমবে, যে শেখাবে তার বাড়বে — platform মাঝখান থেকে ৫০% রাখে। Swap-এ দুজনেই শেখায় বলে প্রত্যেকে দাম দিয়ে অর্ধেক পায়, net অর্ধেক কাটে (যেমন দাম ৫ হলে net ২.৫ করে, platform-এর লাভ ৫)। Swap শেষ হলে আবার একই মানুষের সঙ্গে swap করা যায়</li>
-    <li>গোপন rating — কে কত star দিলো দেখা যায় না, শুধু গড় বদলায়</li>
-    <li>WhatsApp নম্বর swap নিশ্চিত হওয়ার পরেই unlock; তার আগে personal তথ্য দেখা যায় না</li>
-    <li>Wallet: credit pack, বিকাশ/নগদ Send Money ধাপ + TrxID, কার্ড — নমুনা payment, ledger update</li>
-    <li>Settings: ভাষা, theme রঙ, Auto/Dark/Light, layout সাজ — নিজস্ব design</li>
-    <li>Firebase Firestore-এ profile/post/swap save হয়; ব্যর্থ হলে localStorage fallback</li>
+    <li><b>ভাষা / Language:</b> বাংলা বা English বাছাই প্রথমে; Settings থেকে বদলানো যায়। বাংলা mode-এ সব বাংলা, English mode-এ সব English — skill-এর নাম আর profession-ও অনুবাদ হয় (রং করা → Painting, ব্যবসায়ী → Businessman)।</li>
+    <li><b>Log in / Sign up:</b> প্রথমবার Sign up-এ সব details দিয়ে account, পরে যেকোনো phone থেকে শুধু mobile number বা @username + password দিয়ে Log in। Password-এর চোখের button বাক্সের ভিতরে।</li>
+    <li><b>Forgot password:</b> Log in-এর নিচে link; নম্বর/@username দিয়ে নতুন password বসানো যায় (নমুনা পদ্ধতি, আসল OTP পরে আসবে)।</li>
+    <li><b>Mobile OTP option</b> (নমুনা code পর্দায় দেখানো হয়, আসল SMS যায় না)।</li>
+    <li><b>Create Profile:</b> unique @username, একাধিক skill (dropdown + Others লিখে add), profile photo, গোপন WhatsApp নম্বর।</li>
+    <li><b>Credit:</b> নতুন account-এ ৫ free; referral code-এ দুজনেই +৫; Wallet থেকে কেনা যায়।</li>
+    <li><b>Dashboard:</b> সদস্য/কমিউনিটি/সোয়াপ/গড় রেটিং সংখ্যা, ranking, নাম/@username search — খুঁজলে ranking অবস্থানসহ দেখায়।</li>
+    <li><b>Ranking:</b> গড় rating অনুযায়ী সারি, skill অনুযায়ী ranking, ৩/৪/৫ star filter, নতুন user-এর পাশে "নতুন / New"।</li>
+    <li><b>Feed ও Post:</b> তিন ধরনের post (Swap চাই / শিখতে চাই / শেখাতে চাই), Refresh-এ শেষ post উপরে।</li>
+    <li><b>Skill Community:</b> প্রতি skill-এর আলাদা community, cover-এ skill-এর আসল ছবি, ভেতরে post (Feed-এও যায়)।</li>
+    <li><b>Interested → Notification → Accept:</b> আগ্রহ পাঠালে ওপাশে notification যায়, সে profile ঘুরে দেখে accept করলে তবেই credit কাটে আর WhatsApp unlock হয়। Accept-এর আগে credit কাটে না।</li>
+    <li><b>Swap-এর হিসাব:</b> দাম rating অনুযায়ী (3★=2, 4★=3, 5★=4 credit)। যে শিখবে তার credit কমবে, যে শেখাবে তার বাড়বে, platform মাঝখান থেকে ৫০% রাখে। দুজনেই শেখালে প্রত্যেকে দাম দিয়ে অর্ধেক পায় — net অর্ধেক কাটে (দাম ৫ হলে net ২.৫ করে, platform-এর লাভ ৫)। Ledger-এ পুরো হিসাব লেখা থাকে।</li>
+    <li><b>আবার swap:</b> swap finish হলে একই মানুষের সঙ্গে পরে আবার swap করা যায়।</li>
+    <li><b>গোপন rating:</b> কে কত star দিলো দেখা যায় না, শুধু গড় বদলায় — মনোমালিন্য এড়াতে।</li>
+    <li><b>WhatsApp lock:</b> swap accept হওয়ার আগে নম্বর দেখা যায় না।</li>
+    <li><b>Wallet:</b> credit pack, বিকাশ/নগদ Send Money ধাপ + TrxID, কার্ড — নমুনা payment, ledger update।</li>
+    <li><b>Settings:</b> ভাষা, theme রঙ, Auto/Dark/Light, layout সাজ (সাধারণ/ঘন/ছোট পর্দা/খোলামেলা/ঝকঝকে) — প্রতিটা layout-এ পুরো চেহারা আলাদা, নিজস্ব design।</li>
+    <li><b>Firebase:</b> profile/post/swap/notification/rating Firestore-এ save হয়, অন্য phone-এও দেখা যায় (১৫ সেকেন্ডে auto-refresh); ব্যর্থ হলে localStorage fallback।</li>
   </ul>
 
   <h2>Demo account</h2>
   <ul>
-    <li>প্রথমবার <b>সাইন আপ</b> tab থেকে Student বা General account খুলতে হয়; পরে <b>লগইন</b> tab-এ শুধু username + password দিলেই আগের profile ফিরে আসে।</li>
-    <li>উদাহরণ: Student Profile → নাম <code>Demo User</code>, প্রতিষ্ঠান Southeast University,
-        বিভাগ CSE, ব্যাচ 2024, ID <code>2024001</code>, যেকোনো password → Create Profile-এ
-        username <code>demo.user</code>, skill Photography, WhatsApp <code>01700000000</code>।</li>
-    <li>OTP login: mobile নম্বর দিলে নমুনা code পর্দাতেই দেখানো হয় (আসল SMS যায় না)।</li>
-    <li>নমুনা সদস্যদের referral code-এর উদাহরণ: <code>SS-7K2PX9</code></li>
+    <li>প্রথমবার <b>সাইন আপ</b> tab থেকে Student বা General account খুলতে হয়; পরে <b>লগইন</b> tab-এ mobile number বা @username + password দিলেই আগের profile ফিরে আসে।</li>
+    <li>উদাহরণ: Student Profile → নাম <code>Demo User</code>, প্রতিষ্ঠান Southeast University, বিভাগ CSE, ব্যাচ 2024, ID <code>2024001</code>, যেকোনো password → Create Profile-এ username <code>demo.user</code>, skill Photography, WhatsApp <code>01700000000</code>।</li>
+    <li>General Profile: mobile নম্বর + password দিয়ে sign up, তারপর profession/district/skill।</li>
+    <li>OTP login: mobile নম্বর দিলে নমুনা code পর্দাতেই দেখানো হয়।</li>
+    <li>নমুনা সদস্য ১০ জন, সব জায়গায় নমুনা/Sample লেবেল দেওয়া।</li>
   </ul>
 
-  <h2>Test করার ধাপ</h2>
+  <h2>Test করার ধাপ / Test steps</h2>
   <ol>
-    <li>ভাষা বাছো (বাংলা/English) → Student login → username দিয়ে profile তৈরি করো (৫ credit free দেখবে)</li>
+    <li>ভাষা বাছো → Sign up → profile তৈরি করো (৫ credit free দেখবে)</li>
+    <li>Logout → mobile number + password দিয়ে আবার Log in করো</li>
+    <li>Dashboard-এ @username search করে ranking অবস্থান দেখো</li>
     <li>Feed-এ post করো → Refresh দিয়ে শেষ post উপরে দেখো</li>
-    <li>Ranking-এ নাম/@username search করো, ৫★ filter দাও</li>
+    <li>কারো post-এ 🙋 Interested দাও → credit কাটেনি দেখো → ওপাশ accept করলে credit কাটা আর WhatsApp unlock দেখো</li>
+    <li>Session শেষ করো → গোপন rating দাও → profile/ranking-এ গড় বদল দেখো</li>
+    <li>একই মানুষের সঙ্গে আবার Interested পাঠাও</li>
     <li>Community-তে ঢুকে post করো — Feed-এও গেছে কিনা দেখো</li>
-    <li>সদস্য page-এ match খুঁজো → profile খুলে Swap করো → credit কাটা আর WhatsApp unlock দেখো</li>
-    <li>Session শেষ করো → rating দাও (শুধু গড় বদলাবে)</li>
-    <li>Wallet-এ বিকাশ বেছে credit কেনো → balance আর ledger update দেখো</li>
+    <li>Wallet-এ বিকাশ বেছে credit কেনো → balance আর ledger দেখো</li>
     <li>Settings-এ ভাষা, রঙ, Dark/Light, layout বদলে দেখো</li>
+    <li>Forgot password দিয়ে password বদলে নতুন password-এ log in করো</li>
   </ol>
 
   <h2>Setup / চালানোর নিয়ম</h2>
@@ -78,24 +84,22 @@
     <li>ফাইল: <code>index.html</code>, <code>style.css</code>, <code>script.js</code>, <code>docs.html</code> — plain HTML/CSS/JS, কোনো framework নয়।</li>
   </ul>
 
-  <h2>সীমাবদ্ধতা (Limitations)</h2>
+  <h2>সীমাবদ্ধতা / Limitations</h2>
   <ul>
     <li>নমুনা সদস্য (১০ জন) আর নমুনা post লেবেল দিয়ে দেওয়া — আসল মানুষ নয়।</li>
-    <li>Payment নমুনা — বিকাশ/নগদ/কার্ডে আসল টাকা লেনদেন হয় না; merchant account পরে যোগ হবে।</li>
-    <li>OTP নমুনা — আসল SMS পাঠানো হয় না, code পর্দায় দেখানো হয়।</li>
-    <li>Password সরাসরি রাখা হয় না, সাধারণ hash করে profile-এ থাকে — তবু এটা demo পর্যায়ের ব্যবস্থা; আসল authentication (Firebase Auth) পরে যোগ হবে।</li>
+    <li>Payment নমুনা — বিকাশ/নগদ/কার্ডে আসল লেনদেন হয় না; merchant account পরে যোগ হবে।</li>
+    <li>OTP ও forgot password নমুনা পদ্ধতি — আসল SMS পাঠানো হয় না।</li>
+    <li>Password সাধারণ hash করে রাখা হয় — demo পর্যায়ের ব্যবস্থা; আসল authentication (Firebase Auth) পরে যোগ হবে।</li>
     <li>Profile photo browser-এই থাকে, cloud-এ upload হয় না।</li>
     <li>Firestore rules hackathon-এর জন্য অস্থায়ী (profiles/posts/swaps খোলা); আসল login চালু হলে শক্ত করা হবে।</li>
   </ul>
 
   <h2>AI / Third-party disclosure</h2>
   <ul>
-    <li>এই project SEU CS SPARK 2026 Preliminary round-এ (30–31 Dec 2026) দল নিজে
-        idea, design ও সব সিদ্ধান্ত নিয়ে বানিয়েছে।</li>
-    <li><b>Generative AI (Muse)</b> code লেখা, design সাজানো আর documentation-এ সাহায্য করেছে।
-        দলের প্রত্যেক সদস্য solution-টা ব্যাখ্যা করতে পারবে।</li>
-    <li><b>Firebase</b> (Google) — Firestore database, compat SDK CDN থেকে।
-        Project: <code>skillswap-68d4a</code> (free Spark plan)।</li>
+    <li>এই project SEU CS SPARK 2026 Preliminary round-এ (30–31 Dec 2026) দল নিজে idea, design ও সব সিদ্ধান্ত নিয়ে বানিয়েছে।</li>
+    <li><b>Generative AI (Muse)</b> code লেখা, design সাজানো আর documentation-এ সাহায্য করেছে। দলের প্রত্যেক সদস্য solution-টা ব্যাখ্যা করতে পারবে।</li>
+    <li><b>Firebase</b> (Google) — Firestore database, compat SDK CDN থেকে। Project: <code>skillswap-68d4a</code> (free Spark plan)।</li>
+    <li>Community cover ছবি: Unsplash থেকে।</li>
     <li>কোনো আসল ব্যক্তিগত তথ্য ব্যবহার হয়নি — সব নমুনা data, লেবেল দেওয়া।</li>
   </ul>
 </main>
