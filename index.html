@@ -82,16 +82,11 @@
     <form id="studentForm" class="form" onsubmit="return doLogin(event)">
       <label><span data-i18n="name">নাম</span><input id="liName" required placeholder="তোমার নাম" data-ph-bn="তোমার নাম" data-ph-en="Your name"></label>
       <label><span data-i18n="institution">প্রতিষ্ঠান</span>
-        <select id="liInst">
-          <optgroup label="বিশ্ববিদ্যালয়" data-bn="বিশ্ববিদ্যালয়" data-en="University"><option>Southeast University</option><option>Dhaka University</option><option>BUET</option><option>NSU</option><option>BRAC University</option><option>DIU</option></optgroup>
-          <optgroup label="কলেজ" data-bn="কলেজ" data-en="College"><option>Dhaka College</option><option>Notre Dame College</option><option>Viqarunnisa Noon College</option></optgroup>
-          <optgroup label="স্কুল" data-bn="স্কুল" data-en="School"><option value="School" data-bn="স্কুল" data-en="School">স্কুল</option></optgroup>
-          <option value="Others" data-bn="অন্যান্য" data-en="Others">অন্যান্য</option>
-        </select></label>
+        <input id="liInst" list="instList" placeholder="যেমন: Southeast University" data-ph-bn="যেমন: Southeast University" data-ph-en="e.g. Southeast University" autocomplete="off"></label>
       <label><span data-i18n="dept">বিভাগ</span>
         <select id="liDept"><option>CSE</option><option>EEE</option><option>BBA</option><option>English</option><option>Pharmacy</option><option>Textile</option><option>Architecture</option><option value="Others" data-bn="অন্যান্য" data-en="Others">অন্যান্য</option></select></label>
       <label><span data-i18n="batch">ব্যাচ</span>
-        <select id="liBatch"><option value="2022" data-bn="২০২২" data-en="2022">২০২২</option><option value="2023" data-bn="২০২৩" data-en="2023">২০২৩</option><option value="2024" selected data-bn="২০২৪" data-en="2024">২০২৪</option><option value="2025" data-bn="২০২৫" data-en="2025">২০২৫</option><option value="2026" data-bn="২০২৬" data-en="2026">২০২৬</option></select></label>
+        <input id="liBatch" placeholder="যেমন: 2024" data-ph-bn="যেমন: 2024" data-ph-en="e.g. 2024" autocomplete="off"></label>
       <label>ID<input id="liId" required placeholder="Student ID"></label>
       <label><span data-i18n="password">Password</span><span class="pass-wrap"><input id="liPass" type="password" required placeholder="••••••"><button type="button" class="eye-btn" onclick="togglePass('liPass',this)" aria-label="Show password">👁</button></span></label>
       <button class="primary-btn" type="submit" data-i18n="signup">সাইন আপ</button>
@@ -137,10 +132,10 @@
       <label><span data-i18n="username">ইউজারনেম</span><input id="cpUsername" required placeholder="nirob.tss" pattern="[a-zA-Z0-9._]+"></label>
       <label id="cpPassWrap" class="hidden"><span data-i18n="password">Password</span><span class="pass-wrap"><input id="cpPass" type="password" placeholder="••••••" autocomplete="new-password"><button type="button" class="eye-btn" onclick="togglePass('cpPass',this)" aria-label="Show password">👁</button></span></label>
       <div id="cpStudentFields">
-        <label><span data-i18n="institution">প্রতিষ্ঠান</span><input id="cpInst"></label>
+        <label><span data-i18n="institution">প্রতিষ্ঠান</span><input id="cpInst" list="instList" placeholder="যেমন: Southeast University" data-ph-bn="যেমন: Southeast University" data-ph-en="e.g. Southeast University" autocomplete="off"></label>
         <div class="two-col">
           <label><span data-i18n="dept">বিভাগ</span><input id="cpDept"></label>
-          <label><span data-i18n="batch">ব্যাচ</span><input id="cpBatch"></label>
+          <label><span data-i18n="batch">ব্যাচ</span><input id="cpBatch" placeholder="যেমন: 2024" data-ph-bn="যেমন: 2024" data-ph-en="e.g. 2024" autocomplete="off"></label>
         </div>
       </div>
       <div id="cpGeneralFields" class="hidden">
@@ -387,6 +382,6 @@
 <!-- Firebase (compat SDK — plain script-এ চলে) -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="script.js?v=13"></script>
-</body>
+<script src="script.js?v=14"></script>
+<datalist id="instList"><option value="Southeast University"><option value="Dhaka University"><option value="BUET"><option value="NSU"><option value="BRAC University"><option value="DIU"><option value="AIUB"><option value="IUB"><option value="EWU"><option value="UIU"><option value="Rajshahi University"><option value="Chittagong University"><option value="Jahangirnagar University"><option value="Khulna University"><option value="SUST"><option value="MIST"><option value="IUT"><option value="AUST"><option value="ULAB"><option value="BUBT"><option value="Stamford University"><option value="Green University"><option value="City University"><option value="Notre Dame College"><option value="Dhaka College"><option value="Viqarunnisa Noon College"><option value="Ideal School and College"></datalist></body>
 </html>
