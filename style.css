@@ -128,3 +128,5 @@ html[data-layout="vivid"] .card,html[data-layout="vivid"] .row-card{border:2px s
 .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .btn-row .primary-btn{padding:10px 16px}
 .ghost-btn:disabled{opacity:.55;cursor:default}
+
+.pass-wrap{position:relative;display:block}.pass-wrap input{width:100%;padding-right:44px;box-sizing:border-box}.eye-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer;padding:4px}
