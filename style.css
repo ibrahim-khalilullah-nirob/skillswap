@@ -885,12 +885,10 @@ img{max-width:100%}
   .dash-hero-btns .primary-btn,.dash-hero-btns .ghost-btn{flex:1 1 40%}
 }
 
-/* Community cover-এ আসল ছবি (না এলে gradient+icon) */
+/* Community cover-এ শুধু আসল ছবি, emoji badge নয় (না এলে gradient) */
 .comm-cover{position:relative;overflow:hidden}
 .comm-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .comm-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.38))}
-.comm-icon{position:relative;z-index:1;background:rgba(255,255,255,.92);border-radius:16px;padding:6px 12px;
-  box-shadow:0 8px 20px rgba(0,0,0,.25);line-height:1.2}
 
 /* ============================================================
    Layout — demo-র মানে, ফাইলের শেষে (আগের design rule যেন
