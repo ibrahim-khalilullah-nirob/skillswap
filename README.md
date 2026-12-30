@@ -29,7 +29,7 @@ SkillSwap is a skill-exchange platform for Bangladesh. Learners spend credits, t
 - After a swap finishes, you can swap with the same person again
 - Secret ratings — only the average is visible, never who gave how many stars
 - Wallet with credit packs, bKash/Nagad send-money steps + TrxID, card option (sample payment, labelled), ledger
-- Settings: language, theme colours, Auto/Dark/Light, and five layouts (Classic/Dense/Compact/Open/Futuristic) that each change the whole look
+- Settings: language, theme colours, and Auto/Dark/Light appearance (one normal layout, balanced for everyone)
 - Firebase Firestore saves profiles, posts, swaps, notifications and ratings across phones (15-second auto-refresh), with localStorage fallback
 
 ## How to run
@@ -48,7 +48,7 @@ First time: Sign up and create your profile. Later: log in with mobile number or
 7. Send Interested to the same person again
 8. Post inside a community → it also appears in the Feed
 9. Buy credits in the Wallet (sample) → balance and ledger update
-10. Change language, colour, dark/light and layout in Settings
+10. Change language, colour and dark/light appearance in Settings
 11. Reset the password via Forgot password and log in with the new one
 
 ## Limitations
