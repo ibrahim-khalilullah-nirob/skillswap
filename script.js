@@ -774,18 +774,24 @@ function allInterests() {
   return out.sort(function (a, b) { return b.time - a.time; });
 }
 function mySentInterest(toUsername, postId) {
+  // শুধু pending আগ্রহ duplicate আটকায়; আগের swap শেষ হলে আবার আগ্রহ পাঠানো যায়
   if (!state.me) return null;
   return allInterests().filter(function (x) {
     return x.fromUsername === state.me.username && x.toUsername === toUsername &&
-      (postId ? x.postId === postId : true) && x.status !== "declined";
+      (postId ? x.postId === postId : true) && x.status === "pending";
+  })[0] || null;
+}
+function activeSessionWith(username) {
+  return state.sessions.filter(function (s) {
+    return s.partnerUsername === username && s.status === "active";
   })[0] || null;
 }
 function interestButton(author, post, wide) {
   var bn = state.lang === "bn";
   var sent = mySentInterest(author.username, post ? post.id : "");
   var style = wide ? ' style="width:100%"' : "";
-  if (sent && sent.status === "accepted")
-    return '<button class="ghost-btn" disabled' + style + '>' + (bn ? "✓ Swap হয়ে গেছে" : "✓ Swap done") + "</button>";
+  if (!sent && activeSessionWith(author.username))
+    return '<button class="ghost-btn" disabled' + style + '>' + (bn ? "✓ Swap চলছে" : "✓ Swap in progress") + "</button>";
   if (sent)
     return '<button class="ghost-btn" disabled' + style + '>' + (bn ? "⏳ আগ্রহ পাঠানো হয়েছে" : "⏳ Interest sent") + "</button>";
   var postArg = post ? "'" + post.id + "'" : "''";
@@ -796,7 +802,7 @@ function sendInterest(partnerId, postId) {
   var partner = memberById(partnerId);
   if (!partner || !state.me || partner.username === state.me.username) return;
   var post = postId ? allPosts().filter(function (x) { return x.id === postId; })[0] : null;
-  if (mySentInterest(partner.username, postId)) return;
+  if (mySentInterest(partner.username, postId) || activeSessionWith(partner.username)) return;
   var it = {
     id: "interest-" + Date.now(), type: "interest",
     fromUsername: state.me.username, fromName: state.me.name,
@@ -958,7 +964,7 @@ function renderSessions() {
     var action = "";
     if (s.status === "active") {
       action = '<button class="primary-btn" onclick="finishSession(\'' + s.id + '\')">' +
-        (state.lang === "bn" ? "Session শেষ — credit আয় করো" : "Finish session — earn credits") + "</button>";
+        (state.lang === "bn" ? "Session শেষ করো" : "Finish session") + "</button>";
     } else if (!s.rated) {
       action = "<div>" + (state.lang === "bn" ? "Rating দাও (গোপন থাকবে, শুধু গড় বদলাবে):" : "Give a rating (kept secret, only the average changes):") +
         '<div class="rate-row">' + [1, 2, 3, 4, 5].map(function (n) {
@@ -978,18 +984,16 @@ function finishSession(id) {
   var s = state.sessions.filter(function (x) { return x.id === id; })[0];
   if (!s || s.status !== "active") return;
   s.status = "done";
-  state.me.credits += s.cost; state.me.swaps += 1;
+  state.me.swaps += 1; // credit ফেরত/আয় নেই — accept-এ কাটাটাই শেষ
   var partner = memberById(s.partnerId);
   if (partner && partner.sample) {
     var o = state.overrides[partner.id] || {};
-    o.credits = (o.credits != null ? o.credits : partner.credits) + s.cost;
     o.swaps = (o.swaps != null ? o.swaps : partner.swaps) + 1;
     state.overrides[partner.id] = o;
   }
-  state.ledger.unshift({ text: (state.lang === "bn" ? "শেখানো শেষ — আয় (" : "Teaching done — earned (") + s.partnerName + ")", amount: s.cost, time: Date.now() });
   save(); saveProfileToCloud(state.me); saveSwapToCloud(s);
   renderAll();
-  toast(state.lang === "bn" ? "Session শেষ! দুজনেই " + bnNum(s.cost) + " credit আয় পেয়েছো" : "Session done! You both earned " + s.cost + " credits");
+  toast(state.lang === "bn" ? "Session শেষ! এখন rating দিতে পারো" : "Session done! You can give a rating now");
 }
 function rateSession(id, stars) {
   var s = state.sessions.filter(function (x) { return x.id === id; })[0];
