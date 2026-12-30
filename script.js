@@ -47,6 +47,21 @@ var SKILL_DICT = [
   ["ইলেকট্রিক কাজ", "Electric Work"], ["প্লাম্বিং", "Plumbing"], ["ড্রাইভিং", "Driving"],
   ["সাইকেল মেরামত", "Cycle Repair"]
 ];
+
+var DEPT_LIST = ["CSE","EEE","BBA","English","Pharmacy","Textile","Architecture","SSC","HSC"];
+function deptValue(selId, otherId) { var v = $(selId).value; return v === "Others" ? $(otherId).value.trim() : v; }
+function setDept(selId, otherId, val) {
+  if (val && DEPT_LIST.indexOf(val) < 0) { $(selId).value = "Others"; $(otherId).value = val; $(otherId).classList.remove("hidden"); }
+  else { $(selId).value = val || "CSE"; $(otherId).value = ""; $(otherId).classList.add("hidden"); }
+}
+function wireDeptOther(selId, otherId) {
+  $(selId).addEventListener("change", function () {
+    var show = $(selId).value === "Others";
+    $(otherId).classList.toggle("hidden", !show);
+    if (show) $(otherId).focus();
+  });
+}
+
 function skillLabel(name) {
   if (!name) return name;
   var trimmed = String(name).trim();
@@ -484,7 +499,7 @@ function updateLoginForms() {
 function doLogin(ev) {
   ev.preventDefault();
   if (state.loginType === "student") {
-    state.loginInfo = { type: "student", name: $("liName").value.trim(), inst: $("liInst").value, dept: $("liDept").value, batch: $("liBatch").value, studentId: $("liId").value.trim(), pass: $("liPass").value };
+    state.loginInfo = { type: "student", name: $("liName").value.trim(), inst: $("liInst").value, dept: deptValue("liDept","liDeptOther"), batch: $("liBatch").value, studentId: $("liId").value.trim(), pass: $("liPass").value };
   } else {
     var mob = normMobile($("lgMobile").value);
     if (!/^01\d{9}$/.test(mob)) { toast(state.lang === "bn" ? "সঠিক ১১ সংখ্যার mobile নম্বর দাও" : "Enter a valid 11-digit mobile number"); return false; }
@@ -523,7 +538,7 @@ function gotoCreateProfile() {
   $("cpName").value = info.name || "";
   $("cpStudentFields").classList.toggle("hidden", info.type !== "student");
   $("cpGeneralFields").classList.toggle("hidden", info.type !== "general");
-  if (info.type === "student") { $("cpInst").value = info.inst || ""; $("cpDept").value = info.dept || ""; $("cpBatch").value = info.batch || ""; }
+  if (info.type === "student") { $("cpInst").value = info.inst || ""; setDept("cpDept","cpDeptOther", info.dept || ""); $("cpBatch").value = info.batch || ""; }
   if (info.mobile) $("cpWhats").value = info.mobile;
   $("cpPassWrap").classList.toggle("hidden", !!info.pass);
   $("cpPass").required = !info.pass;
@@ -579,7 +594,7 @@ function editProfile() { // নিজের profile বদলানো — আ�
   state.editing = true;
   state.loginInfo = { type: me.type, inst: me.inst, dept: me.dept, batch: me.batch, mobile: me.mobile, pass: "" };
   $("cpName").value = me.name; $("cpUsername").value = me.username; $("cpUsername").readOnly = true;
-  $("cpInst").value = me.inst || ""; $("cpDept").value = me.dept || ""; $("cpBatch").value = me.batch || "";
+  $("cpInst").value = me.inst || ""; setDept("cpDept","cpDeptOther", me.dept || ""); $("cpBatch").value = me.batch || "";
   if (me.profession) $("cpProfession").value = me.profession;
   if (me.district) $("cpDistrict").value = me.district;
   $("cpStudentFields").classList.toggle("hidden", me.type === "general");
@@ -600,7 +615,7 @@ function createProfile(ev) {
     var me = state.me;
     me.name = $("cpName").value.trim();
     if (me.type === "general") { me.profession = $("cpProfession").value; me.district = $("cpDistrict").value; }
-    else { me.inst = $("cpInst").value.trim(); me.dept = $("cpDept").value.trim(); me.batch = $("cpBatch").value.trim(); }
+    else { me.inst = $("cpInst").value.trim(); me.dept = deptValue("cpDept","cpDeptOther"); me.batch = $("cpBatch").value.trim(); }
     me.skills = state.chosenSkills.slice();
     me.whatsapp = normMobile($("cpWhats").value);
     if (state.photoData) me.photo = state.photoData;
@@ -631,7 +646,7 @@ function finishCreateProfile(username) {
   }
   var me = {
     id: "me-" + username, name: $("cpName").value.trim(), username: username,
-    type: info.type || "student", inst: info.inst || $("cpInst").value.trim(), dept: info.dept || $("cpDept").value.trim(), batch: info.batch || $("cpBatch").value.trim(),
+    type: info.type || "student", inst: info.inst || $("cpInst").value.trim(), dept: info.dept || deptValue("cpDept","cpDeptOther"), batch: info.batch || $("cpBatch").value.trim(),
     profession: info.type === "general" ? $("cpProfession").value : "",
     district: info.type === "general" ? $("cpDistrict").value : "",
     skills: state.chosenSkills.slice(), rating: 0, reviews: 0, credits: 5, swaps: 0,
@@ -1445,3 +1460,6 @@ setAuthMode("login");
 if (state.me) { showScreen("app"); enterApp(); }
 else showScreen("langScreen");
 loadFromCloud();
+
+wireDeptOther("liDept", "liDeptOther");
+wireDeptOther("cpDept", "cpDeptOther");
