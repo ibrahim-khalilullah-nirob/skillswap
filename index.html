@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SkillSwap — সময়ের বদলে সময়</title>
 <meta name="description" content="SkillSwap — teach to earn credits, spend credits to learn. Start with 5 free credits. SDG 17.">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -25,6 +25,16 @@
 
 <!-- ===== Login ===== -->
 <section id="loginScreen" class="screen center-screen hidden">
+ <div class="login-wrap">
+  <div class="hero-panel">
+    <h1 class="hero-logo">Skill<span>Swap</span></h1>
+    <p class="hero-tag" data-i18n="heroTag">সময়ের বদলে সময়।</p>
+    <ul class="hero-points">
+      <li data-i18n="hero1">শেখাও → credit আয়</li>
+      <li data-i18n="hero2">শেখো → credit খরচ</li>
+      <li data-i18n="hero3">গোপন rating</li>
+    </ul>
+  </div>
   <div class="card auth-card">
     <button class="icon-btn corner" onclick="openSettings()" aria-label="Settings">⚙</button>
     <div class="logo small">⇄</div>
@@ -90,6 +100,7 @@
     </div>
     <p class="hint" data-i18n="demoHint">আগে account থাকলে লগইন করো, নতুন হলে সাইন আপ।</p>
   </div>
+ </div>
 </section>
 
 <!-- ===== Create Profile ===== -->
