@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
@@ -54,6 +54,18 @@
       <label><span data-i18n="usernameOrMobile">Username / Mobile নম্বর</span><input id="loginUsername" required placeholder="nirob.tss / 01XXXXXXXXX" autocomplete="username"></label>
       <label><span data-i18n="password">Password</span><span class="pass-wrap"><input id="loginPass" type="password" required placeholder="••••••" autocomplete="current-password"><button type="button" class="eye-btn" onclick="togglePass('loginPass',this)" aria-label="Show password">👁</button></span></label>
       <button class="primary-btn" type="submit" data-i18n="login">লগইন</button>
+      <button class="link-btn" type="button" onclick="showForgot()" data-i18n="forgot">Password ভুলে গেছো?</button>
+    </form>
+
+    <!-- Forgot password (নমুনা পদ্ধতি, আসল OTP পরে) -->
+    <form id="forgotForm" class="form hidden" onsubmit="return doForgotPassword(event)">
+      <h3 class="forgot-title" data-i18n="forgotTitle">Password বদলাও</h3>
+      <label><span data-i18n="usernameOrMobile">Username / Mobile নম্বর</span><input id="forgotIdent" required placeholder="nirob.tss / 01XXXXXXXXX" autocomplete="username"></label>
+      <label><span data-i18n="newPassword">নতুন password</span><span class="pass-wrap"><input id="forgotPass" type="password" required placeholder="••••••" autocomplete="new-password"><button type="button" class="eye-btn" onclick="togglePass('forgotPass',this)" aria-label="Show password">👁</button></span></label>
+      <label><span data-i18n="newPasswordAgain">আবার নতুন password</span><span class="pass-wrap"><input id="forgotPass2" type="password" required placeholder="••••••" autocomplete="new-password"><button type="button" class="eye-btn" onclick="togglePass('forgotPass2',this)" aria-label="Show password">👁</button></span></label>
+      <p class="hint"><span class="badge sample" data-i18n="sampleBadge">নমুনা</span> <span data-i18n="forgotNote">এটা নমুনা পদ্ধতি, আসল OTP পরে আসবে।</span></p>
+      <button class="primary-btn" type="submit" data-i18n="resetPassword">Password বদলাও</button>
+      <button class="link-btn" type="button" onclick="setAuthMode('login')" data-i18n="backToLogin">← লগইনে ফিরে যাও</button>
     </form>
 
     <div id="signupArea" class="hidden">
@@ -344,6 +356,6 @@
 <!-- Firebase (compat SDK — plain script-এ চলে) -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="script.js?v=5"></script>
+<script src="script.js?v=6"></script>
 </body>
 </html>
