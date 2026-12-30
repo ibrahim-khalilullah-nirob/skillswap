@@ -1,0 +1,837 @@
+/* ============================================================
+   SkillSwap — plain JavaScript, কোনো framework নয়।
+   দলের সবাই যেন বুঝতে পারে, তাই অংশে অংশে Bangla comment।
+   Data: Firebase Firestore (profiles/posts/swaps) + localStorage fallback।
+   ============================================================ */
+"use strict";
+
+/* ---------- Firebase connect (ব্যর্থ হলে app তবু চলবে) ---------- */
+var db = null;
+try {
+  firebase.initializeApp({
+    apiKey: "AIzaSyBxsare7pNieAZfySiS1iqKVB6iDYUFDfk",
+    authDomain: "skillswap-68d4a.firebaseapp.com",
+    projectId: "skillswap-68d4a",
+    storageBucket: "skillswap-68d4a.firebasestorage.app",
+    messagingSenderId: "707361854806",
+    appId: "1:707361854806:web:ca6b2cd9e6885f8a9e72f7",
+    measurementId: "G-H6W657ZY05"
+  });
+  db = firebase.firestore();
+} catch (e) { db = null; }
+
+/* ---------- Skill-এর তালিকা (community cover-সহ) ---------- */
+var SKILLS = [
+  { name: "Photography", bn: "ফটোগ্রাফি", icon: "📷", grad: "linear-gradient(135deg,#f59e0b,#ef4444)" },
+  { name: "English Speaking", bn: "ইংরেজি বলা", icon: "🗣️", grad: "linear-gradient(135deg,#3b82f6,#8b5cf6)" },
+  { name: "C Programming", bn: "C প্রোগ্রামিং", icon: "💻", grad: "linear-gradient(135deg,#0ea5e9,#22c55e)" },
+  { name: "Video Editing", bn: "ভিডিও এডিটিং", icon: "🎬", grad: "linear-gradient(135deg,#ec4899,#f97316)" },
+  { name: "Guitar", bn: "গিটার", icon: "🎸", grad: "linear-gradient(135deg,#a855f7,#ec4899)" },
+  { name: "Excel", bn: "Excel", icon: "📊", grad: "linear-gradient(135deg,#16a34a,#84cc16)" },
+  { name: "Drawing", bn: "আঁকা", icon: "🎨", grad: "linear-gradient(135deg,#f43f5e,#f59e0b)" },
+  { name: "Bangla Typing", bn: "বাংলা টাইপিং", icon: "⌨️", grad: "linear-gradient(135deg,#14b8a6,#3b82f6)" }
+];
+function skillLabel(name) {
+  for (var i = 0; i < SKILLS.length; i++) if (SKILLS[i].name === name) return state.lang === "bn" ? SKILLS[i].bn : SKILLS[i].name;
+  return name;
+}
+function skillMeta(name) {
+  for (var i = 0; i < SKILLS.length; i++) if (SKILLS[i].name === name) return SKILLS[i];
+  return { icon: "✨", grad: "linear-gradient(135deg,#0e9f6e,#3b82f6)" };
+}
+
+/* ---------- নমুনা সদস্য (সব জায়গায় "নমুনা" লেবেল) ---------- */
+var SAMPLES = [
+  { id: "s1", name: "সাকিব হাসান", username: "sakib.video", type: "student", inst: "Southeast University", dept: "CSE", batch: "2023", skills: ["Video Editing", "Photography"], rating: 4.9, reviews: 32, credits: 18, swaps: 41, whatsapp: "01711000001", sample: true },
+  { id: "s2", name: "তানিয়া রহমান", username: "tania.eng", type: "student", inst: "Dhaka University", dept: "English", batch: "2024", skills: ["English Speaking"], rating: 4.8, reviews: 27, credits: 14, swaps: 35, whatsapp: "01711000002", sample: true },
+  { id: "s3", name: "রাফি উদ্দিন", username: "rafi.guitar", type: "student", inst: "BRAC University", dept: "BBA", batch: "2024", skills: ["Guitar"], rating: 4.6, reviews: 19, credits: 9, swaps: 22, whatsapp: "01711000003", sample: true },
+  { id: "s4", name: "মেহেদী হাসান", username: "mehedi.code", type: "student", inst: "BUET", dept: "CSE", batch: "2022", skills: ["C Programming"], rating: 4.7, reviews: 24, credits: 21, swaps: 30, whatsapp: "01711000004", sample: true },
+  { id: "s5", name: "নুসরাত জাহান", username: "nusrat.draw", type: "student", inst: "Dhaka College", dept: "Arts", batch: "2025", skills: ["Drawing"], rating: 4.4, reviews: 12, credits: 7, swaps: 15, whatsapp: "01711000005", sample: true },
+  { id: "s6", name: "আরিফুল ইসলাম", username: "arif.excel", type: "general", profession: "চাকরিজীবী", district: "Dhaka", skills: ["Excel"], rating: 4.5, reviews: 16, credits: 11, swaps: 18, whatsapp: "01711000006", sample: true },
+  { id: "s7", name: "শারমিন আক্তার", username: "sharmin.type", type: "general", profession: "Freelancer", district: "Chattogram", skills: ["Bangla Typing", "Excel"], rating: 4.2, reviews: 9, credits: 6, swaps: 11, whatsapp: "01711000007", sample: true },
+  { id: "s8", name: "তৌহিদুল ইসলাম", username: "touhid.photo", type: "student", inst: "NSU", dept: "BBA", batch: "2023", skills: ["Photography"], rating: 3.8, reviews: 8, credits: 5, swaps: 9, whatsapp: "01711000008", sample: true },
+  { id: "s9", name: "ফারিয়া হক", username: "faria.eng", type: "student", inst: "Southeast University", dept: "Pharmacy", batch: "2024", skills: ["English Speaking", "Drawing"], rating: 3.5, reviews: 6, credits: 4, swaps: 7, whatsapp: "01711000009", sample: true },
+  { id: "s10", name: "ইমরান খান", username: "imran.edit", type: "student", inst: "DIU", dept: "CSE", batch: "2025", skills: ["Video Editing"], rating: 3.2, reviews: 4, credits: 3, swaps: 5, whatsapp: "01711000010", sample: true }
+];
+/* Referral code: নাম দিয়ে নয়, unique random professional code, যেমন SS-7K2PX9 */
+function makeReferralCode() {
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // গুলিয়ে যাওয়া অক্ষর (I, L, O, 0, 1) বাদ
+  var code = "SS-";
+  for (var i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+  return code;
+}
+var SAMPLE_REFERRALS = ["SS-7K2PX9", "SS-4M8QRT", "SS-9BX3KD", "SS-2F6WZN", "SS-8H5JPL", "SS-3D9VXC", "SS-6N4KMB", "SS-5R7TQW", "SS-9P2XFH", "SS-4Z8LKD"];
+SAMPLES.forEach(function (m, i) { m.referral = SAMPLE_REFERRALS[i]; m.photo = ""; });
+
+var SAMPLE_POSTS = [
+  { id: "p1", authorId: "s2", type: "teach", skill: "English Speaking", text: "প্রতিদিন সন্ধ্যায় ১ ঘণ্টা English speaking practice করাতে পারি।", time: Date.now() - 3600e3 * 5, sample: true },
+  { id: "p2", authorId: "s8", type: "swap", skill: "Photography", text: "আমি Photography শেখাবো, বদলে Video Editing শিখতে চাই।", time: Date.now() - 3600e3 * 9, sample: true },
+  { id: "p3", authorId: "s5", type: "learn", skill: "Guitar", text: "আমার কোনো skill নেই, Guitar শিখতে চাই।", time: Date.now() - 3600e3 * 26, sample: true },
+  { id: "p4", authorId: "s4", type: "teach", skill: "C Programming", text: "C programming-এর basic থেকে loop, array পর্যন্ত শেখাতে পারি।", time: Date.now() - 3600e3 * 50, sample: true }
+];
+
+/* ---------- ভাষা (বাংলা / English) ---------- */
+var I18N = {
+  bn: { loginSub: "Login করো", password: "Password", name: "নাম", institution: "প্রতিষ্ঠান", dept: "বিভাগ", batch: "ব্যাচ", mobile: "Mobile নম্বর", login: "Login", sendOtp: "OTP পাঠাও", demoHint: "Demo account: যেকোনো তথ্য দিয়ে ঢোকা যায়।", createProfile: "Create Profile", cp1: "নতুন account-এ ৫ credit free", cp2: "Referral code দিলে দুজনেই +৫ credit", cp3: "WhatsApp নম্বর গোপন থাকবে, swap-এর পরেই দেখা যাবে", addPhoto: "Add Profile Photo", profession: "পেশা", district: "জেলা", mySkills: "আমার skill", writeSkill: "নিজের skill লেখো", addSkill: "+ Skill যোগ করো", referral: "Referral code (থাকলে)", dashboard: "Dashboard", ranking: "Ranking", post: "Post", members: "সদস্য / Match", sessions: "আমার Session", myProfile: "আমার Profile", logout: "Logout", overallRanking: "সার্বিক Ranking", skillRanking: "Skill অনুযায়ী Ranking", chooseSkill: "Skill বাছো", all: "সব", refresh: "Refresh", postPlaceholder: "কী শেখাতে / শিখতে চাও, post করো…", createPost: "Create Post", postType: "Post-এর ধরন", details: "Details", postBtn: "Post করো", wantLearn: "কোন skill শিখতে চাও?", findMatch: "ম্যাচ খুঁজো", back: "পেছনে", language: "ভাষা · Language", themeColor: "রঙ", scheme: "আলো", layout: "সাজ" },
+  en: { loginSub: "Log in to continue", password: "Password", name: "Name", institution: "Institution", dept: "Department", batch: "Batch", mobile: "Mobile number", login: "Login", sendOtp: "Send OTP", demoHint: "Demo account: any details will let you in.", createProfile: "Create Profile", cp1: "5 free credits with a new account", cp2: "Use a referral code — both of you get +5 credits", cp3: "Your WhatsApp number stays hidden until a swap is confirmed", addPhoto: "Add Profile Photo", profession: "Profession", district: "District", mySkills: "My skills", writeSkill: "Write your skill", addSkill: "+ Add skill", referral: "Referral code (if any)", dashboard: "Dashboard", ranking: "Ranking", post: "Post", members: "Members / Match", sessions: "My Sessions", myProfile: "My Profile", logout: "Logout", overallRanking: "Overall Ranking", skillRanking: "Ranking by Skill", chooseSkill: "Choose a skill", all: "All", refresh: "Refresh", postPlaceholder: "Post what you can teach or want to learn…", createPost: "Create Post", postType: "Post type", details: "Details", postBtn: "Post", wantLearn: "Which skill do you want to learn?", findMatch: "Find match", back: "Back", language: "ভাষা · Language", themeColor: "Colour", scheme: "Appearance", layout: "Layout" }
+};
+function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || key; }
+function bnNum(n) { // বাংলায় বাংলা সংখ্যা, English-এ English সংখ্যা
+  var s = String(n);
+  if (state.lang !== "bn") return s;
+  var d = "০১২৩৪৫৬৭৮৯";
+  return s.replace(/[0-9]/g, function (c) { return d[+c]; }).replace(".", ".");
+}
+function applyI18n() {
+  document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
+  document.documentElement.lang = state.lang;
+}
+
+/* ---------- State (localStorage-এ থাকে) ---------- */
+var state = {
+  lang: "bn", me: null, loginType: "student", loginMethod: "pass",
+  loginInfo: {}, otp: "", chosenSkills: [], photoData: "",
+  myPosts: [], sessions: [], ledger: [], overrides: {}, // নমুনা সদস্যের বদলে যাওয়া rating/credit
+  remoteProfiles: [], remotePosts: [],
+  settings: { theme: "green", scheme: "auto", layout: "normal" },
+  page: "dashboard", history: [], histIdx: -1, starFilter: 0, postCommunity: ""
+};
+function save() {
+  try {
+    localStorage.setItem("skillswap_v1", JSON.stringify({
+      lang: state.lang, me: state.me, myPosts: state.myPosts, sessions: state.sessions,
+      ledger: state.ledger, overrides: state.overrides, settings: state.settings
+    }));
+  } catch (e) {}
+}
+function load() {
+  try {
+    var raw = localStorage.getItem("skillswap_v1");
+    if (!raw) return;
+    var d = JSON.parse(raw);
+    state.lang = d.lang || "bn"; state.me = d.me || null;
+    state.myPosts = d.myPosts || []; state.sessions = d.sessions || [];
+    state.ledger = d.ledger || []; state.overrides = d.overrides || {};
+    if (d.settings) state.settings = d.settings;
+  } catch (e) {}
+}
+
+/* ---------- ছোট সাহায্যকারী ---------- */
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function toast(msg) {
+  var el = $("toast"); el.textContent = msg; el.classList.remove("hidden");
+  clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.add("hidden"); }, 3200);
+}
+function avatarHtml(m, cls) {
+  if (m.photo) return '<img class="avatar ' + (cls || "") + '" src="' + m.photo + '" alt="">';
+  var initials = esc((m.name || "?").trim().charAt(0));
+  return '<span class="avatar ' + (cls || "") + '" style="display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-weight:800;font-size:1.2rem">' + initials + "</span>";
+}
+function costFor(rating) { return rating >= 4.5 ? 4 : rating >= 4 ? 3 : 2; } // 5★=4, 4★=3, 3★=2 credit
+function bandOf(rating) { return rating >= 4.5 ? 5 : rating >= 4 ? 4 : 3; }
+
+/* সব সদস্য একসাথে: নমুনা + Firestore থেকে আসা + আমি */
+function allMembers() {
+  var list = SAMPLES.map(function (m) {
+    var o = state.overrides[m.id] || {};
+    return Object.assign({}, m, o);
+  });
+  state.remoteProfiles.forEach(function (p) {
+    if (!state.me || p.username !== state.me.username) list.push(p);
+  });
+  if (state.me) list.push(state.me);
+  return list;
+}
+function memberById(id) {
+  var list = allMembers();
+  for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+  return null;
+}
+function ranked(list) { return list.slice().sort(function (a, b) { return b.rating - a.rating || b.swaps - a.swaps; }); }
+function myRank() {
+  var list = ranked(allMembers());
+  for (var i = 0; i < list.length; i++) if (state.me && list[i].id === state.me.id) return i + 1;
+  return "-";
+}
+function unlockedIds() { // যাদের সাথে swap হয়েছে, তাদের WhatsApp দেখা যাবে
+  var ids = {};
+  state.sessions.forEach(function (s) { ids[s.partnerId] = true; });
+  return ids;
+}
+
+/* ---------- পর্দা বদলানো ---------- */
+function showScreen(id) {
+  ["langScreen", "loginScreen", "profileScreen", "app"].forEach(function (s) {
+    $(s).classList.toggle("hidden", s !== id);
+  });
+}
+function chooseLang(lang) { setLang(lang); showScreen(state.me ? "app" : "loginScreen"); if (state.me) enterApp(); }
+function setLang(lang) {
+  state.lang = lang; save(); applyI18n(); fillSkillSelects();
+  $("setLangBn").classList.toggle("active", lang === "bn");
+  $("setLangEn").classList.toggle("active", lang === "en");
+  if (state.me) renderAll();
+}
+
+/* ---------- Login ---------- */
+function setLoginType(type) {
+  state.loginType = type;
+  $("tabStudent").classList.toggle("active", type === "student");
+  $("tabGeneral").classList.toggle("active", type === "general");
+  updateLoginForms();
+}
+function setLoginMethod(method) {
+  state.loginMethod = method;
+  $("tabPass").classList.toggle("active", method === "pass");
+  $("tabOtp").classList.toggle("active", method === "otp");
+  updateLoginForms();
+}
+function updateLoginForms() {
+  $("studentForm").classList.toggle("hidden", !(state.loginMethod === "pass" && state.loginType === "student"));
+  $("generalForm").classList.toggle("hidden", !(state.loginMethod === "pass" && state.loginType === "general"));
+  $("otpForm").classList.toggle("hidden", state.loginMethod !== "otp");
+}
+function doLogin(ev) {
+  ev.preventDefault();
+  if (state.loginType === "student") {
+    state.loginInfo = { type: "student", name: $("liName").value.trim(), inst: $("liInst").value, dept: $("liDept").value, batch: $("liBatch").value, studentId: $("liId").value.trim() };
+  } else {
+    var mob = $("lgMobile").value.trim();
+    if (!/^01\d{9}$/.test(mob)) { toast(state.lang === "bn" ? "সঠিক ১১ সংখ্যার mobile নম্বর দাও" : "Enter a valid 11-digit mobile number"); return false; }
+    state.loginInfo = { type: "general", name: "", mobile: mob };
+  }
+  gotoCreateProfile();
+  return false;
+}
+function sendOtp() {
+  var mob = $("otpMobile").value.trim();
+  if (!/^01\d{9}$/.test(mob)) { toast(state.lang === "bn" ? "আগে সঠিক mobile নম্বর দাও" : "Enter a valid mobile number first"); return; }
+  state.otp = String(Math.floor(100000 + Math.random() * 900000));
+  var hint = $("otpHint");
+  hint.classList.remove("hidden");
+  hint.textContent = (state.lang === "bn" ? "নমুনা OTP · Demo — আসল SMS পাঠানো হয়নি। Code: " : "Sample OTP · Demo — no real SMS sent. Code: ") + state.otp;
+}
+function verifyOtp(ev) {
+  ev.preventDefault();
+  if (!state.otp) { toast(state.lang === "bn" ? "আগে OTP পাঠাও" : "Send the OTP first"); return false; }
+  if ($("otpCode").value.trim() !== state.otp) { toast(state.lang === "bn" ? "ভুল code, আবার দেখো" : "Wrong code, check again"); return false; }
+  state.loginInfo = { type: state.loginType, name: "", mobile: $("otpMobile").value.trim() };
+  gotoCreateProfile();
+  return false;
+}
+
+/* ---------- Create Profile ---------- */
+function fillSkillSelects() {
+  var opts = SKILLS.map(function (s) { return '<option value="' + s.name + '">' + skillLabel(s.name) + "</option>"; }).join("");
+  $("cpSkillSelect").innerHTML = opts + '<option value="__others">Others</option>';
+  $("postSkill").innerHTML = opts;
+  $("matchSkill").innerHTML = opts;
+  $("dashSkill").innerHTML = opts;
+}
+function gotoCreateProfile() {
+  var info = state.loginInfo;
+  $("cpName").value = info.name || "";
+  $("cpStudentFields").classList.toggle("hidden", info.type !== "student");
+  $("cpGeneralFields").classList.toggle("hidden", info.type !== "general");
+  if (info.type === "student") { $("cpInst").value = info.inst || ""; $("cpDept").value = info.dept || ""; $("cpBatch").value = info.batch || ""; }
+  if (info.mobile) $("cpWhats").value = info.mobile;
+  showScreen("profileScreen");
+}
+function previewPhoto(ev) {
+  var file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function () { state.photoData = reader.result; $("photoPreview").src = reader.result; };
+  reader.readAsDataURL(file);
+}
+function skillSelectChanged() {
+  $("otherSkillRow").classList.toggle("hidden", $("cpSkillSelect").value !== "__others");
+}
+function addSkillChip() {
+  var sel = $("cpSkillSelect").value;
+  var skill = sel === "__others" ? $("cpOtherSkill").value.trim() : sel;
+  if (!skill) { toast(state.lang === "bn" ? "Skill-এর নাম লেখো" : "Write the skill name"); return; }
+  if (state.chosenSkills.indexOf(skill) === -1) state.chosenSkills.push(skill);
+  $("cpOtherSkill").value = "";
+  renderChips();
+}
+function removeChip(i) { state.chosenSkills.splice(i, 1); renderChips(); }
+function renderChips() {
+  $("skillChips").innerHTML = state.chosenSkills.map(function (s, i) {
+    return '<span class="chip">' + esc(skillLabel(s)) + ' <button type="button" onclick="removeChip(' + i + ')">✕</button></span>';
+  }).join("");
+}
+function createProfile(ev) {
+  ev.preventDefault();
+  var username = $("cpUsername").value.trim().toLowerCase();
+  var taken = allMembers().some(function (m) { return m.username === username; });
+  if (taken) { toast(state.lang === "bn" ? "এই username আগেই আছে, অন্য একটা দাও" : "Username taken, try another"); return false; }
+  if (!state.chosenSkills.length) addSkillChip(); // বাছাই করা skill-টা ধরে নাও
+  if (!state.chosenSkills.length) return false;
+  var info = state.loginInfo;
+  var me = {
+    id: "me-" + username, name: $("cpName").value.trim(), username: username,
+    type: info.type || "student", inst: info.inst || "", dept: info.dept || "", batch: info.batch || "",
+    profession: info.type === "general" ? $("cpProfession").value : "",
+    district: info.type === "general" ? $("cpDistrict").value : "",
+    skills: state.chosenSkills.slice(), rating: 0, reviews: 0, credits: 5, swaps: 0,
+    whatsapp: $("cpWhats").value.trim(), photo: state.photoData || "",
+    referral: makeReferralCode()
+  };
+  // Referral code যেন কারো সাথে না মেলে (unique)
+  while (allMembers().some(function (m) { return m.referral === me.referral; })) me.referral = makeReferralCode();
+  // Referral: code মিললে দুজনেই +৫ credit
+  var refCode = $("cpReferral").value.trim().toUpperCase();
+  var refBonus = false;
+  if (refCode) {
+    var referrer = allMembers().filter(function (m) { return (m.referral || "").toUpperCase() === refCode; })[0];
+    if (referrer) {
+      me.credits += 5; refBonus = true;
+      if (referrer.sample) {
+        var o = state.overrides[referrer.id] || {};
+        o.credits = (o.credits != null ? o.credits : referrer.credits) + 5;
+        state.overrides[referrer.id] = o;
+      }
+      state.ledger.unshift({ text: state.lang === "bn" ? "Referral bonus" : "Referral bonus", amount: 5, time: Date.now() });
+    }
+  }
+  state.ledger.unshift({ text: state.lang === "bn" ? "নতুন account — free credit" : "New account — free credits", amount: 5, time: Date.now() });
+  state.me = me; save();
+  saveProfileToCloud(me);
+  enterApp();
+  toast(refBonus
+    ? (state.lang === "bn" ? "স্বাগতম! Referral-এ দুজনেই +৫ credit পেয়েছো 🎉" : "Welcome! You both got +5 referral credits 🎉")
+    : (state.lang === "bn" ? "স্বাগতম! ৫ credit free পেয়েছো 🎉" : "Welcome! You got 5 free credits 🎉"));
+  return false;
+}
+function logout() {
+  state.me = null; save(); showScreen("loginScreen");
+}
+
+/* ---------- Firestore-এ save/load (ব্যর্থ হলে চুপচাপ local) ---------- */
+function saveProfileToCloud(me) {
+  if (!db) return;
+  var data = Object.assign({}, me); delete data.photo; // ছবি বড়, cloud-এ নয়
+  db.collection("profiles").doc(me.username).set(data).catch(function () {});
+}
+function savePostToCloud(post) {
+  if (!db) return;
+  db.collection("posts").doc(post.id).set(post).catch(function () {});
+}
+function saveSwapToCloud(swap) {
+  if (!db) return;
+  db.collection("swaps").doc(swap.id).set(swap).catch(function () {});
+}
+function loadFromCloud() {
+  if (!db) return;
+  db.collection("profiles").limit(50).get().then(function (snap) {
+    state.remoteProfiles = snap.docs.map(function (d) { var p = d.data(); p.id = "r-" + p.username; p.photo = p.photo || ""; return p; });
+    if (state.me) renderAll();
+  }).catch(function () {});
+  db.collection("posts").orderBy("time", "desc").limit(50).get().then(function (snap) {
+    state.remotePosts = snap.docs.map(function (d) { return d.data(); });
+    if (state.me) renderFeed();
+  }).catch(function () {});
+}
+
+/* ---------- App-এ ঢোকা ও page বদলানো ---------- */
+function enterApp() {
+  showScreen("app");
+  state.history = ["dashboard"]; state.histIdx = 0;
+  showPage("dashboard", true);
+  loadFromCloud();
+}
+function showPage(page, skipHistory) {
+  state.page = page;
+  ["dashboard", "ranking", "feed", "post", "community", "members", "sessions", "wallet", "profile"].forEach(function (p) {
+    $("page-" + p).classList.toggle("hidden", p !== page);
+  });
+  document.querySelectorAll("[data-nav]").forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-nav") === page);
+  });
+  $("dotMenu").classList.add("hidden");
+  if (!skipHistory && state.history[state.histIdx] !== page) {
+    state.history = state.history.slice(0, state.histIdx + 1);
+    state.history.push(page); state.histIdx++;
+  }
+  window.scrollTo(0, 0);
+  renderAll();
+}
+function goBack() { if (state.histIdx > 0) { state.histIdx--; showPage(state.history[state.histIdx], true); } }
+function goForward() { if (state.histIdx < state.history.length - 1) { state.histIdx++; showPage(state.history[state.histIdx], true); } }
+function toggleMenu(ev) { ev.stopPropagation(); $("dotMenu").classList.toggle("hidden"); }
+document.addEventListener("click", function () { var m = $("dotMenu"); if (m) m.classList.add("hidden"); });
+function renderAll() {
+  if (!state.me) return;
+  $("creditPill").textContent = "🪙 " + bnNum(state.me.credits);
+  renderDashboard(); renderRanking(); renderFeed(); renderCommunity();
+  renderMembers(); renderSessions(); renderWallet(); renderMyProfile();
+}
+
+/* ---------- সদস্যের card/সারি ---------- */
+function memberMeta(m) {
+  if (m.type === "general") return esc(m.profession || "") + (m.district ? " · " + esc(m.district) : "");
+  return esc(m.inst || "") + (m.dept ? " · " + esc(m.dept) : "") + (m.batch ? " · " + esc(m.batch) : "");
+}
+function memberRow(m, rank) {
+  var sampleBadge = m.sample ? ' <span class="badge sample">' + (state.lang === "bn" ? "নমুনা" : "Sample") + "</span>" : "";
+  var typeBadge = ' <span class="badge">' + (m.type === "general" ? "General" : "Student") + "</span>";
+  return '<div class="row-card">' +
+    (rank ? '<div class="rank-num">#' + bnNum(rank) + "</div>" : "") +
+    avatarHtml(m) +
+    '<div class="grow"><div class="name-line">' + esc(m.name) + ' <span class="username">@' + esc(m.username) + "</span>" + sampleBadge + typeBadge + "</div>" +
+    '<div class="muted">' + memberMeta(m) + "</div>" +
+    '<div class="chips">' + m.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div></div>" +
+    '<div style="text-align:right"><div class="stars">★ ' + bnNum(m.rating.toFixed(1)) + '</div>' +
+    '<div class="muted">' + (state.lang === "bn" ? "গড় রেটিং" : "Avg rating") + "</div>" +
+    '<button class="ghost-btn" onclick="openProfile(\'' + m.id + '\')">' + (state.lang === "bn" ? "Profile" : "Profile") + "</button></div></div>";
+}
+
+/* ---------- Dashboard ---------- */
+function renderDashboard() {
+  if (!state.me) return;
+  var me = state.me;
+  $("dashMe").innerHTML =
+    '<div class="card"><div class="post-head">' + avatarHtml(me) +
+    '<div><div class="name-line">' + esc(me.name) + ' <span class="username">@' + esc(me.username) + "</span></div>" +
+    '<div class="muted">' + memberMeta(me) + "</div></div></div>" +
+    '<div class="stat-row">' +
+    '<div class="stat"><b>' + bnNum(me.credits) + "</b>" + (state.lang === "bn" ? "Credit" : "Credits") + "</div>" +
+    '<div class="stat"><b>★ ' + bnNum(me.rating.toFixed(1)) + "</b>My Rating</div>" +
+    '<div class="stat"><b>#' + bnNum(myRank()) + "</b>My Ranking</div></div></div>";
+  $("dashRanking").innerHTML = ranked(allMembers()).slice(0, 5).map(function (m, i) { return memberRow(m, i + 1); }).join("");
+  var skill = $("dashSkill").value || SKILLS[0].name;
+  var bySkill = ranked(allMembers().filter(function (m) { return m.skills.indexOf(skill) !== -1; }));
+  $("dashSkillRanking").innerHTML = bySkill.length
+    ? bySkill.map(function (m, i) { return memberRow(m, i + 1); }).join("")
+    : '<p class="muted">' + (state.lang === "bn" ? "এই skill-এ এখনো কেউ নেই।" : "No one with this skill yet.") + "</p>";
+}
+
+/* ---------- Ranking page ---------- */
+function setStarFilter(star, btn) {
+  state.starFilter = star;
+  document.querySelectorAll("#starFilter .seg-btn").forEach(function (b) { b.classList.toggle("active", b === btn); });
+  renderRanking();
+}
+function renderRanking() {
+  var q = ($("rankSearch").value || "").trim().toLowerCase().replace(/^@/, "");
+  var list = ranked(allMembers());
+  var withRank = list.map(function (m, i) { return { m: m, rank: i + 1 }; });
+  var filtered = withRank.filter(function (x) {
+    if (state.starFilter && bandOf(x.m.rating) !== state.starFilter) return false;
+    if (q && x.m.name.toLowerCase().indexOf(q) === -1 && x.m.username.toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+  $("rankingList").innerHTML = filtered.length
+    ? filtered.map(function (x) { return memberRow(x.m, x.rank); }).join("")
+    : '<p class="muted">' + (state.lang === "bn" ? "কাউকে পাওয়া যায়নি।" : "No one found.") + "</p>";
+}
+
+/* ---------- Feed ও Post ---------- */
+function allPosts() {
+  var seen = {}, out = [];
+  state.myPosts.concat(state.remotePosts).concat(SAMPLE_POSTS).forEach(function (p) {
+    if (!seen[p.id]) { seen[p.id] = true; out.push(p); }
+  });
+  return out.sort(function (a, b) { return b.time - a.time; }); // শেষ post সবার উপরে
+}
+function postTypeLabel(type) {
+  var map = { swap: ["Swap চাই", "Want to swap"], learn: ["শিখতে চাই", "Want to learn"], teach: ["শেখাতে চাই", "Want to teach"] };
+  return map[type] ? map[type][state.lang === "bn" ? 0 : 1] : type;
+}
+function postCard(p) {
+  var author = memberById(p.authorId) || { name: p.authorName || "?", username: p.authorUsername || "", skills: [], photo: "" };
+  var sampleBadge = p.sample ? ' <span class="badge sample">' + (state.lang === "bn" ? "নমুনা" : "Sample") + "</span>" : "";
+  var when = new Date(p.time).toLocaleString(state.lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  return '<article class="card"><div class="post-head">' + avatarHtml(author) +
+    '<div><div class="name-line">' + esc(author.name) + ' <span class="username">@' + esc(author.username) + "</span>" + sampleBadge + "</div>" +
+    '<div class="muted">' + esc(memberMeta(author)) + " · " + when + "</div></div>" +
+    '<span class="badge post-type">' + postTypeLabel(p.type) + "</span></div>" +
+    '<p><span class="chip soft">' + esc(skillLabel(p.skill)) + "</span></p><p>" + esc(p.text) + "</p>" +
+    (author.id && author.id !== state.me.id
+      ? '<button class="ghost-btn" onclick="openProfile(\'' + author.id + '\')">' + (state.lang === "bn" ? "Profile দেখো / Swap" : "View profile / Swap") + "</button>" : "") +
+    "</article>";
+}
+function renderFeed() {
+  if (!state.me) return;
+  $("feedAvatar").innerHTML = avatarHtml(state.me);
+  $("feedList").innerHTML = allPosts().map(postCard).join("");
+}
+function refreshFeed() {
+  loadFromCloud();
+  renderFeed();
+  toast(state.lang === "bn" ? "Feed refresh হয়েছে — শেষ post সবার উপরে" : "Feed refreshed — newest post on top");
+}
+function submitPost(ev) {
+  ev.preventDefault();
+  var post = {
+    id: "post-" + Date.now(), authorId: state.me.id, authorName: state.me.name,
+    authorUsername: state.me.username, type: $("postType").value,
+    skill: $("postSkill").value, text: $("postText").value.trim(),
+    community: state.postCommunity || "", time: Date.now()
+  };
+  state.myPosts.unshift(post); save();
+  savePostToCloud(post);
+  $("postText").value = ""; state.postCommunity = "";
+  $("postCommunityHint").classList.add("hidden");
+  showPage("feed");
+  toast(state.lang === "bn" ? "Post হয়েছে, Feed-এ চলে গেছে" : "Posted — it is on the Feed now");
+  return false;
+}
+
+/* ---------- Community ---------- */
+function renderCommunity() {
+  var members = allMembers();
+  $("communityGrid").innerHTML = SKILLS.map(function (s) {
+    var count = members.filter(function (m) { return m.skills.indexOf(s.name) !== -1; }).length;
+    return '<button class="comm-card" onclick="openCommunity(\'' + s.name + '\')">' +
+      '<div class="comm-cover" style="background:' + s.grad + '">' + s.icon + "</div>" +
+      '<div class="comm-body"><b>' + esc(skillLabel(s.name)) + "</b><div class=\"muted\">" +
+      bnNum(count) + " " + (state.lang === "bn" ? "জন সদস্য" : "members") + "</div></div></button>";
+  }).join("");
+}
+function openCommunity(skill) {
+  var meta = skillMeta(skill);
+  var members = ranked(allMembers().filter(function (m) { return m.skills.indexOf(skill) !== -1; }));
+  var posts = allPosts().filter(function (p) { return p.skill === skill || p.community === skill; });
+  var box = $("communityDetail");
+  box.classList.remove("hidden");
+  box.innerHTML =
+    '<div class="card"><div class="comm-cover" style="background:' + meta.grad + ';border-radius:12px">' + meta.icon + "</div>" +
+    "<h3>" + esc(skillLabel(skill)) + " Community</h3>" +
+    '<button class="primary-btn" onclick="postInCommunity(\'' + skill + '\')">' +
+    (state.lang === "bn" ? "এই community-তে post করো" : "Post in this community") + "</button></div>" +
+    "<h3>" + (state.lang === "bn" ? "সদস্য" : "Members") + "</h3>" +
+    (members.length ? members.map(function (m, i) { return memberRow(m, i + 1); }).join("") : '<p class="muted">—</p>') +
+    "<h3>Post</h3>" +
+    (posts.length ? posts.map(postCard).join("") : '<p class="muted">' + (state.lang === "bn" ? "এখনো post নেই।" : "No posts yet.") + "</p>");
+  box.scrollIntoView({ behavior: "smooth" });
+}
+function postInCommunity(skill) {
+  state.postCommunity = skill;
+  $("postSkill").value = skill;
+  var hint = $("postCommunityHint");
+  hint.classList.remove("hidden");
+  hint.textContent = (state.lang === "bn" ? "Post-টা " : "This post will go to the ") + skillLabel(skill) +
+    (state.lang === "bn" ? " community আর Feed — দুই জায়গাতেই যাবে।" : " community and the Feed.");
+  showPage("post");
+}
+
+/* ---------- সদস্য / Match / Swap ---------- */
+function renderMembers() {
+  var q = ($("memberSearch").value || "").trim().toLowerCase().replace(/^@/, "");
+  var list = ranked(allMembers()).filter(function (m) { return !state.me || m.id !== state.me.id; });
+  if (q) list = list.filter(function (m) {
+    return m.name.toLowerCase().indexOf(q) !== -1 || m.username.toLowerCase().indexOf(q) !== -1 ||
+      m.skills.join(" ").toLowerCase().indexOf(q) !== -1;
+  });
+  $("memberList").innerHTML = list.map(function (m) { return memberRow(m); }).join("");
+}
+function findMatch() {
+  var skill = $("matchSkill").value;
+  var matches = ranked(allMembers().filter(function (m) {
+    return m.id !== state.me.id && m.skills.indexOf(skill) !== -1;
+  }));
+  if (!matches.length) {
+    $("matchResult").innerHTML = '<p class="muted">' + (state.lang === "bn" ? "এই skill-এ এখনো কেউ নেই।" : "No match for this skill yet.") + "</p>";
+    return;
+  }
+  var best = matches[0];
+  var twoWay = best.skills.length && state.me.skills.some(function (s) { return best.skills.indexOf(s) === -1; });
+  $("matchResult").innerHTML =
+    '<div class="match-banner">🎉 ' + (state.lang === "bn" ? "ম্যাচ পেয়েছো: " : "Match found: ") + esc(best.name) +
+    (twoWay ? (state.lang === "bn" ? " — দুই দিকের swap হতে পারে!" : " — a two-way swap is possible!") : "") + "</div>" +
+    matches.map(function (m) { return memberRow(m); }).join("");
+}
+function requestSwap(partnerId) {
+  var partner = memberById(partnerId);
+  if (!partner || partner.id === state.me.id) return;
+  var cost = costFor(partner.rating);
+  if (state.me.credits < cost) {
+    toast(state.lang === "bn" ? "Credit কম আছে — Wallet থেকে credit কেনো" : "Not enough credits — buy some in Wallet");
+    closeProfile(); showPage("wallet"); return;
+  }
+  // দুই পক্ষের credit কাটে
+  state.me.credits -= cost;
+  if (partner.sample) {
+    var o = state.overrides[partner.id] || {};
+    o.credits = Math.max(0, (o.credits != null ? o.credits : partner.credits) - cost);
+    state.overrides[partner.id] = o;
+  }
+  var session = {
+    id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
+    partnerUsername: partner.username, skill: partner.skills[0] || "", cost: cost,
+    status: "active", time: Date.now(), rated: 0
+  };
+  state.sessions.unshift(session);
+  state.ledger.unshift({ text: (state.lang === "bn" ? "Swap — " : "Swap — ") + partner.name, amount: -cost, time: Date.now() });
+  save(); saveProfileToCloud(state.me); saveSwapToCloud(session);
+  closeProfile(); showPage("sessions");
+  toast(state.lang === "bn"
+    ? "Swap নিশ্চিত! দুজনেরই " + bnNum(cost) + " credit কেটেছে, WhatsApp unlock হয়েছে"
+    : "Swap confirmed! " + cost + " credits deducted from both, WhatsApp unlocked");
+}
+
+/* ---------- Session ও গোপন rating ---------- */
+function renderSessions() {
+  if (!state.sessions.length) {
+    $("sessionList").innerHTML = '<p class="muted">' + (state.lang === "bn" ? "এখনো কোনো session নেই। সদস্য page থেকে swap করো।" : "No sessions yet. Swap from the Members page.") + "</p>";
+    return;
+  }
+  $("sessionList").innerHTML = state.sessions.map(function (s) {
+    var partner = memberById(s.partnerId) || { name: s.partnerName, username: s.partnerUsername, whatsapp: "", skills: [], photo: "" };
+    var wa = partner.whatsapp
+      ? '<a class="ghost-btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/88' + esc(partner.whatsapp) + '">💬 WhatsApp: ' + esc(partner.whatsapp) + "</a>"
+      : "";
+    var action = "";
+    if (s.status === "active") {
+      action = '<button class="primary-btn" onclick="finishSession(\'' + s.id + '\')">' +
+        (state.lang === "bn" ? "Session শেষ — credit আয় করো" : "Finish session — earn credits") + "</button>";
+    } else if (!s.rated) {
+      action = "<div>" + (state.lang === "bn" ? "Rating দাও (গোপন থাকবে, শুধু গড় বদলাবে):" : "Give a rating (kept secret, only the average changes):") +
+        '<div class="rate-row">' + [1, 2, 3, 4, 5].map(function (n) {
+          return '<button onclick="rateSession(\'' + s.id + '\',' + n + ')">★</button>';
+        }).join("") + "</div></div>";
+    } else {
+      action = '<span class="badge">★ ' + bnNum(s.rated) + " " + (state.lang === "bn" ? "দিয়েছো (গোপন)" : "given (secret)") + "</span>";
+    }
+    return '<div class="card"><div class="post-head">' + avatarHtml(partner) +
+      '<div><div class="name-line">' + esc(partner.name) + ' <span class="username">@' + esc(partner.username) + "</span></div>" +
+      '<div class="muted">' + esc(skillLabel(s.skill)) + " · " + bnNum(s.cost) + " credit · " +
+      (s.status === "active" ? (state.lang === "bn" ? "চলছে" : "Active") : (state.lang === "bn" ? "শেষ" : "Done")) + "</div></div></div>" +
+      '<p>' + wa + "</p>" + action + "</div>";
+  }).join("");
+}
+function finishSession(id) {
+  var s = state.sessions.filter(function (x) { return x.id === id; })[0];
+  if (!s || s.status !== "active") return;
+  s.status = "done";
+  state.me.credits += s.cost; state.me.swaps += 1;
+  var partner = memberById(s.partnerId);
+  if (partner && partner.sample) {
+    var o = state.overrides[partner.id] || {};
+    o.credits = (o.credits != null ? o.credits : partner.credits) + s.cost;
+    o.swaps = (o.swaps != null ? o.swaps : partner.swaps) + 1;
+    state.overrides[partner.id] = o;
+  }
+  state.ledger.unshift({ text: (state.lang === "bn" ? "শেখানো শেষ — আয় (" : "Teaching done — earned (") + s.partnerName + ")", amount: s.cost, time: Date.now() });
+  save(); saveProfileToCloud(state.me); saveSwapToCloud(s);
+  renderAll();
+  toast(state.lang === "bn" ? "Session শেষ! দুজনেই " + bnNum(s.cost) + " credit আয় পেয়েছো" : "Session done! You both earned " + s.cost + " credits");
+}
+function rateSession(id, stars) {
+  var s = state.sessions.filter(function (x) { return x.id === id; })[0];
+  if (!s || s.rated) return;
+  s.rated = stars;
+  var partner = memberById(s.partnerId);
+  if (partner && partner.sample) { // গোপন rating: শুধু গড় বদলায়, কে দিলো দেখা যায় না
+    var o = state.overrides[partner.id] || {};
+    var curRating = o.rating != null ? o.rating : partner.rating;
+    var curReviews = o.reviews != null ? o.reviews : partner.reviews;
+    o.rating = Math.round(((curRating * curReviews + stars) / (curReviews + 1)) * 10) / 10;
+    o.reviews = curReviews + 1;
+    state.overrides[partner.id] = o;
+  }
+  save(); saveSwapToCloud(s); renderAll();
+  toast(state.lang === "bn" ? "ধন্যবাদ! Rating গোপন থাকবে, শুধু গড়টা বদলেছে" : "Thanks! Your rating stays secret, only the average changed");
+}
+
+/* ---------- Profile modal ---------- */
+function openProfile(id) {
+  var m = memberById(id);
+  if (!m) return;
+  var list = ranked(allMembers());
+  var rank = list.findIndex(function (x) { return x.id === id; }) + 1;
+  var unlocked = unlockedIds()[id] || (state.me && id === state.me.id);
+  var history = state.sessions.filter(function (s) { return s.partnerId === id; });
+  var cost = costFor(m.rating);
+  $("profileModalBody").innerHTML =
+    '<div style="text-align:center">' + avatarHtml(m, "big-avatar") +
+    "<h3>" + esc(m.name) + (m.sample ? ' <span class="badge sample">' + (state.lang === "bn" ? "নমুনা" : "Sample") + "</span>" : "") + "</h3>" +
+    '<div class="muted">@' + esc(m.username) + " · " + (m.type === "general" ? "General" : "Student") + "</div>" +
+    '<div class="muted">' + memberMeta(m) + "</div></div>" +
+    '<div class="stat-row">' +
+    '<div class="stat"><b>★ ' + bnNum(m.rating.toFixed(1)) + "</b>" + (state.lang === "bn" ? "গড় রেটিং" : "Avg rating") + "</div>" +
+    '<div class="stat"><b>#' + bnNum(rank) + "</b>Ranking</div>" +
+    '<div class="stat"><b>' + bnNum(m.swaps) + "</b>" + (state.lang === "bn" ? "মোট Swap" : "Total swaps") + "</div></div>" +
+    "<h4>Skill</h4><div class=\"chips\">" + m.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div>" +
+    "<h4>" + (state.lang === "bn" ? "আমার সাথে swap-এর history" : "Swap history with me") + "</h4>" +
+    (history.length
+      ? history.map(function (s) { return '<div class="ledger-item"><span>' + esc(skillLabel(s.skill)) + "</span><span>" + bnNum(s.cost) + " credit</span></div>"; }).join("")
+      : '<p class="muted">' + (state.lang === "bn" ? "এখনো swap হয়নি।" : "No swaps yet.") + "</p>") +
+    (unlocked && m.whatsapp
+      ? '<p><a class="ghost-btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/88' + esc(m.whatsapp) + '">💬 WhatsApp: ' + esc(m.whatsapp) + "</a></p>"
+      : '<p class="locked">🔒 ' + (state.lang === "bn" ? "WhatsApp নম্বর swap নিশ্চিত হওয়ার পরেই দেখা যাবে" : "WhatsApp number unlocks after a confirmed swap") + "</p>") +
+    (state.me && id !== state.me.id
+      ? '<button class="primary-btn" style="width:100%" onclick="requestSwap(\'' + m.id + '\')">' +
+        (state.lang === "bn" ? "Swap করো — " + bnNum(cost) + " credit (দুই পক্ষেরই কাটবে)" : "Swap — " + cost + " credits (both sides pay)") + "</button>"
+      : "");
+  $("profileModal").classList.remove("hidden");
+}
+function closeProfile() { $("profileModal").classList.add("hidden"); }
+
+/* ---------- Wallet: credit কেনা (নমুনা payment) ---------- */
+var PACKS = [
+  { credits: 10, price: 90 }, { credits: 25, price: 199 }, { credits: 60, price: 399 }
+];
+var walletSel = { pack: 0, method: "bkash" };
+function renderWallet() {
+  if (!state.me) return;
+  var bn = state.lang === "bn";
+  var packs = PACKS.map(function (p, i) {
+    return '<button class="pack' + (walletSel.pack === i ? " active" : "") + '" onclick="selectPack(' + i + ')">' +
+      "<b>" + bnNum(p.credits) + "</b> credit<br>" + bnNum(p.price) + "৳</button>";
+  }).join("");
+  var methodFields = "";
+  if (walletSel.method === "card") {
+    methodFields =
+      '<label>' + (bn ? "কার্ড নম্বর" : "Card number") + '<input id="payCard" inputmode="numeric" placeholder="1234 5678 9012 3456"></label>' +
+      '<div class="two-col"><label>' + (bn ? "মেয়াদ" : "Expiry") + '<input id="payExp" placeholder="MM/YY"></label>' +
+      '<label>CVV<input id="payCvv" inputmode="numeric" placeholder="123"></label></div>';
+  } else {
+    var appName = walletSel.method === "bkash" ? (bn ? "বিকাশ" : "bKash") : (bn ? "নগদ" : "Nagad");
+    methodFields =
+      '<ol class="bullets"><li>' + appName + " app " + (bn ? "খোলো" : "open") + "</li>" +
+      "<li>Send Money " + (bn ? "বাছো" : "choose") + "</li>" +
+      "<li>" + bnNum(PACKS[walletSel.pack].price) + "৳ " + (bn ? "পাঠাও এই নম্বরে: 01700000000 (নমুনা নম্বর)" : "send to: 01700000000 (sample number)") + "</li></ol>" +
+      '<label>' + (bn ? "তোমার " + appName + " নম্বর" : "Your " + appName + " number") + '<input id="payMobile" inputmode="numeric" placeholder="01XXXXXXXXX"></label>' +
+      '<label>TrxID<input id="payTrx" placeholder="যেমন: 9HX7K2LMNP"></label>';
+  }
+  $("walletBox").innerHTML =
+    '<div class="card"><div class="stat-row">' +
+    '<div class="stat"><b>' + bnNum(state.me.credits) + "</b>" + (bn ? "আমার Credit" : "My Credits") + "</div>" +
+    '<div class="stat"><b>' + bnNum(state.ledger.filter(function (l) { return l.amount > 0; }).reduce(function (a, l) { return a + l.amount; }, 0)) + "</b>" + (bn ? "মোট আয়" : "Total earned") + "</div>" +
+    '<div class="stat"><b>' + bnNum(state.sessions.length) + "</b>Swap</div></div>" +
+    "<h4>" + (bn ? "Credit pack বাছো" : "Choose a credit pack") + '</h4><div class="pack-row">' + packs + "</div>" +
+    "<h4>" + (bn ? "Payment মাধ্যম" : "Payment method") + '</h4><div class="seg">' +
+    '<button class="seg-btn' + (walletSel.method === "bkash" ? " active" : "") + '" onclick="selectMethod(\'bkash\')">' + (bn ? "বিকাশ" : "bKash") + "</button>" +
+    '<button class="seg-btn' + (walletSel.method === "nagad" ? " active" : "") + '" onclick="selectMethod(\'nagad\')">' + (bn ? "নগদ" : "Nagad") + "</button>" +
+    '<button class="seg-btn' + (walletSel.method === "card" ? " active" : "") + '" onclick="selectMethod(\'card\')">' + (bn ? "কার্ড" : "Card") + "</button></div>" +
+    '<form class="form" onsubmit="return confirmPayment(event)">' + methodFields +
+    '<p class="hint">⚠ ' + (bn ? "নমুনা payment — আসল টাকা লেনদেন হবে না।" : "Sample payment — no real money moves.") + "</p>" +
+    '<button class="primary-btn" type="submit">' + (bn ? "Payment confirm করো" : "Confirm payment") + "</button></form></div>" +
+    '<div class="card"><h4>' + (bn ? "হিসাবের খাতা (Ledger)" : "Ledger") + "</h4>" +
+    (state.ledger.length ? state.ledger.map(function (l) {
+      return '<div class="ledger-item"><span>' + esc(l.text) + '<br><span class="muted">' +
+        new Date(l.time).toLocaleString(bn ? "bn-BD" : "en-GB") + '</span></span>' +
+        '<span class="' + (l.amount >= 0 ? "plus" : "minus") + '">' + (l.amount >= 0 ? "+" : "") + bnNum(l.amount) + "</span></div>";
+    }).join("") : '<p class="muted">—</p>') + "</div>";
+}
+function selectPack(i) { walletSel.pack = i; renderWallet(); }
+function selectMethod(m) { walletSel.method = m; renderWallet(); }
+function confirmPayment(ev) {
+  ev.preventDefault();
+  var bn = state.lang === "bn";
+  var pack = PACKS[walletSel.pack];
+  var methodName = walletSel.method === "bkash" ? (bn ? "বিকাশ" : "bKash")
+    : walletSel.method === "nagad" ? (bn ? "নগদ" : "Nagad") : (bn ? "কার্ড" : "Card");
+  var detail = "";
+  if (walletSel.method === "card") {
+    if (($("payCard").value || "").replace(/\s/g, "").length < 12) { toast(bn ? "কার্ড নম্বর ঠিকমতো দাও" : "Enter a valid card number"); return false; }
+    detail = "Card Payment";
+  } else {
+    if (!/^01\d{9}$/.test($("payMobile").value.trim())) { toast(bn ? "সঠিক mobile নম্বর দাও" : "Enter a valid mobile number"); return false; }
+    if (!$("payTrx").value.trim()) { toast(bn ? "TrxID দাও" : "Enter the TrxID"); return false; }
+    detail = methodName + " Send Money · TrxID " + $("payTrx").value.trim();
+  }
+  state.me.credits += pack.credits;
+  state.ledger.unshift({
+    text: detail + " · " + pack.credits + " credit " + (bn ? "কেনা" : "bought") + " (" + pack.price + "৳) · " + (bn ? "নমুনা payment" : "Sample payment"),
+    amount: pack.credits, time: Date.now()
+  });
+  save(); saveProfileToCloud(state.me); renderAll();
+  toast(bn ? "Payment হয়েছে! +" + bnNum(pack.credits) + " credit যোগ হয়েছে" : "Payment done! +" + pack.credits + " credits added");
+  return false;
+}
+
+/* ---------- আমার Profile ---------- */
+function renderMyProfile() {
+  if (!state.me) return;
+  var me = state.me, bn = state.lang === "bn";
+  $("myProfileBox").innerHTML =
+    '<div class="card"><div style="text-align:center">' + avatarHtml(me, "big-avatar") +
+    "<h3>" + esc(me.name) + '</h3><div class="muted">@' + esc(me.username) + " · " + (me.type === "general" ? "General" : "Student") + "</div>" +
+    '<div class="muted">' + memberMeta(me) + "</div></div>" +
+    '<div class="stat-row">' +
+    '<div class="stat"><b>★ ' + bnNum(me.rating.toFixed(1)) + "</b>My Rating</div>" +
+    '<div class="stat"><b>#' + bnNum(myRank()) + "</b>My Ranking</div>" +
+    '<div class="stat"><b>' + bnNum(me.credits) + "</b>Credit</div></div>" +
+    "<h4>Skill</h4><div class=\"chips\">" + me.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div>" +
+    "<h4>" + (bn ? "আমার Referral code" : "My referral code") + "</h4>" +
+    '<div class="toolbar"><input id="myReferral" readonly value="' + esc(me.referral) + '">' +
+    '<button class="ghost-btn" onclick="copyReferral()">' + (bn ? "Copy করো" : "Copy") + "</button></div>" +
+    '<p class="hint">' + (bn ? "বন্ধু এই code দিয়ে account খুললে দুজনেই +৫ credit পাবে।" : "When a friend joins with this code, you both get +5 credits.") + "</p>" +
+    '<p class="muted">WhatsApp: ' + esc(me.whatsapp) + " 🔒 " + (bn ? "(swap-এর পরেই অন্যরা দেখবে)" : "(others see it only after a swap)") + "</p>" +
+    '<button class="ghost-btn" onclick="logout()">' + t("logout") + "</button></div>";
+}
+function copyReferral() {
+  var input = $("myReferral");
+  input.select();
+  var done = function () { toast(state.lang === "bn" ? "Referral code copy হয়েছে" : "Referral code copied"); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(input.value).then(done, done);
+  else { try { document.execCommand("copy"); } catch (e) {} done(); }
+}
+
+/* ---------- Settings (নিজস্ব design) ---------- */
+var THEMES = [
+  { id: "green", name: ["SkillSwap", "SkillSwap"], accent: "#0e9f6e", dark: "#0b7a55" },
+  { id: "blue", name: ["নীল", "Blue"], accent: "#2563eb", dark: "#1d4ed8" },
+  { id: "teal", name: ["পান্না", "Teal"], accent: "#0d9488", dark: "#0f766e" },
+  { id: "rose", name: ["গোলাপি", "Rose"], accent: "#e11d63", dark: "#be185d" },
+  { id: "purple", name: ["বেগুনি", "Purple"], accent: "#7c3aed", dark: "#6d28d9" },
+  { id: "amber", name: ["হলুদ", "Amber"], accent: "#d97706", dark: "#b45309" }
+];
+var LAYOUTS = [
+  { id: "normal", name: ["সাধারণ", "Normal"], desc: ["সবার জন্য ঠিকঠাক", "Balanced for everyone"] },
+  { id: "dense", name: ["ঘন", "Dense"], desc: ["ছোট লেখা, বেশি তথ্য একসাথে", "Smaller text, more on screen"] },
+  { id: "compact", name: ["ছোট পর্দা", "Compact"], desc: ["ছোট phone-এর জন্য", "For small phones"] },
+  { id: "open", name: ["খোলামেলা", "Open"], desc: ["বড় লেখা, বেশি ফাঁকা জায়গা", "Bigger text, more space"] },
+  { id: "vivid", name: ["ঝকঝকে", "Vivid"], desc: ["রঙিন border, গোল কোণা", "Colourful borders, round corners"] }
+];
+function applySettings() {
+  var s = state.settings;
+  var theme = THEMES.filter(function (x) { return x.id === s.theme; })[0] || THEMES[0];
+  document.documentElement.style.setProperty("--accent", theme.accent);
+  document.documentElement.style.setProperty("--accent-dark", theme.dark);
+  var scheme = s.scheme;
+  if (scheme === "auto") scheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.setAttribute("data-scheme", scheme);
+  document.documentElement.setAttribute("data-layout", s.layout);
+}
+function renderSettings() {
+  var bn = state.lang === "bn";
+  $("themeRow").innerHTML = THEMES.map(function (th) {
+    return '<button class="swatch' + (state.settings.theme === th.id ? " active" : "") +
+      '" style="background:linear-gradient(135deg,' + th.accent + "," + th.dark + ')" onclick="setTheme(\'' + th.id + '\')">' +
+      th.name[bn ? 0 : 1] + "</button>";
+  }).join("");
+  document.querySelectorAll("#schemeSeg .seg-btn").forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-scheme") === state.settings.scheme);
+  });
+  $("layoutList").innerHTML = LAYOUTS.map(function (l) {
+    return '<button class="layout-row' + (state.settings.layout === l.id ? " active" : "") + '" onclick="setLayout(\'' + l.id + '\')">' +
+      "<span><b>" + l.name[bn ? 0 : 1] + '</b><br><span class="muted">' + l.desc[bn ? 0 : 1] + "</span></span></button>";
+  }).join("");
+  $("setLangBn").classList.toggle("active", state.lang === "bn");
+  $("setLangEn").classList.toggle("active", state.lang === "en");
+}
+function openSettings() { renderSettings(); $("settingsModal").classList.remove("hidden"); }
+function closeSettings() { $("settingsModal").classList.add("hidden"); }
+function setTheme(id) { state.settings.theme = id; save(); applySettings(); renderSettings(); }
+function setScheme(s) { state.settings.scheme = s; save(); applySettings(); renderSettings(); }
+function setLayout(id) {
+  state.settings.layout = id; save(); applySettings(); renderSettings();
+  var l = LAYOUTS.filter(function (x) { return x.id === id; })[0];
+  toast("Layout: " + l.name[1]);
+}
+
+/* ---------- শুরু ---------- */
+load();
+applySettings();
+applyI18n();
+fillSkillSelects();
+updateLoginForms();
+if (state.me) { showScreen("app"); enterApp(); }
+else showScreen("langScreen");
+loadFromCloud();
