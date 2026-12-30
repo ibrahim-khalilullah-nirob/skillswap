@@ -726,3 +726,116 @@ html[data-scheme="dark"] .minus{color:#fdba74}
 
 .rank-panel{padding:20px 22px}
 .rank-panel h3{font-size:1.35rem;margin-bottom:13px}
+
+/* ============================================================
+   Mobile (ছোট পর্দা) — demo-র মতো সুন্দর, কিছু উপচে পড়বে না
+   ============================================================ */
+.link-btn{background:none;border:none;color:var(--accent);font:inherit;font-weight:800;
+  cursor:pointer;padding:8px 4px;text-align:center;width:100%}
+.link-btn:hover{text-decoration:underline}
+.forgot-title{text-align:center;margin:4px 0 2px}
+#forgotForm .hint{text-align:center}
+
+@media(max-width:560px){
+  /* login: hero উপরে ছোট, form নিচে, পুরো প্রস্থ */
+  .center-screen{padding:12px;align-items:flex-start}
+  .login-wrap{flex-direction:column;border-radius:24px;width:100%}
+  .hero-panel{padding:24px 22px 20px}
+  .hero-logo{font-size:2.3rem}
+  .hero-tag{font-size:1.15rem;margin:8px 0 14px}
+  .hero-points{gap:8px;font-size:.95rem}
+  .login-wrap .auth-card,.auth-card,.auth-card.wide{width:100%;padding:22px 18px 24px}
+  .auth-card .logo.small{width:52px;height:52px;font-size:28px}
+  .seg-btn{padding:11px 4px;font-size:.95rem}
+  input,select,textarea{font-size:16px;min-height:52px} /* phone zoom আটকায়, চাপা সহজ */
+  .primary-btn,.ghost-btn{min-height:50px;font-size:1rem}
+  .two-col{grid-template-columns:1fr}
+  .lang-row{flex-direction:column;align-items:stretch}
+  .big-btn{width:100%}
+  .brand-box{width:100%;padding:10px 4px}
+
+  /* appbar: ভিড় কমাও — forward বাদ, নাম ছোট, button 40px */
+  html[data-layout] .appbar{top:6px;width:calc(100% - 16px);padding:8px;gap:6px;border-radius:18px}
+  .appbar .icon-btn{width:40px;height:40px;min-height:40px;font-size:1.05rem;flex:none}
+  .appbar>button.icon-btn:nth-child(2){display:none} /* forward */
+  .appbar .logo.tiny{width:38px;height:38px;border-radius:12px;font-size:19px}
+  .app-title{font-size:1.02rem;gap:6px;min-width:0;white-space:nowrap}
+  .credit-pill{padding:6px 11px;font-size:.92rem;flex:none}
+  .dot-menu{min-width:min(260px,86vw)}
+
+  /* menu: ৫টা এক সারিতে, লেখা পড়া যায় */
+  html[data-layout] .topnav{width:calc(100% - 16px);margin:10px auto 4px;padding:5px;gap:4px;border-radius:18px}
+  .topnav button{font-size:.8rem;padding:10px 1px;border-radius:13px;min-height:44px}
+
+  .container{padding:4px 10px 56px}
+  .card{padding:16px 14px;border-radius:20px;margin:11px 0}
+  .rank-panel{padding:16px 14px}
+  h3{font-size:1.18rem}
+  .toolbar{gap:8px;margin:11px 0}
+  .toolbar input{min-width:0;flex:1 1 100%}
+  .toolbar .seg{flex:1 1 100%}
+
+  /* dashboard stat: ৩টা পাশাপাশি কিন্তু গায়ে গায়ে নয় */
+  .stat-row{gap:8px}
+  .stat{padding:13px 4px;border-radius:18px;font-size:.82rem}
+  .stat b{font-size:1.35rem}
+
+  /* ranking / member row: নাম-তথ্য একদিকে, rating-button নিচে ডানে */
+  .row-card{gap:9px;padding:12px}
+  .row-card .avatar{width:42px;height:42px}
+  .rank-num{width:36px;height:36px;font-size:1rem}
+  .row-card .grow{flex:1 1 calc(100% - 100px)}
+  .name-line{font-size:.98rem;overflow-wrap:anywhere}
+  .username{font-size:.85em}
+  .badge{font-size:.74rem;padding:2px 9px}
+  .chip{font-size:.84rem;padding:3px 10px}
+
+  /* feed */
+  .post-box{padding:12px 14px;border-radius:20px}
+  .post-head{gap:10px;flex-wrap:wrap}
+  .post-head .avatar{width:46px;height:46px}
+  .post-type{margin-left:0}
+  .btn-row{gap:8px}
+  .btn-row .primary-btn,.btn-row .ghost-btn{flex:1 1 auto;padding:11px 12px}
+
+  /* community: দুই কলাম, cover ছোট */
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .comm-cover{font-size:2rem}
+  .comm-body{padding:12px 13px 14px;font-size:.95rem}
+
+  /* wallet */
+  .pack-row{grid-template-columns:repeat(3,1fr);gap:8px}
+  .pack{padding:13px 4px;border-radius:16px;font-size:.88rem}
+  .pack b{font-size:1.3rem}
+  .ledger-item{gap:8px;font-size:.94rem}
+  .ledger-item>span:first-child{min-width:0;overflow-wrap:anywhere}
+
+  /* settings / modal: নিচ থেকে sheet-এর মতো, পুরো প্রস্থ */
+  .modal{padding:12px 8px;align-items:flex-end}
+  .modal-card{width:100%;padding:20px 16px;border-radius:24px;max-height:92vh;overflow:auto}
+  .swatch-row{gap:9px}
+  .swatch{width:52px;height:52px}
+  .layout-row{padding:13px 14px}
+  .toast{bottom:16px;width:calc(100% - 28px);max-width:none;border-radius:18px}
+  .rate-row{font-size:1.8rem;gap:4px}
+  .rate-row button{min-width:44px;min-height:44px}
+}
+
+@media(max-width:400px){
+  .center-screen{padding:8px}
+  .hero-panel{padding:20px 18px 16px}
+  .hero-logo{font-size:2rem}
+  .hero-points{font-size:.9rem;gap:7px}
+  .login-wrap .auth-card,.auth-card{padding:20px 15px 22px}
+  .app-title{font-size:.95rem}
+  .credit-pill{padding:5px 9px;font-size:.88rem}
+  .appbar .icon-btn{width:38px;height:38px;min-height:38px}
+  .topnav button{font-size:.74rem;padding:9px 0}
+  .stat b{font-size:1.2rem}
+  .stat{font-size:.78rem;padding:11px 2px}
+  .grid{gap:8px}
+  .comm-body{padding:10px 11px 12px;font-size:.9rem}
+  .pack b{font-size:1.15rem}
+  .card{padding:14px 12px}
+  .rank-panel{padding:14px 12px}
+}
