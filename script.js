@@ -22,14 +22,14 @@ try {
 
 /* ---------- Skill-এর তালিকা (community cover-সহ) ---------- */
 var SKILLS = [
-  { name: "Photography", bn: "ফটোগ্রাফি", icon: "📷", grad: "linear-gradient(135deg,#f59e0b,#ef4444)" },
-  { name: "English Speaking", bn: "ইংরেজি বলা", icon: "🗣️", grad: "linear-gradient(135deg,#3b82f6,#8b5cf6)" },
-  { name: "C Programming", bn: "C প্রোগ্রামিং", icon: "💻", grad: "linear-gradient(135deg,#0ea5e9,#22c55e)" },
-  { name: "Video Editing", bn: "ভিডিও এডিটিং", icon: "🎬", grad: "linear-gradient(135deg,#ec4899,#f97316)" },
-  { name: "Guitar", bn: "গিটার", icon: "🎸", grad: "linear-gradient(135deg,#a855f7,#ec4899)" },
-  { name: "Excel", bn: "Excel", icon: "📊", grad: "linear-gradient(135deg,#16a34a,#84cc16)" },
-  { name: "Drawing", bn: "আঁকা", icon: "🎨", grad: "linear-gradient(135deg,#f43f5e,#f59e0b)" },
-  { name: "Bangla Typing", bn: "বাংলা টাইপিং", icon: "⌨️", grad: "linear-gradient(135deg,#14b8a6,#3b82f6)" }
+  { name: "Photography", bn: "ফটোগ্রাফি", icon: "📷", grad: "linear-gradient(135deg,#f59e0b,#ef4444)", img: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80" },
+  { name: "English Speaking", bn: "ইংরেজি বলা", icon: "🗣️", grad: "linear-gradient(135deg,#3b82f6,#8b5cf6)", img: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80" },
+  { name: "C Programming", bn: "C প্রোগ্রামিং", icon: "💻", grad: "linear-gradient(135deg,#0ea5e9,#22c55e)", img: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=800&q=80" },
+  { name: "Video Editing", bn: "ভিডিও এডিটিং", icon: "🎬", grad: "linear-gradient(135deg,#ec4899,#f97316)", img: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=800&q=80" },
+  { name: "Guitar", bn: "গিটার", icon: "🎸", grad: "linear-gradient(135deg,#a855f7,#ec4899)", img: "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=800&q=80" },
+  { name: "Excel", bn: "Excel", icon: "📊", grad: "linear-gradient(135deg,#16a34a,#84cc16)", img: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80" },
+  { name: "Drawing", bn: "আঁকা", icon: "🎨", grad: "linear-gradient(135deg,#f43f5e,#f59e0b)", img: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=800&q=80" },
+  { name: "Bangla Typing", bn: "বাংলা টাইপিং", icon: "⌨️", grad: "linear-gradient(135deg,#14b8a6,#3b82f6)", img: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80" }
 ];
 /* পরিচিত skill-এর বাংলা↔English dictionary: user বাংলায় লিখলেও English mode-এ English দেখাবে, উল্টোটাও */
 var SKILL_DICT = [
@@ -66,6 +66,13 @@ function skillMeta(name) {
   return { icon: "✨", grad: "linear-gradient(135deg,#0e9f6e,#3b82f6)" };
 }
 
+/* Community cover: আসল ছবি, না এলে gradient+icon fallback */
+function coverHtml(meta, extraStyle) {
+  return '<div class="comm-cover" style="background:' + meta.grad + (extraStyle || "") + '">' +
+    (meta.img ? '<img class="comm-img" src="' + meta.img + '" alt="" loading="lazy" onerror="this.remove()">' : "") +
+    '<span class="comm-icon">' + meta.icon + "</span></div>";
+}
+
 /* ---------- নমুনা সদস্য (সব জায়গায় "নমুনা" লেবেল) ---------- */
 var SAMPLES = [
   { id: "s1", name: "সাকিব হাসান", username: "sakib.video", type: "student", inst: "Southeast University", dept: "CSE", batch: "2023", skills: ["Video Editing", "Photography"], rating: 4.9, reviews: 32, credits: 18, swaps: 41, whatsapp: "01711000001", sample: true },
@@ -98,8 +105,8 @@ var SAMPLE_POSTS = [
 
 /* ---------- ভাষা (বাংলা / English) ---------- */
 var I18N = {
-  bn: { heroTag: "সময়ের বদলে সময়।", hero1: "শেখাও → credit আয়", hero2: "শেখো → credit খরচ", hero3: "গোপন rating", loginSub: "স্বাগতম", signup: "সাইন আপ", username: "Username", usernameOrMobile: "Username / Mobile নম্বর", password: "Password", name: "নাম", institution: "প্রতিষ্ঠান", dept: "বিভাগ", batch: "ব্যাচ", mobile: "Mobile নম্বর", login: "লগইন", sendOtp: "OTP পাঠাও", demoHint: "আগে account থাকলে লগইন করো, নতুন হলে সাইন আপ।", createProfile: "Create Profile", cp1: "নতুন account-এ ৫ credit free", cp2: "Referral code দিলে দুজনেই +৫ credit", cp3: "WhatsApp নম্বর গোপন থাকবে, swap-এর পরেই দেখা যাবে", addPhoto: "Add Profile Photo", profession: "পেশা", district: "জেলা", mySkills: "আমার skill", writeSkill: "নিজের skill লেখো", addSkill: "+ Skill যোগ করো", referral: "Referral code (থাকলে)", dashboard: "Dashboard", ranking: "Ranking", post: "Post", members: "সদস্য / Match", sessions: "আমার Session", myProfile: "আমার Profile", logout: "Logout", overallRanking: "সার্বিক Ranking", skillRanking: "Skill অনুযায়ী Ranking", chooseSkill: "Skill বাছো", all: "সব", refresh: "Refresh", postPlaceholder: "কী শেখাতে / শিখতে চাও, post করো…", createPost: "Create Post", postType: "Post-এর ধরন", details: "Details", postBtn: "Post করো", wantLearn: "কোন skill শিখতে চাও?", findMatch: "ম্যাচ খুঁজো", back: "পেছনে", notifications: "Notification", myInterests: "আমার পাঠানো আগ্রহ", language: "ভাষা · Language", themeColor: "রঙ", scheme: "আলো", layout: "সাজ", forgot: "Password ভুলে গেছো?", forgotTitle: "Password বদলাও", newPassword: "নতুন password", newPasswordAgain: "আবার নতুন password", resetPassword: "Password বদলাও", sampleBadge: "নমুনা", forgotNote: "এটা নমুনা পদ্ধতি, আসল OTP পরে আসবে।", backToLogin: "← লগইনে ফিরে যাও" },
-  en: { heroTag: "Time for time.", hero1: "Teach → earn Credit", hero2: "Learn → spend Credit", hero3: "Secret rating", loginSub: "Welcome", signup: "Sign up", username: "Username", usernameOrMobile: "Username / Mobile number", password: "Password", name: "Name", institution: "Institution", dept: "Department", batch: "Batch", mobile: "Mobile number", login: "Log in", sendOtp: "Send OTP", demoHint: "Already have an account? Log in. New here? Sign up.", createProfile: "Create Profile", cp1: "5 free credits with a new account", cp2: "Use a referral code — both of you get +5 credits", cp3: "Your WhatsApp number stays hidden until a swap is confirmed", addPhoto: "Add Profile Photo", profession: "Profession", district: "District", mySkills: "My skills", writeSkill: "Write your skill", addSkill: "+ Add skill", referral: "Referral code (if any)", dashboard: "Dashboard", ranking: "Ranking", post: "Post", members: "Members / Match", sessions: "My Sessions", myProfile: "My Profile", logout: "Logout", overallRanking: "Overall Ranking", skillRanking: "Ranking by Skill", chooseSkill: "Choose a skill", all: "All", refresh: "Refresh", postPlaceholder: "Post what you can teach or want to learn…", createPost: "Create Post", postType: "Post type", details: "Details", postBtn: "Post", wantLearn: "Which skill do you want to learn?", findMatch: "Find match", back: "Back", notifications: "Notifications", myInterests: "Interests I sent", language: "ভাষা · Language", themeColor: "Colour", scheme: "Appearance", layout: "Layout", forgot: "Forgot password?", forgotTitle: "Reset password", newPassword: "New password", newPasswordAgain: "New password again", resetPassword: "Change password", sampleBadge: "Sample", forgotNote: "This is a sample method; real OTP will come later.", backToLogin: "← Back to log in" }
+  bn: { heroTag: "সময়ের বদলে সময়।", hero1: "শেখাও → credit আয়", hero2: "শেখো → credit খরচ", hero3: "গোপন রেটিং", dashPoint1: "র‍্যাঙ্কিং — গড় রেটিং অনুযায়ী", dashPoint2: "ফিড — পছন্দের স্কিল বেছে নাও", dashPoint3: "কমিউনিটি — প্রতিটা স্কিলের জন্য একটা", dashPoint4: "শেখাও, credit আয় করো · শেখো, credit খরচ করো", dashPoint5: "গোপন রেটিং · swap-এর পরেই WhatsApp", loginSub: "স্বাগতম", signup: "সাইন আপ", username: "ইউজারনেম", usernameOrMobile: "ইউজারনেম / মোবাইল নম্বর", password: "পাসওয়ার্ড", name: "নাম", institution: "প্রতিষ্ঠান", dept: "বিভাগ", batch: "ব্যাচ", mobile: "মোবাইল নম্বর", login: "লগইন", sendOtp: "OTP পাঠাও", demoHint: "আগে অ্যাকাউন্ট থাকলে লগইন করো, নতুন হলে সাইন আপ।", createProfile: "প্রোফাইল তৈরি করো", cp1: "নতুন অ্যাকাউন্টে ৫ credit ফ্রি", cp2: "রেফারেল কোড দিলে দুজনেই +৫ credit", cp3: "WhatsApp নম্বর গোপন থাকবে, swap-এর পরেই দেখা যাবে", addPhoto: "প্রোফাইল ছবি দাও", profession: "পেশা", district: "জেলা", mySkills: "আমার স্কিল", writeSkill: "নিজের স্কিল লেখো", addSkill: "+ স্কিল যোগ করো", referral: "রেফারেল কোড (থাকলে)", dashboard: "ড্যাশবোর্ড", ranking: "র‍্যাঙ্কিং", post: "পোস্ট", feed: "ফিড", community: "কমিউনিটি", skillCommunity: "স্কিল কমিউনিটি", wallet: "ওয়ালেট", docs: "ডকস", settings: "সেটিংস", match: "ম্যাচ", skill: "স্কিল", studentProfile: "শিক্ষার্থী প্রোফাইল", generalProfile: "সাধারণ প্রোফাইল", mobileOtp: "মোবাইল OTP", otpCode: "OTP কোড", members: "সদস্য / ম্যাচ", sessions: "আমার সেশন", myProfile: "আমার প্রোফাইল", logout: "লগআউট", overallRanking: "সার্বিক র‍্যাঙ্কিং", skillRanking: "স্কিল অনুযায়ী র‍্যাঙ্কিং", chooseSkill: "স্কিল বাছো", all: "সব", refresh: "রিফ্রেশ", postPlaceholder: "কী শেখাতে / শিখতে চাও, পোস্ট করো…", createPost: "পোস্ট তৈরি করো", postType: "পোস্টের ধরন", details: "বিস্তারিত", postBtn: "পোস্ট করো", wantLearn: "কোন স্কিল শিখতে চাও?", findMatch: "ম্যাচ খুঁজো", back: "পেছনে", notifications: "নোটিফিকেশন", myInterests: "আমার পাঠানো আগ্রহ", language: "ভাষা", themeColor: "রঙ", scheme: "আলো", layout: "সাজ", forgot: "পাসওয়ার্ড ভুলে গেছো?", forgotTitle: "পাসওয়ার্ড বদলাও", newPassword: "নতুন পাসওয়ার্ড", newPasswordAgain: "আবার নতুন পাসওয়ার্ড", resetPassword: "পাসওয়ার্ড বদলাও", sampleBadge: "নমুনা", forgotNote: "এটা নমুনা পদ্ধতি, আসল OTP পরে আসবে।", backToLogin: "← লগইনে ফিরে যাও" },
+  en: { heroTag: "Time for time.", hero1: "Teach → earn Credit", hero2: "Learn → spend Credit", hero3: "Secret rating", loginSub: "Welcome", signup: "Sign up", username: "Username", usernameOrMobile: "Username / Mobile number", password: "Password", name: "Name", institution: "Institution", dept: "Department", batch: "Batch", mobile: "Mobile number", login: "Log in", sendOtp: "Send OTP", demoHint: "Already have an account? Log in. New here? Sign up.", createProfile: "Create Profile", cp1: "5 free credits with a new account", cp2: "Use a referral code — both of you get +5 credits", cp3: "Your WhatsApp number stays hidden until a swap is confirmed", addPhoto: "Add Profile Photo", profession: "Profession", district: "District", mySkills: "My skills", writeSkill: "Write your skill", addSkill: "+ Add skill", referral: "Referral code (if any)", dashboard: "Dashboard", ranking: "Ranking", post: "Post", members: "Members / Match", sessions: "My Sessions", myProfile: "My Profile", logout: "Logout", overallRanking: "Overall Ranking", skillRanking: "Ranking by Skill", chooseSkill: "Choose a skill", all: "All", refresh: "Refresh", postPlaceholder: "Post what you can teach or want to learn…", createPost: "Create Post", postType: "Post type", details: "Details", postBtn: "Post", wantLearn: "Which skill do you want to learn?", findMatch: "Find match", back: "Back", notifications: "Notifications", myInterests: "Interests I sent", language: "ভাষা · Language", themeColor: "Colour", scheme: "Appearance", layout: "Layout", dashPoint1: "Ranking — by average rating", dashPoint2: "Feed — pick a skill you like", dashPoint3: "Community — one for every skill", dashPoint4: "Teach to earn Credit · learn to spend it", dashPoint5: "Secret rating · WhatsApp after a swap", feed: "Feed", community: "Community", skillCommunity: "Skill Community", wallet: "Wallet", docs: "Docs", settings: "Settings", match: "Match", skill: "Skill", studentProfile: "Student Profile", generalProfile: "General Profile", mobileOtp: "Mobile OTP", otpCode: "OTP code", forgot: "Forgot password?", forgotTitle: "Reset password", newPassword: "New password", newPasswordAgain: "New password again", resetPassword: "Change password", sampleBadge: "Sample", forgotNote: "This is a sample method; real OTP will come later.", backToLogin: "← Back to log in" }
 };
 function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || key; }
 function bnNum(n) { // বাংলায় বাংলা সংখ্যা, English-এ English সংখ্যা
@@ -471,7 +478,7 @@ function doLogin(ev) {
   if (state.loginType === "student") {
     state.loginInfo = { type: "student", name: $("liName").value.trim(), inst: $("liInst").value, dept: $("liDept").value, batch: $("liBatch").value, studentId: $("liId").value.trim(), pass: $("liPass").value };
   } else {
-    var mob = $("lgMobile").value.trim();
+    var mob = normMobile($("lgMobile").value);
     if (!/^01\d{9}$/.test(mob)) { toast(state.lang === "bn" ? "সঠিক ১১ সংখ্যার mobile নম্বর দাও" : "Enter a valid 11-digit mobile number"); return false; }
     state.loginInfo = { type: "general", name: "", mobile: mob, pass: $("lgPass").value };
   }
@@ -479,7 +486,7 @@ function doLogin(ev) {
   return false;
 }
 function sendOtp() {
-  var mob = $("otpMobile").value.trim();
+  var mob = normMobile($("otpMobile").value);
   if (!/^01\d{9}$/.test(mob)) { toast(state.lang === "bn" ? "আগে সঠিক mobile নম্বর দাও" : "Enter a valid mobile number first"); return; }
   state.otp = String(Math.floor(100000 + Math.random() * 900000));
   var hint = $("otpHint");
@@ -490,7 +497,7 @@ function verifyOtp(ev) {
   ev.preventDefault();
   if (!state.otp) { toast(state.lang === "bn" ? "আগে OTP পাঠাও" : "Send the OTP first"); return false; }
   if ($("otpCode").value.trim() !== state.otp) { toast(state.lang === "bn" ? "ভুল code, আবার দেখো" : "Wrong code, check again"); return false; }
-  state.loginInfo = { type: state.loginType, name: "", mobile: $("otpMobile").value.trim(), pass: "" };
+  state.loginInfo = { type: state.loginType, name: "", mobile: normMobile($("otpMobile").value), pass: "" };
   gotoCreateProfile();
   return false;
 }
@@ -527,7 +534,7 @@ function skillSelectChanged() {
 function addSkillChip() {
   var sel = $("cpSkillSelect").value;
   var skill = sel === "__others" ? $("cpOtherSkill").value.trim() : sel;
-  if (!skill) { toast(state.lang === "bn" ? "Skill-এর নাম লেখো" : "Write the skill name"); return; }
+  if (!skill) { toast(state.lang === "bn" ? "স্কিলের নাম লেখো" : "Write the skill name"); return; }
   if (state.chosenSkills.indexOf(skill) === -1) state.chosenSkills.push(skill);
   $("cpOtherSkill").value = "";
   renderChips();
@@ -556,13 +563,17 @@ function finishCreateProfile(username) {
   if (!state.chosenSkills.length) addSkillChip(); // বাছাই করা skill-টা ধরে নাও
   if (!state.chosenSkills.length) return false;
   var info = state.loginInfo;
+  if (!/^01\d{9}$/.test(normMobile($("cpWhats").value))) {
+    toast(state.lang === "bn" ? "সঠিক ১১ সংখ্যার WhatsApp নম্বর দাও" : "Enter a valid 11-digit WhatsApp number");
+    return false;
+  }
   var me = {
     id: "me-" + username, name: $("cpName").value.trim(), username: username,
-    type: info.type || "student", inst: info.inst || "", dept: info.dept || "", batch: info.batch || "",
+    type: info.type || "student", inst: info.inst || $("cpInst").value.trim(), dept: info.dept || $("cpDept").value.trim(), batch: info.batch || $("cpBatch").value.trim(),
     profession: info.type === "general" ? $("cpProfession").value : "",
     district: info.type === "general" ? $("cpDistrict").value : "",
     skills: state.chosenSkills.slice(), rating: 0, reviews: 0, credits: 5, swaps: 0,
-    whatsapp: $("cpWhats").value.trim(), mobile: info.mobile || $("cpWhats").value.trim(), photo: state.photoData || "",
+    whatsapp: normMobile($("cpWhats").value), mobile: info.mobile || normMobile($("cpWhats").value), photo: state.photoData || "",
     passHash: hashPass(username, info.pass || $("cpPass").value),
     referral: makeReferralCode()
   };
@@ -573,6 +584,10 @@ function finishCreateProfile(username) {
   var refBonus = false;
   if (refCode) {
     var referrer = allMembers().filter(function (m) { return (m.referral || "").toUpperCase() === refCode; })[0];
+    if (!referrer) {
+      toast(state.lang === "bn" ? "Referral code মেলেনি — ঠিক করে লেখো, নয়তো খালি রাখো" : "Referral code not found — fix it or leave it empty");
+      return false;
+    }
     if (referrer) {
       me.credits += 5; refBonus = true;
       if (referrer.sample) {
@@ -687,7 +702,7 @@ function memberRow(m, rank) {
     '<div class="chips">' + m.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div></div>" +
     '<div style="text-align:right"><div class="stars">' + ratingLabel(m) + '</div>' +
     '<div class="muted">' + (state.lang === "bn" ? "গড় রেটিং" : "Avg rating") + "</div>" +
-    '<button class="ghost-btn" onclick="openProfile(\'' + m.id + '\')">' + (state.lang === "bn" ? "Profile" : "Profile") + "</button></div></div>";
+    '<button class="ghost-btn" onclick="openProfile(\'' + m.id + '\')">' + (state.lang === "bn" ? "প্রোফাইল" : "Profile") + "</button></div></div>";
 }
 
 /* ---------- Dashboard ---------- */
@@ -713,14 +728,23 @@ function renderDashboard() {
     '<div class="stat-row">' +
     '<div class="stat"><b>' + bnNum(me.credits) + "</b>" + (state.lang === "bn" ? "Credit" : "Credits") + "</div>" +
     '<div class="stat"><b>' + ratingLabel(me) + "</b>" + (state.lang === "bn" ? "আমার রেটিং" : "My Rating") + "</div>" +
-    '<div class="stat"><b>#' + bnNum(myRank()) + "</b>" + (state.lang === "bn" ? "আমার Ranking" : "My Ranking") + "</div></div></div>";
+    '<div class="stat"><b>#' + bnNum(myRank()) + "</b>" + (state.lang === "bn" ? "আমার র‍্যাঙ্কিং" : "My Ranking") + "</div></div></div>";
+  var allM = allMembers();
+  var ratedM = allM.filter(function (m) { return m.reviews > 0; });
+  var avgR = ratedM.length ? (ratedM.reduce(function (a, m) { return a + m.rating; }, 0) / ratedM.length).toFixed(1) : "0.0";
+  var totalSwaps = allM.reduce(function (a, m) { return a + (m.swaps || 0); }, 0);
+  $("dashStats").innerHTML =
+    '<div class="stat"><b>' + bnNum(allM.length) + "</b>" + (state.lang === "bn" ? "সদস্য" : "Members") + "</div>" +
+    '<div class="stat"><b>' + bnNum(SKILLS.length) + "</b>" + (state.lang === "bn" ? "কমিউনিটি" : "Community") + "</div>" +
+    '<div class="stat"><b>' + bnNum(totalSwaps) + "</b>" + (state.lang === "bn" ? "সোয়াপ" : "Swap") + "</div>" +
+    '<div class="stat"><b>' + bnNum(avgR) + "★</b>" + (state.lang === "bn" ? "গড় রেটিং" : "Average rating") + "</div>";
   $("dashSearch").placeholder = state.lang === "bn" ? "নাম / @username দিয়ে খুঁজো" : "Search by name / @username";
   $("dashRanking").innerHTML = ranked(allMembers()).slice(0, 5).map(function (m, i) { return memberRow(m, i + 1); }).join("");
   var skill = $("dashSkill").value || SKILLS[0].name;
   var bySkill = ranked(allMembers().filter(function (m) { return m.skills.indexOf(skill) !== -1; }));
   $("dashSkillRanking").innerHTML = bySkill.length
     ? bySkill.map(function (m, i) { return memberRow(m, i + 1); }).join("")
-    : '<p class="muted">' + (state.lang === "bn" ? "এই skill-এ এখনো কেউ নেই।" : "No one with this skill yet.") + "</p>";
+    : '<p class="muted">' + (state.lang === "bn" ? "এই স্কিলে এখনো কেউ নেই।" : "No one with this skill yet.") + "</p>";
 }
 
 /* ---------- Ranking page ---------- */
@@ -761,11 +785,11 @@ function postCard(p) {
   var when = new Date(p.time).toLocaleString(state.lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   return '<article class="card"><div class="post-head">' + avatarHtml(author) +
     '<div><div class="name-line">' + esc(author.name) + ' <span class="username">@' + esc(author.username) + "</span>" + sampleBadge + "</div>" +
-    '<div class="muted">' + esc(memberMeta(author)) + " · " + when + "</div></div>" +
+    '<div class="muted">' + memberMeta(author) + " · " + when + "</div></div>" +
     '<span class="badge post-type">' + postTypeLabel(p.type) + "</span></div>" +
     '<p><span class="chip soft">' + esc(skillLabel(p.skill)) + "</span></p><p>" + esc(p.text) + "</p>" +
     (author.id && author.username !== state.me.username
-      ? '<div class="btn-row"><button class="ghost-btn" onclick="openProfile(\'' + author.id + '\')">' + (state.lang === "bn" ? "Profile দেখো" : "View profile") + "</button>" +
+      ? '<div class="btn-row"><button class="ghost-btn" onclick="openProfile(\'' + author.id + '\')">' + (state.lang === "bn" ? "প্রোফাইল দেখো" : "View profile") + "</button>" +
         interestButton(author, p) + "</div>" : "") +
     "</article>";
 }
@@ -777,7 +801,7 @@ function renderFeed() {
 function refreshFeed() {
   loadFromCloud();
   renderFeed();
-  toast(state.lang === "bn" ? "Feed refresh হয়েছে — শেষ post সবার উপরে" : "Feed refreshed — newest post on top");
+  toast(state.lang === "bn" ? "ফিড রিফ্রেশ হয়েছে — শেষ পোস্ট সবার উপরে" : "Feed refreshed — newest post on top");
 }
 function submitPost(ev) {
   ev.preventDefault();
@@ -792,7 +816,7 @@ function submitPost(ev) {
   $("postText").value = ""; state.postCommunity = "";
   $("postCommunityHint").classList.add("hidden");
   showPage("feed");
-  toast(state.lang === "bn" ? "Post হয়েছে, Feed-এ চলে গেছে" : "Posted — it is on the Feed now");
+  toast(state.lang === "bn" ? "পোস্ট হয়েছে, ফিডে চলে গেছে" : "Posted — it is on the Feed now");
   return false;
 }
 
@@ -802,7 +826,7 @@ function renderCommunity() {
   $("communityGrid").innerHTML = SKILLS.map(function (s) {
     var count = members.filter(function (m) { return m.skills.indexOf(s.name) !== -1; }).length;
     return '<button class="comm-card" onclick="openCommunity(\'' + s.name + '\')">' +
-      '<div class="comm-cover" style="background:' + s.grad + '">' + s.icon + "</div>" +
+      coverHtml(s) +
       '<div class="comm-body"><b>' + esc(skillLabel(s.name)) + "</b><div class=\"muted\">" +
       bnNum(count) + " " + (state.lang === "bn" ? "জন সদস্য" : "members") + "</div></div></button>";
   }).join("");
@@ -814,14 +838,14 @@ function openCommunity(skill) {
   var box = $("communityDetail");
   box.classList.remove("hidden");
   box.innerHTML =
-    '<div class="card"><div class="comm-cover" style="background:' + meta.grad + ';border-radius:12px">' + meta.icon + "</div>" +
-    "<h3>" + esc(skillLabel(skill)) + " Community</h3>" +
+    '<div class="card">' + coverHtml(meta, ";border-radius:12px") +
+    "<h3>" + esc(skillLabel(skill)) + (state.lang === "bn" ? " কমিউনিটি</h3>" : " Community</h3>") +
     '<button class="primary-btn" onclick="postInCommunity(\'' + skill + '\')">' +
-    (state.lang === "bn" ? "এই community-তে post করো" : "Post in this community") + "</button></div>" +
+    (state.lang === "bn" ? "এই কমিউনিটিতে পোস্ট করো" : "Post in this community") + "</button></div>" +
     "<h3>" + (state.lang === "bn" ? "সদস্য" : "Members") + "</h3>" +
     (members.length ? members.map(function (m, i) { return memberRow(m, i + 1); }).join("") : '<p class="muted">—</p>') +
-    "<h3>Post</h3>" +
-    (posts.length ? posts.map(postCard).join("") : '<p class="muted">' + (state.lang === "bn" ? "এখনো post নেই।" : "No posts yet.") + "</p>");
+    "<h3>" + (state.lang === "bn" ? "পোস্ট" : "Post") + "</h3>" +
+    (posts.length ? posts.map(postCard).join("") : '<p class="muted">' + (state.lang === "bn" ? "এখনো পোস্ট নেই।" : "No posts yet.") + "</p>");
   box.scrollIntoView({ behavior: "smooth" });
 }
 function postInCommunity(skill) {
@@ -850,7 +874,7 @@ function findMatch() {
     return m.id !== state.me.id && m.skills.indexOf(skill) !== -1;
   }));
   if (!matches.length) {
-    $("matchResult").innerHTML = '<p class="muted">' + (state.lang === "bn" ? "এই skill-এ এখনো কেউ নেই।" : "No match for this skill yet.") + "</p>";
+    $("matchResult").innerHTML = '<p class="muted">' + (state.lang === "bn" ? "এই স্কিলে এখনো কেউ নেই।" : "No match for this skill yet.") + "</p>";
     return;
   }
   var best = matches[0];
@@ -865,7 +889,7 @@ function requestSwap(partnerId) {
   if (!partner || partner.id === state.me.id) return;
   var cost = costFor(partner.rating);
   if (state.me.credits < netFor(cost)) {
-    toast(state.lang === "bn" ? "Credit কম আছে — Wallet থেকে credit কেনো" : "Not enough credits — buy some in Wallet");
+    toast(state.lang === "bn" ? "Credit কম আছে — ওয়ালেট থেকে credit কেনো" : "Not enough credits — buy some in Wallet");
     closeProfile(); showPage("wallet"); return;
   }
   // net অর্ধেক কাটে: শেখার খরচ −দাম, শেখানো আয় +অর্ধেক, platform ৫০%
@@ -954,7 +978,8 @@ function sampleAccept(id) {
   if (!partner) return;
   var cost = costFor(partner.rating);
   if (state.me.credits < netFor(cost)) {
-    toast(state.lang === "bn" ? "Credit কম — নমুনা swap accept করা গেলো না, Wallet থেকে credit কেনো"
+    it.status = "declined"; save(); saveInterestToCloud(it); renderAll();
+    toast(state.lang === "bn" ? "Credit কম — নমুনা swap গ্রহণ করা গেলো না, ওয়ালেট থেকে credit কেনো"
       : "Not enough credits — sample swap could not be accepted, buy credits in Wallet");
     return;
   }
@@ -981,7 +1006,7 @@ function acceptInterest(id) {
     { id: "r-" + it.fromUsername, name: it.fromName, username: it.fromUsername, rating: 4, credits: 0, skills: [], photo: "" };
   var cost = costFor(partner.rating || 4);
   if (state.me.credits < netFor(cost)) {
-    toast(state.lang === "bn" ? "Credit কম আছে — accept করা যাবে না, Wallet থেকে credit কেনো"
+    toast(state.lang === "bn" ? "Credit কম আছে — গ্রহণ করা যাবে না, ওয়ালেট থেকে credit কেনো"
       : "Not enough credits — cannot accept, buy credits in Wallet");
     showPage("wallet"); return;
   }
@@ -1022,9 +1047,6 @@ function applyAcceptedInterests() {
   allInterests().forEach(function (it) {
     if (it.fromUsername !== state.me.username || it.status !== "accepted") return;
     if (state.appliedInterests.indexOf(it.id) !== -1) return;
-    if (state.sessions.some(function (s) { return s.partnerUsername === it.toUsername && s.skill === it.skill && Math.abs(s.time - it.time) < 86400e3; })) {
-      state.appliedInterests.push(it.id); changed = true; return;
-    }
     var cost = it.cost || 3;
     if (state.me.credits < netFor(cost)) return; // credit এলে পরের load-এ বসবে
     var partner = memberByUsername(it.toUsername) ||
@@ -1062,28 +1084,28 @@ function renderNotifications() {
     return '<div class="card"><div class="post-head">' + avatarHtml(from) +
       '<div><div class="name-line">' + esc(from.name) + ' <span class="username">@' + esc(from.username) + "</span>" +
       (it.sample ? ' <span class="badge sample">' + (bn ? "নমুনা" : "Sample") + "</span>" : "") + "</div>" +
-      '<div class="muted">' + (bn ? "তোমার post-এ আগ্রহী" : "Interested in your post") + " · " + esc(skillLabel(it.skill)) + "</div></div></div>" +
+      '<div class="muted">' + (bn ? "তোমার পোস্টে আগ্রহী" : "Interested in your post") + " · " + esc(skillLabel(it.skill)) + "</div></div></div>" +
       '<p class="hint">' + (bn
-        ? "Profile দেখে ভালো লাগলে accept করো। Accept করলে শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + " (platform ৫০% রাখে), net −" + bnNum(netFor(cost)) + " — তার আগে কিছু কাটবে না।"
+        ? "প্রোফাইল দেখে ভালো লাগলে গ্রহণ করো। গ্রহণ করলে শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + " (platform ৫০% রাখে), net −" + bnNum(netFor(cost)) + " — তার আগে কিছু কাটবে না।"
         : "View the profile first. On accept: learning −" + cost + ", teaching +" + netFor(cost) + " (platform keeps 50%), net −" + netFor(cost) + " — nothing before that.") + "</p>" +
-      '<div class="btn-row"><button class="ghost-btn" onclick="openProfile(\'' + from.id + '\')">' + (bn ? "Profile দেখো" : "View profile") + "</button>" +
-      '<button class="primary-btn" onclick="acceptInterest(\'' + it.id + '\')">' + (bn ? "✓ Swap accept করো" : "✓ Accept swap") + "</button>" +
+      '<div class="btn-row"><button class="ghost-btn" onclick="openProfile(\'' + from.id + '\')">' + (bn ? "প্রোফাইল দেখো" : "View profile") + "</button>" +
+      '<button class="primary-btn" onclick="acceptInterest(\'' + it.id + '\')">' + (bn ? "✓ Swap গ্রহণ করো" : "✓ Accept swap") + "</button>" +
       '<button class="ghost-btn" onclick="declineInterest(\'' + it.id + '\')">' + (bn ? "বাদ দাও" : "Decline") + "</button></div></div>";
-  }).join("") : '<p class="muted">' + (bn ? "কোনো notification নেই। কেউ তোমার post-এ আগ্রহী হলে এখানে আসবে।"
+  }).join("") : '<p class="muted">' + (bn ? "কোনো নোটিফিকেশন নেই। কেউ তোমার পোস্টে আগ্রহী হলে এখানে আসবে।"
     : "No notifications. When someone is interested in your post, it will appear here.") + "</p>";
   var statusLabel = { pending: bn ? "⏳ অপেক্ষায়" : "⏳ Pending", accepted: bn ? "✓ Accept হয়েছে" : "✓ Accepted", declined: bn ? "বাদ দেওয়া হয়েছে" : "Declined" };
   sentBox.innerHTML = sent.length ? sent.map(function (it) {
     return '<div class="card"><div class="name-line">' + esc(it.toName) + ' <span class="username">@' + esc(it.toUsername) + "</span>" +
       (it.sample ? ' <span class="badge sample">' + (bn ? "নমুনা" : "Sample") + "</span>" : "") + "</div>" +
       '<div class="muted">' + esc(skillLabel(it.skill)) + " · " + (statusLabel[it.status] || it.status) + "</div></div>";
-  }).join("") : '<p class="muted">' + (bn ? "এখনো কাউকে আগ্রহ পাঠাওনি। Feed-এর post-এ \"আগ্রহী\" চাপ দাও।"
+  }).join("") : '<p class="muted">' + (bn ? "এখনো কাউকে আগ্রহ পাঠাওনি। ফিডের পোস্টে \"আগ্রহী\" চাপ দাও।"
     : "You have not sent any interest yet. Tap \"Interested\" on a Feed post.") + "</p>";
 }
 
 /* ---------- Session ও গোপন rating ---------- */
 function renderSessions() {
   if (!state.sessions.length) {
-    $("sessionList").innerHTML = '<p class="muted">' + (state.lang === "bn" ? "এখনো কোনো session নেই। সদস্য page থেকে swap করো।" : "No sessions yet. Swap from the Members page.") + "</p>";
+    $("sessionList").innerHTML = '<p class="muted">' + (state.lang === "bn" ? "এখনো কোনো সেশন নেই। সদস্য পর্দা থেকে swap করো।" : "No sessions yet. Swap from the Members page.") + "</p>";
     return;
   }
   $("sessionList").innerHTML = state.sessions.map(function (s) {
@@ -1094,9 +1116,9 @@ function renderSessions() {
     var action = "";
     if (s.status === "active") {
       action = '<button class="primary-btn" onclick="finishSession(\'' + s.id + '\')">' +
-        (state.lang === "bn" ? "Session শেষ করো" : "Finish session") + "</button>";
+        (state.lang === "bn" ? "সেশন শেষ করো" : "Finish session") + "</button>";
     } else if (!s.rated) {
-      action = "<div>" + (state.lang === "bn" ? "Rating দাও (গোপন থাকবে, শুধু গড় বদলাবে):" : "Give a rating (kept secret, only the average changes):") +
+      action = "<div>" + (state.lang === "bn" ? "রেটিং দাও (গোপন থাকবে, শুধু গড় বদলাবে):" : "Give a rating (kept secret, only the average changes):") +
         '<div class="rate-row">' + [1, 2, 3, 4, 5].map(function (n) {
           return '<button onclick="rateSession(\'' + s.id + '\',' + n + ')">★</button>';
         }).join("") + "</div></div>";
@@ -1123,7 +1145,7 @@ function finishSession(id) {
   }
   save(); saveProfileToCloud(state.me); saveSwapToCloud(s);
   renderAll();
-  toast(state.lang === "bn" ? "Session শেষ! এখন rating দিতে পারো" : "Session done! You can give a rating now");
+  toast(state.lang === "bn" ? "সেশন শেষ! এখন রেটিং দিতে পারো" : "Session done! You can give a rating now");
 }
 function rateSession(id, stars) {
   var s = state.sessions.filter(function (x) { return x.id === id; })[0];
@@ -1143,7 +1165,7 @@ function rateSession(id, stars) {
     saveSwapToCloud(ev);
   }
   save(); saveSwapToCloud(s); renderAll();
-  toast(state.lang === "bn" ? "ধন্যবাদ! Rating গোপন থাকবে, শুধু গড়টা বদলেছে" : "Thanks! Your rating stays secret, only the average changed");
+  toast(state.lang === "bn" ? "ধন্যবাদ! রেটিং গোপন থাকবে, শুধু গড়টা বদলেছে" : "Thanks! Your rating stays secret, only the average changed");
 }
 
 /* ---------- Profile modal ---------- */
@@ -1158,14 +1180,14 @@ function openProfile(id) {
   $("profileModalBody").innerHTML =
     '<div style="text-align:center">' + avatarHtml(m, "big-avatar") +
     "<h3>" + esc(m.name) + (m.sample ? ' <span class="badge sample">' + (state.lang === "bn" ? "নমুনা" : "Sample") + "</span>" : "") + "</h3>" +
-    '<div class="muted">@' + esc(m.username) + " · " + (m.type === "general" ? "General" : "Student") + "</div>" +
+    '<div class="muted">@' + esc(m.username) + " · " + (m.type === "general" ? (state.lang === "bn" ? "সাধারণ" : "General") : (state.lang === "bn" ? "শিক্ষার্থী" : "Student")) + "</div>" +
     '<div class="muted">' + memberMeta(m) + "</div></div>" +
     '<div class="stat-row">' +
     '<div class="stat"><b>' + ratingLabel(m) + "</b>" + (state.lang === "bn" ? "গড় রেটিং" : "Avg rating") + "</div>" +
     '<div class="stat"><b>#' + bnNum(rank) + "</b>Ranking</div>" +
-    '<div class="stat"><b>' + bnNum(m.swaps) + "</b>" + (state.lang === "bn" ? "মোট Swap" : "Total swaps") + "</div></div>" +
-    "<h4>Skill</h4><div class=\"chips\">" + m.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div>" +
-    "<h4>" + (state.lang === "bn" ? "আমার সাথে swap-এর history" : "Swap history with me") + "</h4>" +
+    '<div class="stat"><b>' + bnNum(m.swaps) + "</b>" + (state.lang === "bn" ? "মোট সোয়াপ" : "Total swaps") + "</div></div>" +
+    "<h4>" + (state.lang === "bn" ? "স্কিল" : "Skill") + "</h4><div class=\"chips\">" + m.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div>" +
+    "<h4>" + (state.lang === "bn" ? "আমার সাথে swap-এর ইতিহাস" : "Swap history with me") + "</h4>" +
     (history.length
       ? history.map(function (s) { return '<div class="ledger-item"><span>' + esc(skillLabel(s.skill)) + "</span><span>" + bnNum(s.cost) + " credit</span></div>"; }).join("")
       : '<p class="muted">' + (state.lang === "bn" ? "এখনো swap হয়নি।" : "No swaps yet.") + "</p>") +
@@ -1175,7 +1197,7 @@ function openProfile(id) {
     (state.me && id !== state.me.id
       ? '<div class="btn-row">' + interestButton(m, null, true) + "</div>" +
         '<p class="hint">' + (state.lang === "bn"
-          ? "আগ্রহ পাঠালে notification যাবে। ও accept করলে শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + " (platform ৫০% রাখে), net −" + bnNum(netFor(cost)) + " — তার আগে নয়।"
+          ? "আগ্রহ পাঠালে নোটিফিকেশন যাবে। ও গ্রহণ করলে শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + " (platform ৫০% রাখে), net −" + bnNum(netFor(cost)) + " — তার আগে নয়।"
           : "Sending interest notifies them. On accept: learning −" + cost + ", teaching +" + netFor(cost) + " (platform keeps 50%), net −" + netFor(cost) + " — not before.") + "</p>"
       : "");
   $("profileModal").classList.remove("hidden");
@@ -1189,6 +1211,10 @@ var PACKS = [
 var walletSel = { pack: 0, method: "bkash" };
 function renderWallet() {
   if (!state.me) return;
+  var keep = {};
+  ["payMobile", "payTrx", "payCard", "payExp", "payCvv"].forEach(function (id) {
+    var el = $(id); if (el) keep[id] = el.value;
+  });
   var bn = state.lang === "bn";
   var packs = PACKS.map(function (p, i) {
     return '<button class="pack' + (walletSel.pack === i ? " active" : "") + '" onclick="selectPack(' + i + ')">' +
@@ -1214,20 +1240,21 @@ function renderWallet() {
     '<div class="stat"><b>' + bnNum(state.me.credits) + "</b>" + (bn ? "আমার Credit" : "My Credits") + "</div>" +
     '<div class="stat"><b>' + bnNum(state.ledger.filter(function (l) { return l.amount > 0; }).reduce(function (a, l) { return a + l.amount; }, 0)) + "</b>" + (bn ? "মোট আয়" : "Total earned") + "</div>" +
     '<div class="stat"><b>' + bnNum(state.sessions.length) + "</b>Swap</div></div>" +
-    "<h4>" + (bn ? "Credit pack বাছো" : "Choose a credit pack") + '</h4><div class="pack-row">' + packs + "</div>" +
-    "<h4>" + (bn ? "Payment মাধ্যম" : "Payment method") + '</h4><div class="seg">' +
+    "<h4>" + (bn ? "Credit প্যাক বাছো" : "Choose a credit pack") + '</h4><div class="pack-row">' + packs + "</div>" +
+    "<h4>" + (bn ? "পেমেন্ট মাধ্যম" : "Payment method") + '</h4><div class="seg">' +
     '<button class="seg-btn' + (walletSel.method === "bkash" ? " active" : "") + '" onclick="selectMethod(\'bkash\')">' + (bn ? "বিকাশ" : "bKash") + "</button>" +
     '<button class="seg-btn' + (walletSel.method === "nagad" ? " active" : "") + '" onclick="selectMethod(\'nagad\')">' + (bn ? "নগদ" : "Nagad") + "</button>" +
     '<button class="seg-btn' + (walletSel.method === "card" ? " active" : "") + '" onclick="selectMethod(\'card\')">' + (bn ? "কার্ড" : "Card") + "</button></div>" +
     '<form class="form" onsubmit="return confirmPayment(event)">' + methodFields +
     '<p class="hint">⚠ ' + (bn ? "নমুনা payment — আসল টাকা লেনদেন হবে না।" : "Sample payment — no real money moves.") + "</p>" +
-    '<button class="primary-btn" type="submit">' + (bn ? "Payment confirm করো" : "Confirm payment") + "</button></form></div>" +
-    '<div class="card"><h4>' + (bn ? "হিসাবের খাতা (Ledger)" : "Ledger") + "</h4>" +
+    '<button class="primary-btn" type="submit">' + (bn ? "পেমেন্ট নিশ্চিত করো" : "Confirm payment") + "</button></form></div>" +
+    '<div class="card"><h4>' + (bn ? "হিসাবের খাতা" : "Ledger") + "</h4>" +
     (state.ledger.length ? state.ledger.map(function (l) {
       return '<div class="ledger-item"><span>' + esc(l.text) + '<br><span class="muted">' +
         new Date(l.time).toLocaleString(bn ? "bn-BD" : "en-GB") + '</span></span>' +
         '<span class="' + (l.amount >= 0 ? "plus" : "minus") + '">' + (l.amount >= 0 ? "+" : "") + bnNum(l.amount) + "</span></div>";
     }).join("") : '<p class="muted">—</p>') + "</div>";
+  Object.keys(keep).forEach(function (id) { var el = $(id); if (el) el.value = keep[id]; });
 }
 function selectPack(i) { walletSel.pack = i; renderWallet(); }
 function selectMethod(m) { walletSel.method = m; renderWallet(); }
@@ -1262,31 +1289,31 @@ function renderMyProfile() {
   var me = memberByUsername(state.me.username) || state.me, bn = state.lang === "bn";
   $("myProfileBox").innerHTML =
     '<div class="card"><div style="text-align:center">' + avatarHtml(me, "big-avatar") +
-    "<h3>" + esc(me.name) + '</h3><div class="muted">@' + esc(me.username) + " · " + (me.type === "general" ? "General" : "Student") + "</div>" +
+    "<h3>" + esc(me.name) + '</h3><div class="muted">@' + esc(me.username) + " · " + (me.type === "general" ? (bn ? "সাধারণ" : "General") : (bn ? "শিক্ষার্থী" : "Student")) + "</div>" +
     '<div class="muted">' + memberMeta(me) + "</div></div>" +
     '<div class="stat-row">' +
     '<div class="stat"><b>' + ratingLabel(me) + "</b>" + (bn ? "আমার রেটিং" : "My Rating") + "</div>" +
-    '<div class="stat"><b>#' + bnNum(myRank()) + "</b>" + (bn ? "আমার Ranking" : "My Ranking") + "</div>" +
+    '<div class="stat"><b>#' + bnNum(myRank()) + "</b>" + (bn ? "আমার র‍্যাঙ্কিং" : "My Ranking") + "</div>" +
     '<div class="stat"><b>' + bnNum(me.credits) + "</b>Credit</div></div>" +
-    "<h4>Skill</h4><div class=\"chips\">" + me.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div>" +
-    "<h4>" + (bn ? "আমার Referral code" : "My referral code") + "</h4>" +
+    "<h4>" + (state.lang === "bn" ? "স্কিল" : "Skill") + "</h4><div class=\"chips\">" + me.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div>" +
+    "<h4>" + (bn ? "আমার রেফারেল কোড" : "My referral code") + "</h4>" +
     '<div class="toolbar"><input id="myReferral" readonly value="' + esc(me.referral) + '">' +
-    '<button class="ghost-btn" onclick="copyReferral()">' + (bn ? "Copy করো" : "Copy") + "</button></div>" +
-    '<p class="hint">' + (bn ? "বন্ধু এই code দিয়ে account খুললে দুজনেই +৫ credit পাবে।" : "When a friend joins with this code, you both get +5 credits.") + "</p>" +
+    '<button class="ghost-btn" onclick="copyReferral()">' + (bn ? "কপি করো" : "Copy") + "</button></div>" +
+    '<p class="hint">' + (bn ? "বন্ধু এই কোড দিয়ে অ্যাকাউন্ট খুললে দুজনেই +৫ credit পাবে।" : "When a friend joins with this code, you both get +5 credits.") + "</p>" +
     '<p class="muted">WhatsApp: ' + esc(me.whatsapp) + " 🔒 " + (bn ? "(swap-এর পরেই অন্যরা দেখবে)" : "(others see it only after a swap)") + "</p>" +
     '<button class="ghost-btn" onclick="logout()">' + t("logout") + "</button></div>";
 }
 function copyReferral() {
   var input = $("myReferral");
   input.select();
-  var done = function () { toast(state.lang === "bn" ? "Referral code copy হয়েছে" : "Referral code copied"); };
+  var done = function () { toast(state.lang === "bn" ? "রেফারেল কোড কপি হয়েছে" : "Referral code copied"); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(input.value).then(done, done);
   else { try { document.execCommand("copy"); } catch (e) {} done(); }
 }
 
 /* ---------- Settings (নিজস্ব design) ---------- */
 var THEMES = [
-  { id: "green", name: ["SkillSwap", "SkillSwap"], accent: "#0e9f6e", dark: "#0b7a55" },
+  { id: "green", name: ["SkillSwap", "SkillSwap"], accent: "#00796b", dark: "#04564e" },
   { id: "blue", name: ["নীল", "Blue"], accent: "#2563eb", dark: "#1d4ed8" },
   { id: "teal", name: ["পান্না", "Teal"], accent: "#0d9488", dark: "#0f766e" },
   { id: "rose", name: ["গোলাপি", "Rose"], accent: "#e11d63", dark: "#be185d" },
@@ -1334,7 +1361,7 @@ function setScheme(s) { state.settings.scheme = s; save(); applySettings(); rend
 function setLayout(id) {
   state.settings.layout = id; save(); applySettings(); renderSettings();
   var l = LAYOUTS.filter(function (x) { return x.id === id; })[0];
-  toast("Layout: " + l.name[1]);
+  toast((state.lang === "bn" ? "সাজ: " : "Layout: ") + l.name[state.lang === "bn" ? 0 : 1]);
 }
 
 /* ---------- শুরু ---------- */
