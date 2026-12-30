@@ -486,3 +486,243 @@ html[data-scheme="dark"] .pack{border-color:var(--border)}
   .stat b{font-size:1.45rem}
   .comm-cover{height:96px;font-size:44px}
 }
+
+/* ============================================================
+   Demo HTML হুবহু design + animation (শুধু CSS)
+   মাপ demo থেকে: bg #dff3ec→#cdeedd, line #b9ddd0, teal
+   #00796b / dark #04564e, sun #ffc531, radius 22px,
+   shadow 0 14px 34px rgba(4,86,78,.16), Baloo Da 2 + Hind Siliguri
+   ============================================================ */
+:root{
+  --accent:#00796b;--accent-dark:#04564e;
+  --bg:#dff3ec;--bg2:#cdeedd;--card:#ffffff;--surface2:#f2fbf6;
+  --text:#07332e;--muted:#3f6a62;--border:#b9ddd0;--line:#b9ddd0;
+  --sun:#ffc531;--coral:#ff6b4a;--violet:#6c5ce7;--pink:#ef5da8;
+  --shadow:0 14px 34px rgba(4,86,78,.16);
+  --shadow-lg:0 14px 34px rgba(4,86,78,.16);
+  --radius:22px;--pad:22px;
+  --grad:linear-gradient(130deg,#04564e,var(--accent) 55%,#0a9484);
+  --soft:var(--surface2);
+}
+html[data-scheme="dark"]{
+  --bg:#06231f;--bg2:#08302a;--card:#0c3a34;--surface2:#0a332e;
+  --text:#eafff6;--muted:#a9d8ca;--border:#1d5a50;--line:#1d5a50;
+  --shadow:0 14px 34px rgba(0,0,0,.35);--shadow-lg:0 14px 34px rgba(0,0,0,.35);
+  --soft:var(--surface2);
+}
+body{
+  font-family:"Hind Siliguri",system-ui,sans-serif;color:var(--text);
+  background:
+    radial-gradient(560px 380px at 105% -60px,rgba(255,197,49,.55),transparent 65%),
+    radial-gradient(520px 420px at -120px 340px,rgba(239,93,168,.28),transparent 65%),
+    linear-gradient(180deg,var(--bg),var(--bg2) 55%,var(--bg));
+  background-attachment:fixed;overflow-x:hidden;
+}
+h1,h2,h3{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;line-height:1.12}
+h2{font-size:1.8rem;font-weight:800}
+h3{font-size:1.35rem;font-weight:800;display:block}
+h3::before{content:none}
+button{min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:active{transform:scale(.97)}
+
+/* card / panel — demo .card */
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:22px;margin:14px 0}
+.auth-card{border-radius:22px;padding:38px 34px}
+.container{max-width:1120px;padding:6px 18px 56px}
+
+/* appbar — demo সাদা card, sticky top 10px */
+.appbar{position:sticky;top:10px;z-index:40;width:min(1120px,calc(100% - 36px));margin:10px auto 0;
+  background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+  padding:12px 14px 10px;gap:8px;backdrop-filter:none;-webkit-backdrop-filter:none}
+.app-title{color:var(--text);font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-size:1.18rem;font-weight:800}
+.appbar .logo.tiny{width:46px;height:46px;border-radius:15px;font-size:22px;color:#fff;
+  background:linear-gradient(140deg,#04564e,#0a9484);box-shadow:none}
+.appbar .icon-btn{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);
+  background:var(--surface2);color:var(--text);font-size:1.15rem;display:grid;place-items:center;padding:0}
+.appbar .icon-btn:hover{border-color:var(--accent);background:var(--surface2)}
+.credit-pill{background:var(--surface2);color:var(--text);border:2px solid var(--line);
+  border-radius:999px;padding:7px 14px;font-weight:800;box-shadow:none;font-family:"Baloo Da 2",sans-serif}
+.dot-menu{background:var(--card);border:2px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:8px;min-width:264px}
+.dot-menu button,.dot-menu a{border-radius:12px;padding:11px 12px;font-weight:700}
+.dot-menu button:hover,.dot-menu a:hover{background:var(--surface2)}
+
+/* top menu — demo nav grid, surface2 button, active teal-dark */
+.topnav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(1120px,calc(100% - 36px));
+  margin:12px auto 6px;padding:6px;background:var(--card);border:2px solid var(--line);
+  border-radius:22px;box-shadow:var(--shadow);overflow:visible}
+.topnav button{border:2px solid transparent;background:var(--surface2);color:var(--muted);
+  border-radius:15px;padding:9px 2px;font-weight:800;font-size:.86rem;line-height:1.2;box-shadow:none;white-space:normal}
+.topnav button:hover{color:var(--text);border-color:var(--line);background:var(--surface2)}
+.topnav button.active{background:var(--accent-dark);color:#d9fff2;border-color:var(--accent-dark);box-shadow:none}
+html[data-scheme="dark"] .topnav button.active{background:var(--accent);color:#fff}
+
+/* button — demo pill */
+.primary-btn{border:0;border-radius:999px;padding:12px 22px;font-weight:700;font-size:1rem;
+  background:var(--accent);color:#fff;box-shadow:0 8px 20px rgba(0,121,107,.35)}
+.primary-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,121,107,.35)}
+.ghost-btn{border:2px solid var(--line);background:var(--card);color:var(--text);
+  border-radius:999px;padding:10px 18px;font-weight:800;box-shadow:none}
+.ghost-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--card)}
+.big-btn{border-radius:999px;padding:12px 22px;font-weight:700;background:var(--sun);color:#4a3200;
+  box-shadow:0 8px 20px rgba(255,197,49,.4)}
+.big-btn.alt{background:var(--card);color:var(--text);border:2px solid var(--line);box-shadow:none}
+.btn-row .primary-btn{padding:11px 17px}
+
+/* form — demo field */
+input,select,textarea{min-height:50px;border:2px solid var(--line);border-radius:14px;
+  background:var(--card);padding:11px 15px;font-size:1rem;color:var(--text)}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:none;background:var(--card)}
+.form label{font-weight:700}
+.seg{background:transparent;border:0;box-shadow:none;padding:0;gap:8px}
+.seg-btn{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 6px;font-weight:800;color:var(--text)}
+.seg-btn.active{background:var(--accent-dark);border-color:var(--accent-dark);color:#d9fff2;box-shadow:none}
+html[data-scheme="dark"] .seg-btn.active{background:var(--accent);color:#fff}
+
+/* avatar — demo চারকোনা গোল */
+.avatar{width:54px;height:54px;border-radius:17px;box-shadow:none;overflow:hidden;
+  font-family:"Baloo Da 2",sans-serif;font-weight:800}
+.big-avatar{width:64px;height:64px;border-radius:20px}
+.logo{background:linear-gradient(140deg,#04564e,#0a9484);border-radius:22px;box-shadow:var(--shadow);
+  font-family:"Baloo Da 2",sans-serif}
+
+/* ranking / member row — demo rank-row */
+.row-card{display:flex;flex-wrap:wrap;align-items:center;gap:11px;background:var(--surface2);
+  border:1.5px solid var(--line);border-radius:16px;padding:11px 15px;margin:0 0 9px;box-shadow:none}
+.row-card:hover{transform:translateY(-2px);box-shadow:none;border-color:var(--accent)}
+.row-card .avatar{width:44px;height:44px;border-radius:14px;font-size:1.15rem}
+.rank-num{width:42px;height:42px;border-radius:50%;background:var(--card);border:2px solid var(--line);
+  color:var(--muted);font-family:"Baloo Da 2",sans-serif;font-weight:800;font-size:1.1rem;box-shadow:none}
+.row-card:nth-child(1) .rank-num{background:var(--sun);border-color:var(--sun);color:#4a3200;box-shadow:none}
+.row-card:nth-child(2) .rank-num{background:#cbd5e1;border-color:#cbd5e1;color:#334155}
+.row-card:nth-child(3) .rank-num{background:#e0a370;border-color:#e0a370;color:#4a2400}
+.name-line{font-weight:800;line-height:1.35}
+.username{color:var(--muted);font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 11px;
+  font-weight:800;font-size:.82rem;background:#d9f6e3;color:#046c3a;border:0}
+.badge.sample{background:#fff3c4;color:#7a5800;border:0}
+html[data-scheme="dark"] .badge{background:#064e3b;color:#a7f3d0}
+html[data-scheme="dark"] .badge.sample{background:#713f12;color:#fde68a}
+.stars{color:#e8a200;letter-spacing:1px;font-weight:800}
+.chip{border-radius:999px;padding:4px 12px;font-weight:700;font-size:.92rem;box-shadow:none}
+.chip.soft{background:#d9f6e3;color:#046c3a;border:0}
+html[data-scheme="dark"] .chip.soft{background:#064e3b;color:#a7f3d0}
+
+/* dashboard stat — demo dash-cell */
+.stat-row{gap:12px;margin:0 0 16px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px 12px;
+  box-shadow:var(--shadow);color:var(--muted);font-weight:600}
+.stat b{font-family:"Baloo Da 2",sans-serif;font-size:clamp(1.5rem,4.5vw,2.2rem);font-weight:800;line-height:1.1;color:var(--accent)}
+.stat-row .stat:first-child{background:var(--card);color:var(--muted)}
+.stat-row .stat:first-child b{color:#d9930d}
+.stat-row .stat:nth-child(2) b{color:var(--accent)}
+.stat-row .stat:nth-child(3) b{color:var(--coral)}
+.toolbar input{border-radius:14px;box-shadow:none;padding:11px 15px}
+
+/* feed / post — demo post */
+.post-box{background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:14px 16px}
+.post-box:hover{border-color:var(--accent)}
+.post-type{background:#d9f6e3;color:#046c3a;border:0}
+html[data-scheme="dark"] .post-type{background:#064e3b;color:#a7f3d0}
+.post-head{gap:11px}
+
+/* community — demo cover 16/9 */
+.grid{grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:16px}
+.comm-card{background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.comm-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--accent)}
+.comm-cover{height:auto;aspect-ratio:16/9;font-size:2.6rem;font-family:"Baloo Da 2",sans-serif;font-weight:800}
+.comm-body{padding:16px 18px 18px}
+
+/* wallet — demo pack */
+.pack-row{gap:10px}
+.pack{border:2px solid var(--line);background:var(--surface2);border-radius:16px;padding:14px 8px;
+  font-weight:700;box-shadow:none}
+.pack:hover{transform:translateY(-2px)}
+.pack.active{border-color:var(--sun);background:#fff8e1;box-shadow:0 0 0 3px rgba(255,197,49,.5)}
+html[data-scheme="dark"] .pack.active{background:#3a2f08}
+.pack b{font-family:"Baloo Da 2",sans-serif;font-size:1.55rem;font-weight:800;color:var(--text)}
+.ledger-item{border-bottom:0;padding:6px 0;font-weight:600}
+.plus{color:#046c3a}.minus{color:#c2410c}
+html[data-scheme="dark"] .plus{color:#6ee7b7}
+html[data-scheme="dark"] .minus{color:#fdba74}
+
+/* modal / settings / toast — demo sheet */
+.modal{background:rgba(3,40,35,.55)}
+.modal-card{background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:22px}
+.settings-card h4{font-family:"Baloo Da 2",sans-serif;font-weight:800;border-bottom:0;width:auto}
+.swatch{border-radius:16px}
+.layout-row{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.layout-row:hover{border-color:var(--accent)}
+.layout-row.active{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,121,107,.25)}
+.toast{background:var(--accent-dark);color:#d9fff2;border:0;border-radius:999px;padding:12px 22px;
+  font-weight:800;box-shadow:var(--shadow)}
+.match-banner{background:linear-gradient(120deg,#04564e,#0a9484);color:#eafff6;border:0;border-radius:16px;padding:16px 18px}
+.rate-row button{color:var(--line)}
+.rate-row button.on{color:#e8a200;text-shadow:none}
+.bell-badge{background:var(--coral);box-shadow:none}
+
+/* login hero — demo login-card */
+.login-wrap{width:min(960px,100%);border-radius:30px;border:2px solid var(--line);
+  background:var(--card);box-shadow:var(--shadow)}
+.hero-panel{background:linear-gradient(140deg,#04564e,#00796b 55%,#0a9484);color:#eafff6;padding:38px 34px}
+.hero-panel::after{border:24px solid rgba(255,197,49,.22);width:250px;height:250px;right:-100px;top:-110px}
+.hero-panel::before{border:24px solid rgba(239,93,168,.25);width:170px;height:170px;left:-80px;bottom:-90px}
+.hero-logo{font-family:"Baloo Da 2",sans-serif;font-size:clamp(2.3rem,6vw,3.6rem);font-weight:800}
+.hero-tag{font-family:"Baloo Da 2",sans-serif;font-size:1.4rem;font-weight:700}
+.hero-points{gap:11px;font-weight:600;font-size:1rem}
+.login-wrap .auth-card{border:0;box-shadow:none;border-radius:0}
+
+/* ===== animation — demo থেকে ===== */
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes matchPop{0%{transform:scale(.94)}55%{transform:scale(1.045)}100%{transform:scale(1)}}
+@keyframes coinPulse{0%{transform:scale(1)}35%{transform:scale(1.22) rotate(-8deg)}70%{transform:scale(1.08) rotate(5deg)}100%{transform:scale(1)}}
+@keyframes rowIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px) scale(.95)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes sheetUp{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,197,49,.0)}50%{box-shadow:0 0 0 6px rgba(255,197,49,.45)}}
+.page{animation:pageIn .32s ease}
+.screen{animation:pageIn .32s ease}
+.card,.comm-card,.pack,.stat{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.row-card{transition:transform .2s ease,border-color .2s ease;animation:rowIn .4s ease both}
+.row-card:nth-child(1){animation-delay:.02s}.row-card:nth-child(2){animation-delay:.07s}
+.row-card:nth-child(3){animation-delay:.12s}.row-card:nth-child(4){animation-delay:.17s}
+.row-card:nth-child(5){animation-delay:.22s}.row-card:nth-child(6){animation-delay:.27s}
+.row-card:nth-child(7){animation-delay:.32s}.row-card:nth-child(8){animation-delay:.37s}
+.row-card:nth-child(9){animation-delay:.42s}.row-card:nth-child(10){animation-delay:.47s}
+.primary-btn,.ghost-btn,.big-btn,.topnav button,.seg-btn,.chip{transition:transform .15s ease,box-shadow .15s ease,background .15s ease,border-color .15s ease,color .15s ease}
+.primary-btn:active,.ghost-btn:active,.big-btn:active{transform:scale(.97)}
+.chip:hover{transform:scale(1.05)}
+.avatar{transition:transform .2s ease}
+.row-card:hover .avatar{transform:scale(1.08) rotate(-3deg)}
+.credit-pill{animation:coinPulse .7s ease}
+.match-banner{animation:matchPop .6s cubic-bezier(.2,1.6,.4,1),glowPulse 1.2s ease .6s}
+.modal-card{animation:sheetUp .35s cubic-bezier(.2,1.4,.4,1)}
+.dot-menu{animation:popIn .25s cubic-bezier(.2,1.6,.4,1);transform-origin:top right}
+.toast{animation:toastIn .35s cubic-bezier(.2,1.6,.4,1)}
+.hero-logo{animation:heroFloat 4s ease-in-out infinite}
+.logo{animation:heroFloat 4s ease-in-out infinite}
+.stat{animation:popIn .45s cubic-bezier(.2,1.6,.4,1) both}
+.stat:nth-child(2){animation-delay:.08s}.stat:nth-child(3){animation-delay:.16s}
+.comm-card{animation:rowIn .45s ease both}
+.pack.active{animation:matchPop .45s cubic-bezier(.2,1.6,.4,1)}
+.bell-badge{animation:coinPulse .7s ease}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01s!important;transition:none!important}
+}
+@media(max-width:640px){
+  .appbar{top:6px;padding:10px 10px 8px;width:calc(100% - 20px)}
+  .topnav{width:calc(100% - 20px)}
+  .topnav button{font-size:.74rem;padding:8px 1px}
+  .appbar .logo.tiny{width:40px;height:40px;border-radius:13px}
+  .appbar .icon-btn{width:42px;height:42px}
+  .app-title{font-size:.95rem}
+  .container{padding:6px 12px 50px}
+  .auth-card{padding:26px 24px 30px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+}
+
+.rank-panel{padding:20px 22px}
+.rank-panel h3{font-size:1.35rem;margin-bottom:13px}
