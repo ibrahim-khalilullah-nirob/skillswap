@@ -1,8 +1,8 @@
 # SkillSwap
 
-সময়ের বদলে সময় — credit দিয়ে শেখাও আর শেখো।
+সময়ের বদলে সময় — শেখাও, credit আয় করো, সেই credit দিয়ে শেখো।
 
-SkillSwap is a skill-exchange platform for Bangladesh. Teach and learn with credits — spend credits to swap skills with someone else. New accounts start with **5 free credits**; more credits can be bought in the Wallet — that is how the platform earns. A referral code (e.g. `SS-7K2PX9`) gives both the referrer and the new user **+5 credits**.
+SkillSwap is a skill-exchange platform for Bangladesh. Teach and learn with credits — learners spend credits, teachers earn credits, and the platform keeps 50% in between. New accounts start with **5 free credits**; more credits can be bought in the Wallet — that is how the platform earns. A referral code (e.g. `SS-7K2PX9`) gives both the referrer and the new user **+5 credits**.
 
 - **Domain:** C — SDG 17: Partnerships for the Goals
 - **UN Target:** 17.17
@@ -21,7 +21,7 @@ Student (সব শিক্ষার্থী) আর General user (student ছ
 - Facebook-ধাঁচের Feed, তিন ধরনের post (swap / শিখতে চাই / শেখাতে চাই), refresh-এ শেষ post উপরে
 - Skill community, ভেতরে post (Feed-এও যায়)
 - Dashboard ranking (গড় rating অনুযায়ী), skill অনুযায়ী ranking, নাম/@username search, ৩/৪/৫ star filter
-- Swap-এ দুই পক্ষের credit, rating অনুযায়ী দাম (3★=2, 4★=3, 5★=4)
+- Swap: rating অনুযায়ী দাম (3★=2, 4★=3, 5★=4 credit)। যে শিখবে তার credit কমবে, যে শেখাবে তার বাড়বে, platform ৫০% রাখে — দুজনেই শেখালে প্রত্যেকের net অর্ধেক কাটে
 - গোপন rating — কে কত দিলো দেখা যায় না, শুধু গড় বদলায়
 - WhatsApp নম্বর swap নিশ্চিত হওয়ার পরেই unlock
 - Wallet-এ credit কেনা (বিকাশ/নগদ/কার্ড — নমুনা payment), ledger
