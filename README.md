@@ -1,6 +1,6 @@
 # SkillSwap
 
-টাকা ছাড়া, সময়ের বদলে সময় দিয়ে সবাই সবার কাছ থেকে শেখে।
+সময়ের বদলে সময় — শেখাও, credit আয় করো, সেই credit দিয়ে শেখো।
 
 SkillSwap is a skill-exchange platform for Bangladesh. Teach to earn credits, spend credits to learn from someone else. New accounts start with **5 free credits**; more credits can be bought in the Wallet — that is how the platform earns. A referral code (e.g. `SS-7K2PX9`) gives both the referrer and the new user **+5 credits**.
 
