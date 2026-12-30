@@ -51,7 +51,7 @@
 
   <h2>Demo account</h2>
   <ul>
-    <li>আলাদা demo password লাগে না — যেকোনো তথ্য দিয়ে Student বা General login করা যায়।</li>
+    <li>প্রথমবার <b>সাইন আপ</b> tab থেকে Student বা General account খুলতে হয়; পরে <b>লগইন</b> tab-এ শুধু username + password দিলেই আগের profile ফিরে আসে।</li>
     <li>উদাহরণ: Student Profile → নাম <code>Demo User</code>, প্রতিষ্ঠান Southeast University,
         বিভাগ CSE, ব্যাচ 2024, ID <code>2024001</code>, যেকোনো password → Create Profile-এ
         username <code>demo.user</code>, skill Photography, WhatsApp <code>01700000000</code>।</li>
@@ -83,7 +83,7 @@
     <li>নমুনা সদস্য (১০ জন) আর নমুনা post লেবেল দিয়ে দেওয়া — আসল মানুষ নয়।</li>
     <li>Payment নমুনা — বিকাশ/নগদ/কার্ডে আসল টাকা লেনদেন হয় না; merchant account পরে যোগ হবে।</li>
     <li>OTP নমুনা — আসল SMS পাঠানো হয় না, code পর্দায় দেখানো হয়।</li>
-    <li>Password যাচাই এই version-এ demo পর্যায়ে; আসল authentication পরে যোগ হবে।</li>
+    <li>Password সরাসরি রাখা হয় না, সাধারণ hash করে profile-এ থাকে — তবু এটা demo পর্যায়ের ব্যবস্থা; আসল authentication (Firebase Auth) পরে যোগ হবে।</li>
     <li>Profile photo browser-এই থাকে, cloud-এ upload হয় না।</li>
     <li>Firestore rules hackathon-এর জন্য অস্থায়ী (profiles/posts/swaps খোলা); আসল login চালু হলে শক্ত করা হবে।</li>
   </ul>
