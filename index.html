@@ -55,14 +55,14 @@
       <label><span data-i18n="batch">ব্যাচ</span>
         <select id="liBatch"><option>2022</option><option>2023</option><option selected>2024</option><option>2025</option><option>2026</option></select></label>
       <label>ID<input id="liId" required placeholder="Student ID"></label>
-      <label><span data-i18n="password">Password</span><input id="liPass" type="password" required placeholder="••••••"></label>
+      <label><span data-i18n="password">Password</span><span class="pass-wrap"><input id="liPass" type="password" required placeholder="••••••"><button type="button" class="eye-btn" onclick="togglePass('liPass',this)" aria-label="Show password">👁</button></span></label>
       <button class="primary-btn" type="submit" data-i18n="login">Login</button>
     </form>
 
     <!-- General + password -->
     <form id="generalForm" class="form hidden" onsubmit="return doLogin(event)">
       <label><span data-i18n="mobile">Mobile নম্বর</span><input id="lgMobile" required inputmode="numeric" placeholder="01XXXXXXXXX"></label>
-      <label><span data-i18n="password">Password</span><input id="lgPass" type="password" required placeholder="••••••"></label>
+      <label><span data-i18n="password">Password</span><span class="pass-wrap"><input id="lgPass" type="password" required placeholder="••••••"><button type="button" class="eye-btn" onclick="togglePass('lgPass',this)" aria-label="Show password">👁</button></span></label>
       <button class="primary-btn" type="submit" data-i18n="login">Login</button>
     </form>
 
