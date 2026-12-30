@@ -38,7 +38,7 @@
 
     <!-- Log in: আগে account থাকলে শুধু username + password -->
     <form id="loginForm" class="form" onsubmit="return doAccountLogin(event)">
-      <label><span data-i18n="username">Username</span><input id="loginUsername" required placeholder="nirob.tss" autocomplete="username"></label>
+      <label><span data-i18n="usernameOrMobile">Username / Mobile নম্বর</span><input id="loginUsername" required placeholder="nirob.tss / 01XXXXXXXXX" autocomplete="username"></label>
       <label><span data-i18n="password">Password</span><span class="pass-wrap"><input id="loginPass" type="password" required placeholder="••••••" autocomplete="current-password"><button type="button" class="eye-btn" onclick="togglePass('loginPass',this)" aria-label="Show password">👁</button></span></label>
       <button class="primary-btn" type="submit" data-i18n="login">লগইন</button>
     </form>
