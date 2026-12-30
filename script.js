@@ -72,8 +72,8 @@ var SAMPLE_POSTS = [
 
 /* ---------- ভাষা (বাংলা / English) ---------- */
 var I18N = {
-  bn: { loginSub: "Login করো", password: "Password", name: "নাম", institution: "প্রতিষ্ঠান", dept: "বিভাগ", batch: "ব্যাচ", mobile: "Mobile নম্বর", login: "Login", sendOtp: "OTP পাঠাও", demoHint: "Demo account: যেকোনো তথ্য দিয়ে ঢোকা যায়।", createProfile: "Create Profile", cp1: "নতুন account-এ ৫ credit free", cp2: "Referral code দিলে দুজনেই +৫ credit", cp3: "WhatsApp নম্বর গোপন থাকবে, swap-এর পরেই দেখা যাবে", addPhoto: "Add Profile Photo", profession: "পেশা", district: "জেলা", mySkills: "আমার skill", writeSkill: "নিজের skill লেখো", addSkill: "+ Skill যোগ করো", referral: "Referral code (থাকলে)", dashboard: "Dashboard", ranking: "Ranking", post: "Post", members: "সদস্য / Match", sessions: "আমার Session", myProfile: "আমার Profile", logout: "Logout", overallRanking: "সার্বিক Ranking", skillRanking: "Skill অনুযায়ী Ranking", chooseSkill: "Skill বাছো", all: "সব", refresh: "Refresh", postPlaceholder: "কী শেখাতে / শিখতে চাও, post করো…", createPost: "Create Post", postType: "Post-এর ধরন", details: "Details", postBtn: "Post করো", wantLearn: "কোন skill শিখতে চাও?", findMatch: "ম্যাচ খুঁজো", back: "পেছনে", language: "ভাষা · Language", themeColor: "রঙ", scheme: "আলো", layout: "সাজ" },
-  en: { loginSub: "Log in to continue", password: "Password", name: "Name", institution: "Institution", dept: "Department", batch: "Batch", mobile: "Mobile number", login: "Login", sendOtp: "Send OTP", demoHint: "Demo account: any details will let you in.", createProfile: "Create Profile", cp1: "5 free credits with a new account", cp2: "Use a referral code — both of you get +5 credits", cp3: "Your WhatsApp number stays hidden until a swap is confirmed", addPhoto: "Add Profile Photo", profession: "Profession", district: "District", mySkills: "My skills", writeSkill: "Write your skill", addSkill: "+ Add skill", referral: "Referral code (if any)", dashboard: "Dashboard", ranking: "Ranking", post: "Post", members: "Members / Match", sessions: "My Sessions", myProfile: "My Profile", logout: "Logout", overallRanking: "Overall Ranking", skillRanking: "Ranking by Skill", chooseSkill: "Choose a skill", all: "All", refresh: "Refresh", postPlaceholder: "Post what you can teach or want to learn…", createPost: "Create Post", postType: "Post type", details: "Details", postBtn: "Post", wantLearn: "Which skill do you want to learn?", findMatch: "Find match", back: "Back", language: "ভাষা · Language", themeColor: "Colour", scheme: "Appearance", layout: "Layout" }
+  bn: { loginSub: "Login করো", password: "Password", name: "নাম", institution: "প্রতিষ্ঠান", dept: "বিভাগ", batch: "ব্যাচ", mobile: "Mobile নম্বর", login: "Login", sendOtp: "OTP পাঠাও", demoHint: "Demo account: যেকোনো তথ্য দিয়ে ঢোকা যায়।", createProfile: "Create Profile", cp1: "নতুন account-এ ৫ credit free", cp2: "Referral code দিলে দুজনেই +৫ credit", cp3: "WhatsApp নম্বর গোপন থাকবে, swap-এর পরেই দেখা যাবে", addPhoto: "Add Profile Photo", profession: "পেশা", district: "জেলা", mySkills: "আমার skill", writeSkill: "নিজের skill লেখো", addSkill: "+ Skill যোগ করো", referral: "Referral code (থাকলে)", dashboard: "Dashboard", ranking: "Ranking", post: "Post", members: "সদস্য / Match", sessions: "আমার Session", myProfile: "আমার Profile", logout: "Logout", overallRanking: "সার্বিক Ranking", skillRanking: "Skill অনুযায়ী Ranking", chooseSkill: "Skill বাছো", all: "সব", refresh: "Refresh", postPlaceholder: "কী শেখাতে / শিখতে চাও, post করো…", createPost: "Create Post", postType: "Post-এর ধরন", details: "Details", postBtn: "Post করো", wantLearn: "কোন skill শিখতে চাও?", findMatch: "ম্যাচ খুঁজো", back: "পেছনে", notifications: "Notification", myInterests: "আমার পাঠানো আগ্রহ", language: "ভাষা · Language", themeColor: "রঙ", scheme: "আলো", layout: "সাজ" },
+  en: { loginSub: "Log in to continue", password: "Password", name: "Name", institution: "Institution", dept: "Department", batch: "Batch", mobile: "Mobile number", login: "Login", sendOtp: "Send OTP", demoHint: "Demo account: any details will let you in.", createProfile: "Create Profile", cp1: "5 free credits with a new account", cp2: "Use a referral code — both of you get +5 credits", cp3: "Your WhatsApp number stays hidden until a swap is confirmed", addPhoto: "Add Profile Photo", profession: "Profession", district: "District", mySkills: "My skills", writeSkill: "Write your skill", addSkill: "+ Add skill", referral: "Referral code (if any)", dashboard: "Dashboard", ranking: "Ranking", post: "Post", members: "Members / Match", sessions: "My Sessions", myProfile: "My Profile", logout: "Logout", overallRanking: "Overall Ranking", skillRanking: "Ranking by Skill", chooseSkill: "Choose a skill", all: "All", refresh: "Refresh", postPlaceholder: "Post what you can teach or want to learn…", createPost: "Create Post", postType: "Post type", details: "Details", postBtn: "Post", wantLearn: "Which skill do you want to learn?", findMatch: "Find match", back: "Back", notifications: "Notifications", myInterests: "Interests I sent", language: "ভাষা · Language", themeColor: "Colour", scheme: "Appearance", layout: "Layout" }
 };
 function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || key; }
 function bnNum(n) { // বাংলায় বাংলা সংখ্যা, English-এ English সংখ্যা
@@ -92,7 +92,7 @@ var state = {
   lang: "bn", me: null, loginType: "student", loginMethod: "pass",
   loginInfo: {}, otp: "", chosenSkills: [], photoData: "",
   myPosts: [], sessions: [], ledger: [], overrides: {}, // নমুনা সদস্যের বদলে যাওয়া rating/credit
-  remoteProfiles: [], remotePosts: [],
+  remoteProfiles: [], remotePosts: [], interests: [], remoteInterests: [], appliedInterests: [],
   settings: { theme: "green", scheme: "auto", layout: "normal" },
   page: "dashboard", history: [], histIdx: -1, starFilter: 0, postCommunity: ""
 };
@@ -100,7 +100,8 @@ function save() {
   try {
     localStorage.setItem("skillswap_v1", JSON.stringify({
       lang: state.lang, me: state.me, myPosts: state.myPosts, sessions: state.sessions,
-      ledger: state.ledger, overrides: state.overrides, settings: state.settings
+      ledger: state.ledger, overrides: state.overrides, settings: state.settings,
+      interests: state.interests, appliedInterests: state.appliedInterests
     }));
   } catch (e) {}
 }
@@ -112,6 +113,7 @@ function load() {
     state.lang = d.lang || "bn"; state.me = d.me || null;
     state.myPosts = d.myPosts || []; state.sessions = d.sessions || [];
     state.ledger = d.ledger || []; state.overrides = d.overrides || {};
+    state.interests = d.interests || []; state.appliedInterests = d.appliedInterests || [];
     if (d.settings) state.settings = d.settings;
   } catch (e) {}
 }
@@ -328,6 +330,7 @@ function saveSwapToCloud(swap) {
   if (!db) return;
   db.collection("swaps").doc(swap.id).set(swap).catch(function () {});
 }
+function saveInterestToCloud(it) { saveSwapToCloud(it); } // rules-এ swaps collection খোলা, তাই আগ্রহও ওখানেই type:"interest"
 function loadFromCloud() {
   if (!db) return;
   db.collection("profiles").limit(50).get().then(function (snap) {
@@ -337,6 +340,12 @@ function loadFromCloud() {
   db.collection("posts").orderBy("time", "desc").limit(50).get().then(function (snap) {
     state.remotePosts = snap.docs.map(function (d) { return d.data(); });
     if (state.me) renderFeed();
+  }).catch(function () {});
+  db.collection("swaps").limit(100).get().then(function (snap) {
+    state.remoteInterests = snap.docs.map(function (d) { return d.data(); })
+      .filter(function (x) { return x.type === "interest"; });
+    applyAcceptedInterests();
+    if (state.me) { renderNotifications(); renderFeed(); }
   }).catch(function () {});
 }
 
@@ -349,7 +358,7 @@ function enterApp() {
 }
 function showPage(page, skipHistory) {
   state.page = page;
-  ["dashboard", "ranking", "feed", "post", "community", "members", "sessions", "wallet", "profile"].forEach(function (p) {
+  ["dashboard", "ranking", "feed", "post", "community", "members", "notifications", "sessions", "wallet", "profile"].forEach(function (p) {
     $("page-" + p).classList.toggle("hidden", p !== page);
   });
   document.querySelectorAll("[data-nav]").forEach(function (b) {
@@ -371,7 +380,7 @@ function renderAll() {
   if (!state.me) return;
   $("creditPill").textContent = "🪙 " + bnNum(state.me.credits);
   renderDashboard(); renderRanking(); renderFeed(); renderCommunity();
-  renderMembers(); renderSessions(); renderWallet(); renderMyProfile();
+  renderMembers(); renderNotifications(); renderSessions(); renderWallet(); renderMyProfile();
 }
 
 /* ---------- সদস্যের card/সারি ---------- */
@@ -455,7 +464,8 @@ function postCard(p) {
     '<span class="badge post-type">' + postTypeLabel(p.type) + "</span></div>" +
     '<p><span class="chip soft">' + esc(skillLabel(p.skill)) + "</span></p><p>" + esc(p.text) + "</p>" +
     (author.id && author.username !== state.me.username
-      ? '<button class="ghost-btn" onclick="openProfile(\'' + author.id + '\')">' + (state.lang === "bn" ? "Profile দেখো / Swap" : "View profile / Swap") + "</button>" : "") +
+      ? '<div class="btn-row"><button class="ghost-btn" onclick="openProfile(\'' + author.id + '\')">' + (state.lang === "bn" ? "Profile দেখো" : "View profile") + "</button>" +
+        interestButton(author, p) + "</div>" : "") +
     "</article>";
 }
 function renderFeed() {
@@ -578,6 +588,191 @@ function requestSwap(partnerId) {
     : "Swap confirmed! " + cost + " credits deducted from both, WhatsApp unlocked");
 }
 
+
+/* ---------- আগ্রহ / Notification / Accept ----------
+   নিয়ম: আগ্রহ পাঠালে credit কাটে না। মালিক profile দেখে accept করলেই
+   দুই পক্ষের credit কাটে, WhatsApp unlock হয়, session তৈরি হয়। */
+function allInterests() {
+  var seen = {}, out = [];
+  state.interests.concat(state.remoteInterests).forEach(function (x) {
+    if (!x || !x.id) return;
+    if (seen[x.id]) { // cloud-এর অবস্থাটাই শেষ কথা
+      for (var i = 0; i < out.length; i++) if (out[i].id === x.id) out[i] = x;
+    } else { seen[x.id] = true; out.push(x); }
+  });
+  return out.sort(function (a, b) { return b.time - a.time; });
+}
+function mySentInterest(toUsername, postId) {
+  if (!state.me) return null;
+  return allInterests().filter(function (x) {
+    return x.fromUsername === state.me.username && x.toUsername === toUsername &&
+      (postId ? x.postId === postId : true) && x.status !== "declined";
+  })[0] || null;
+}
+function interestButton(author, post, wide) {
+  var bn = state.lang === "bn";
+  var sent = mySentInterest(author.username, post ? post.id : "");
+  var style = wide ? ' style="width:100%"' : "";
+  if (sent && sent.status === "accepted")
+    return '<button class="ghost-btn" disabled' + style + '>' + (bn ? "✓ Swap হয়ে গেছে" : "✓ Swap done") + "</button>";
+  if (sent)
+    return '<button class="ghost-btn" disabled' + style + '>' + (bn ? "⏳ আগ্রহ পাঠানো হয়েছে" : "⏳ Interest sent") + "</button>";
+  var postArg = post ? "'" + post.id + "'" : "''";
+  return '<button class="primary-btn" onclick="sendInterest(\'' + author.id + '\',' + postArg + ')"' + style + '>' +
+    (bn ? "🙋 আগ্রহী" : "🙋 Interested") + "</button>";
+}
+function sendInterest(partnerId, postId) {
+  var partner = memberById(partnerId);
+  if (!partner || !state.me || partner.username === state.me.username) return;
+  var post = postId ? allPosts().filter(function (x) { return x.id === postId; })[0] : null;
+  if (mySentInterest(partner.username, postId)) return;
+  var it = {
+    id: "interest-" + Date.now(), type: "interest",
+    fromUsername: state.me.username, fromName: state.me.name,
+    toUsername: partner.username, toName: partner.name,
+    postId: postId || "", skill: post ? post.skill : (partner.skills[0] || ""),
+    status: "pending", time: Date.now(), sample: !!partner.sample
+  };
+  state.interests.unshift(it); save(); saveInterestToCloud(it);
+  closeProfile(); renderAll();
+  toast(state.lang === "bn"
+    ? "আগ্রহ পাঠানো হয়েছে — " + partner.name + " accept করলেই credit কাটবে, তার আগে নয়"
+    : "Interest sent — credits are deducted only if " + partner.name + " accepts");
+  if (partner.sample) setTimeout(function () { sampleAccept(it.id); }, 3000); // নমুনা demo: নমুনা সদস্য নিজে accept করে
+}
+function sampleAccept(id) {
+  var it = state.interests.filter(function (x) { return x.id === id; })[0];
+  if (!it || it.status !== "pending") return;
+  var partner = memberByUsername(it.toUsername);
+  if (!partner) return;
+  var cost = costFor(partner.rating);
+  if (state.me.credits < cost) {
+    toast(state.lang === "bn" ? "Credit কম — নমুনা swap accept করা গেলো না, Wallet থেকে credit কেনো"
+      : "Not enough credits — sample swap could not be accepted, buy credits in Wallet");
+    return;
+  }
+  it.status = "accepted"; it.cost = cost;
+  state.me.credits -= cost;
+  var o = state.overrides[partner.id] || {};
+  o.credits = Math.max(0, (o.credits != null ? o.credits : partner.credits) - cost);
+  state.overrides[partner.id] = o;
+  state.sessions.unshift({
+    id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
+    partnerUsername: partner.username, skill: it.skill, cost: cost,
+    status: "active", time: Date.now(), rated: 0
+  });
+  state.ledger.unshift({ text: "Swap — " + partner.name, amount: -cost, time: Date.now() });
+  save(); saveProfileToCloud(state.me); saveInterestToCloud(it); renderAll();
+  toast(state.lang === "bn"
+    ? "🔔 " + partner.name + " (নমুনা) তোমার আগ্রহ accept করেছে! দুজনেরই " + bnNum(cost) + " credit কেটেছে, WhatsApp unlock"
+    : "🔔 " + partner.name + " (Sample) accepted your interest! " + cost + " credits deducted from both, WhatsApp unlocked");
+}
+function acceptInterest(id) {
+  var it = allInterests().filter(function (x) { return x.id === id; })[0];
+  if (!it || it.status !== "pending" || it.toUsername !== state.me.username) return;
+  var partner = memberByUsername(it.fromUsername) ||
+    { id: "r-" + it.fromUsername, name: it.fromName, username: it.fromUsername, rating: 4, credits: 0, skills: [], photo: "" };
+  var cost = costFor(partner.rating || 4);
+  if (state.me.credits < cost) {
+    toast(state.lang === "bn" ? "Credit কম আছে — accept করা যাবে না, Wallet থেকে credit কেনো"
+      : "Not enough credits — cannot accept, buy credits in Wallet");
+    showPage("wallet"); return;
+  }
+  it.status = "accepted"; it.cost = cost;
+  state.me.credits -= cost;
+  if (partner.sample) {
+    var o = state.overrides[partner.id] || {};
+    o.credits = Math.max(0, (o.credits != null ? o.credits : partner.credits) - cost);
+    state.overrides[partner.id] = o;
+  }
+  var local = state.interests.filter(function (x) { return x.id === id; })[0];
+  if (local) { local.status = "accepted"; local.cost = cost; } else state.interests.unshift(it);
+  state.sessions.unshift({
+    id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
+    partnerUsername: partner.username, skill: it.skill, cost: cost,
+    status: "active", time: Date.now(), rated: 0
+  });
+  state.ledger.unshift({ text: "Swap — " + partner.name, amount: -cost, time: Date.now() });
+  save(); saveProfileToCloud(state.me); saveInterestToCloud(it); renderAll();
+  showPage("sessions");
+  toast(state.lang === "bn"
+    ? "Swap accept হয়েছে! দুজনেরই " + bnNum(cost) + " credit কেটেছে, WhatsApp unlock হয়েছে"
+    : "Swap accepted! " + cost + " credits deducted from both, WhatsApp unlocked");
+}
+function declineInterest(id) {
+  var it = allInterests().filter(function (x) { return x.id === id; })[0];
+  if (!it || it.status !== "pending") return;
+  it.status = "declined";
+  var local = state.interests.filter(function (x) { return x.id === id; })[0];
+  if (local) local.status = "declined"; else state.interests.unshift(it);
+  save(); saveInterestToCloud(it); renderAll();
+  toast(state.lang === "bn" ? "বাদ দেওয়া হয়েছে — কোনো credit কাটেনি" : "Declined — no credits deducted");
+}
+/* আমি আগ্রহ পাঠিয়েছিলাম, ওপাশ accept করেছে — আমার দিকের credit/session এখানে বসে */
+function applyAcceptedInterests() {
+  if (!state.me) return;
+  var changed = false;
+  allInterests().forEach(function (it) {
+    if (it.fromUsername !== state.me.username || it.status !== "accepted") return;
+    if (state.appliedInterests.indexOf(it.id) !== -1) return;
+    if (state.sessions.some(function (s) { return s.partnerUsername === it.toUsername && s.skill === it.skill && Math.abs(s.time - it.time) < 86400e3; })) {
+      state.appliedInterests.push(it.id); changed = true; return;
+    }
+    var cost = it.cost || 3;
+    if (state.me.credits < cost) return; // credit এলে পরের load-এ বসবে
+    var partner = memberByUsername(it.toUsername) ||
+      { id: "r-" + it.toUsername, name: it.toName, username: it.toUsername, skills: [], photo: "" };
+    state.me.credits -= cost;
+    state.sessions.unshift({
+      id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
+      partnerUsername: partner.username, skill: it.skill, cost: cost,
+      status: "active", time: Date.now(), rated: 0
+    });
+    state.ledger.unshift({ text: "Swap — " + partner.name, amount: -cost, time: Date.now() });
+    state.appliedInterests.push(it.id); changed = true;
+    toast(state.lang === "bn"
+      ? "🔔 " + partner.name + " তোমার আগ্রহ accept করেছে! " + bnNum(cost) + " credit কেটেছে, WhatsApp unlock"
+      : "🔔 " + partner.name + " accepted your interest! " + cost + " credits deducted, WhatsApp unlocked");
+  });
+  if (changed) { save(); saveProfileToCloud(state.me); if (state.me) renderAll(); }
+}
+function renderNotifications() {
+  var badge = $("bellBadge");
+  if (!state.me) { if (badge) badge.classList.add("hidden"); return; }
+  var bn = state.lang === "bn";
+  var incoming = allInterests().filter(function (x) { return x.toUsername === state.me.username && x.status === "pending"; });
+  var sent = allInterests().filter(function (x) { return x.fromUsername === state.me.username; });
+  if (badge) {
+    badge.textContent = bnNum(incoming.length);
+    badge.classList.toggle("hidden", !incoming.length);
+  }
+  var list = $("notifList"), sentBox = $("sentList");
+  if (!list || !sentBox) return;
+  list.innerHTML = incoming.length ? incoming.map(function (it) {
+    var from = memberByUsername(it.fromUsername) ||
+      { id: "r-" + it.fromUsername, name: it.fromName, username: it.fromUsername, rating: 4, skills: [], photo: "" };
+    var cost = costFor(from.rating || 4);
+    return '<div class="card"><div class="post-head">' + avatarHtml(from) +
+      '<div><div class="name-line">' + esc(from.name) + ' <span class="username">@' + esc(from.username) + "</span>" +
+      (it.sample ? ' <span class="badge sample">' + (bn ? "নমুনা" : "Sample") + "</span>" : "") + "</div>" +
+      '<div class="muted">' + (bn ? "তোমার post-এ আগ্রহী" : "Interested in your post") + " · " + esc(skillLabel(it.skill)) + "</div></div></div>" +
+      '<p class="hint">' + (bn
+        ? "Profile দেখে ভালো লাগলে accept করো। Accept করলেই দুই পক্ষের " + bnNum(cost) + " credit কাটবে, তার আগে নয়।"
+        : "View the profile first. Accepting deducts " + cost + " credits from both sides — not before.") + "</p>" +
+      '<div class="btn-row"><button class="ghost-btn" onclick="openProfile(\'' + from.id + '\')">' + (bn ? "Profile দেখো" : "View profile") + "</button>" +
+      '<button class="primary-btn" onclick="acceptInterest(\'' + it.id + '\')">' + (bn ? "✓ Swap accept করো" : "✓ Accept swap") + "</button>" +
+      '<button class="ghost-btn" onclick="declineInterest(\'' + it.id + '\')">' + (bn ? "বাদ দাও" : "Decline") + "</button></div></div>";
+  }).join("") : '<p class="muted">' + (bn ? "কোনো notification নেই। কেউ তোমার post-এ আগ্রহী হলে এখানে আসবে।"
+    : "No notifications. When someone is interested in your post, it will appear here.") + "</p>";
+  var statusLabel = { pending: bn ? "⏳ অপেক্ষায়" : "⏳ Pending", accepted: bn ? "✓ Accept হয়েছে" : "✓ Accepted", declined: bn ? "বাদ দেওয়া হয়েছে" : "Declined" };
+  sentBox.innerHTML = sent.length ? sent.map(function (it) {
+    return '<div class="card"><div class="name-line">' + esc(it.toName) + ' <span class="username">@' + esc(it.toUsername) + "</span>" +
+      (it.sample ? ' <span class="badge sample">' + (bn ? "নমুনা" : "Sample") + "</span>" : "") + "</div>" +
+      '<div class="muted">' + esc(skillLabel(it.skill)) + " · " + (statusLabel[it.status] || it.status) + "</div></div>";
+  }).join("") : '<p class="muted">' + (bn ? "এখনো কাউকে আগ্রহ পাঠাওনি। Feed-এর post-এ \"আগ্রহী\" চাপ দাও।"
+    : "You have not sent any interest yet. Tap \"Interested\" on a Feed post.") + "</p>";
+}
+
 /* ---------- Session ও গোপন rating ---------- */
 function renderSessions() {
   if (!state.sessions.length) {
@@ -669,8 +864,10 @@ function openProfile(id) {
       ? '<p><a class="ghost-btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/88' + esc(m.whatsapp) + '">💬 WhatsApp: ' + esc(m.whatsapp) + "</a></p>"
       : '<p class="locked">🔒 ' + (state.lang === "bn" ? "WhatsApp নম্বর swap নিশ্চিত হওয়ার পরেই দেখা যাবে" : "WhatsApp number unlocks after a confirmed swap") + "</p>") +
     (state.me && id !== state.me.id
-      ? '<button class="primary-btn" style="width:100%" onclick="requestSwap(\'' + m.id + '\')">' +
-        (state.lang === "bn" ? "Swap করো — " + bnNum(cost) + " credit (দুই পক্ষেরই কাটবে)" : "Swap — " + cost + " credits (both sides pay)") + "</button>"
+      ? '<div class="btn-row">' + interestButton(m, null, true) + "</div>" +
+        '<p class="hint">' + (state.lang === "bn"
+          ? "আগ্রহ পাঠালে ওর কাছে notification যাবে। ও accept করলেই দুই পক্ষের " + bnNum(cost) + " credit কাটবে, তার আগে নয়।"
+          : "Sending interest notifies them. Credits (" + cost + " from both sides) are deducted only if they accept.") + "</p>"
       : "");
   $("profileModal").classList.remove("hidden");
 }
