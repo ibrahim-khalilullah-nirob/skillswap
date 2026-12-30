@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SkillSwap — সময়ের বদলে সময়</title>
 <meta name="description" content="SkillSwap — teach to earn credits, spend credits to learn. Start with 5 free credits. SDG 17.">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -192,16 +195,22 @@
       <div id="dashMe"></div>
       <div class="toolbar"><input id="dashSearch" type="search" placeholder="নাম / @username দিয়ে খুঁজো" data-ph-bn="নাম / @username দিয়ে খুঁজো" data-ph-en="Search by name / @username" oninput="renderDashSearch()"></div>
       <div id="dashSearchResults"></div>
-      <h3 data-i18n="overallRanking">সার্বিক Ranking</h3>
-      <div id="dashRanking"></div>
-      <h3 data-i18n="skillRanking">Skill অনুযায়ী Ranking</h3>
-      <label class="inline-label"><span data-i18n="chooseSkill">Skill বাছো</span>
-        <select id="dashSkill" onchange="renderDashboard()"></select></label>
-      <div id="dashSkillRanking"></div>
+      <!-- স্থির কাঠামো HTML-এ, ranking-এর সারি JavaScript data দিয়ে ভরে -->
+      <div class="card rank-panel">
+        <h3 data-i18n="overallRanking">সার্বিক Ranking</h3>
+        <div id="dashRanking"></div>
+      </div>
+      <div class="card rank-panel">
+        <h3 data-i18n="skillRanking">Skill অনুযায়ী Ranking</h3>
+        <label class="inline-label"><span data-i18n="chooseSkill">Skill বাছো</span>
+          <select id="dashSkill" onchange="renderDashboard()"></select></label>
+        <div id="dashSkillRanking"></div>
+      </div>
     </section>
 
     <!-- Ranking -->
     <section id="page-ranking" class="page hidden">
+      <div class="card rank-panel">
       <h3 data-i18n="ranking">Ranking</h3>
       <div class="toolbar">
         <input id="rankSearch" type="search" placeholder="নাম / @username" data-ph-bn="নাম / @username" data-ph-en="Name / @username" oninput="renderRanking()">
@@ -213,6 +222,7 @@
         </div>
       </div>
       <div id="rankingList"></div>
+      </div>
     </section>
 
     <!-- Feed -->
@@ -268,16 +278,22 @@
 
     <!-- Notifications: আগ্রহের খবর, accept করলেই credit কাটে -->
     <section id="page-notifications" class="page hidden">
-      <h3 data-i18n="notifications">Notification</h3>
-      <div id="notifList"></div>
-      <h3 data-i18n="myInterests">আমার পাঠানো আগ্রহ</h3>
-      <div id="sentList"></div>
+      <div class="card rank-panel">
+        <h3 data-i18n="notifications">Notification</h3>
+        <div id="notifList"></div>
+      </div>
+      <div class="card rank-panel">
+        <h3 data-i18n="myInterests">আমার পাঠানো আগ্রহ</h3>
+        <div id="sentList"></div>
+      </div>
     </section>
 
     <!-- Sessions -->
     <section id="page-sessions" class="page hidden">
-      <h3 data-i18n="sessions">আমার Session</h3>
-      <div id="sessionList"></div>
+      <div class="card rank-panel">
+        <h3 data-i18n="sessions">আমার Session</h3>
+        <div id="sessionList"></div>
+      </div>
     </section>
 
     <!-- Wallet -->
