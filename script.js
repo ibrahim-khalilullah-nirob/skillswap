@@ -93,6 +93,7 @@ var state = {
   loginInfo: {}, otp: "", chosenSkills: [], photoData: "",
   myPosts: [], sessions: [], ledger: [], overrides: {}, // নমুনা সদস্যের বদলে যাওয়া rating/credit
   remoteProfiles: [], remotePosts: [], interests: [], remoteInterests: [], appliedInterests: [],
+  remoteRatings: [], myRatings: [], // গোপন rating event (কে দিলো থাকে না)
   settings: { theme: "green", scheme: "auto", layout: "normal" },
   page: "dashboard", history: [], histIdx: -1, starFilter: 0, postCommunity: ""
 };
@@ -101,7 +102,7 @@ function save() {
     localStorage.setItem("skillswap_v1", JSON.stringify({
       lang: state.lang, me: state.me, myPosts: state.myPosts, sessions: state.sessions,
       ledger: state.ledger, overrides: state.overrides, settings: state.settings,
-      interests: state.interests, appliedInterests: state.appliedInterests
+      interests: state.interests, appliedInterests: state.appliedInterests, myRatings: state.myRatings
     }));
   } catch (e) {}
 }
@@ -114,6 +115,7 @@ function load() {
     state.myPosts = d.myPosts || []; state.sessions = d.sessions || [];
     state.ledger = d.ledger || []; state.overrides = d.overrides || {};
     state.interests = d.interests || []; state.appliedInterests = d.appliedInterests || [];
+    state.myRatings = d.myRatings || [];
     if (d.settings) state.settings = d.settings;
   } catch (e) {}
 }
@@ -131,18 +133,43 @@ function avatarHtml(m, cls) {
   return '<span class="avatar ' + (cls || "") + '" style="display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-weight:800;font-size:1.2rem">' + initials + "</span>";
 }
 function costFor(rating) { return rating >= 4.5 ? 4 : rating >= 4 ? 3 : 2; } // 5★=4, 4★=3, 3★=2 credit
-function bandOf(rating) { return rating >= 4.5 ? 5 : rating >= 4 ? 4 : 3; }
+function bandOf(rating) { return rating <= 0 ? 0 : rating >= 4.5 ? 5 : rating >= 4 ? 4 : 3; } // rating না থাকলে কোনো star band নয়
+
+/* গোপন rating event থেকে প্রতিটা আসল user-এর গড় rating হিসাব */
+function ratingStats() {
+  var seen = {}, stats = {};
+  state.myRatings.concat(state.remoteRatings).forEach(function (r) {
+    if (!r || !r.toUsername || seen[r.id]) return;
+    seen[r.id] = true;
+    var s = stats[r.toUsername] || (stats[r.toUsername] = { sum: 0, count: 0 });
+    s.sum += Number(r.stars) || 0; s.count += 1;
+  });
+  return stats;
+}
+function withRating(m, stats) {
+  if (m.sample) return m; // নমুনা সদস্যের rating আগের মতোই
+  var s = stats[m.username];
+  var o = Object.assign({}, m);
+  o.reviews = s ? s.count : 0;
+  o.rating = s && s.count ? Math.round((s.sum / s.count) * 10) / 10 : 0;
+  return o;
+}
+function ratingLabel(m) {
+  if (!m.reviews) return state.lang === "bn" ? "নতুন" : "New";
+  return "★ " + bnNum(Number(m.rating || 0).toFixed(1));
+}
 
 /* সব সদস্য একসাথে: নমুনা + Firestore থেকে আসা + আমি */
 function allMembers() {
+  var stats = ratingStats();
   var list = SAMPLES.map(function (m) {
     var o = state.overrides[m.id] || {};
     return Object.assign({}, m, o);
   });
   state.remoteProfiles.forEach(function (p) {
-    if (!state.me || p.username !== state.me.username) list.push(p);
+    if (!state.me || p.username !== state.me.username) list.push(withRating(p, stats));
   });
-  if (state.me) list.push(state.me);
+  if (state.me) list.push(withRating(state.me, stats));
   return list;
 }
 function memberById(id) {
@@ -155,7 +182,12 @@ function memberByUsername(username) {
   for (var i = 0; i < list.length; i++) if (list[i].username === username) return list[i];
   return null;
 }
-function ranked(list) { return list.slice().sort(function (a, b) { return b.rating - a.rating || b.swaps - a.swaps; }); }
+function ranked(list) {
+  return list.slice().sort(function (a, b) {
+    var ar = a.reviews > 0 ? 1 : 0, br = b.reviews > 0 ? 1 : 0;
+    return br - ar || b.rating - a.rating || (b.reviews || 0) - (a.reviews || 0) || (b.swaps || 0) - (a.swaps || 0);
+  });
+}
 function myRank() {
   var list = ranked(allMembers());
   for (var i = 0; i < list.length; i++) if (state.me && list[i].id === state.me.id) return i + 1;
@@ -342,10 +374,11 @@ function loadFromCloud() {
     if (state.me) renderFeed();
   }).catch(function () {});
   db.collection("swaps").limit(100).get().then(function (snap) {
-    state.remoteInterests = snap.docs.map(function (d) { return d.data(); })
-      .filter(function (x) { return x.type === "interest"; });
+    var docs = snap.docs.map(function (d) { return d.data(); });
+    state.remoteInterests = docs.filter(function (x) { return x.type === "interest"; });
+    state.remoteRatings = docs.filter(function (x) { return x.type === "rating"; });
     applyAcceptedInterests();
-    if (state.me) { renderNotifications(); renderFeed(); }
+    if (state.me) renderAll(); // rating/ranking/profile সব হালনাগাদ
   }).catch(function () {});
 }
 
@@ -398,7 +431,7 @@ function memberRow(m, rank) {
     '<div class="grow"><div class="name-line">' + esc(m.name) + ' <span class="username">@' + esc(m.username) + "</span>" + sampleBadge + typeBadge + "</div>" +
     '<div class="muted">' + memberMeta(m) + "</div>" +
     '<div class="chips">' + m.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div></div>" +
-    '<div style="text-align:right"><div class="stars">★ ' + bnNum(m.rating.toFixed(1)) + '</div>' +
+    '<div style="text-align:right"><div class="stars">' + ratingLabel(m) + '</div>' +
     '<div class="muted">' + (state.lang === "bn" ? "গড় রেটিং" : "Avg rating") + "</div>" +
     '<button class="ghost-btn" onclick="openProfile(\'' + m.id + '\')">' + (state.lang === "bn" ? "Profile" : "Profile") + "</button></div></div>";
 }
@@ -418,15 +451,15 @@ function renderDashSearch() {
 }
 function renderDashboard() {
   if (!state.me) return;
-  var me = state.me;
+  var me = memberByUsername(state.me.username) || state.me;
   $("dashMe").innerHTML =
     '<div class="card"><div class="post-head">' + avatarHtml(me) +
     '<div><div class="name-line">' + esc(me.name) + ' <span class="username">@' + esc(me.username) + "</span></div>" +
     '<div class="muted">' + memberMeta(me) + "</div></div></div>" +
     '<div class="stat-row">' +
     '<div class="stat"><b>' + bnNum(me.credits) + "</b>" + (state.lang === "bn" ? "Credit" : "Credits") + "</div>" +
-    '<div class="stat"><b>★ ' + bnNum(me.rating.toFixed(1)) + "</b>My Rating</div>" +
-    '<div class="stat"><b>#' + bnNum(myRank()) + "</b>My Ranking</div></div></div>";
+    '<div class="stat"><b>' + ratingLabel(me) + "</b>" + (state.lang === "bn" ? "আমার রেটিং" : "My Rating") + "</div>" +
+    '<div class="stat"><b>#' + bnNum(myRank()) + "</b>" + (state.lang === "bn" ? "আমার Ranking" : "My Ranking") + "</div></div></div>";
   $("dashSearch").placeholder = state.lang === "bn" ? "নাম / @username দিয়ে খুঁজো" : "Search by name / @username";
   $("dashRanking").innerHTML = ranked(allMembers()).slice(0, 5).map(function (m, i) { return memberRow(m, i + 1); }).join("");
   var skill = $("dashSkill").value || SKILLS[0].name;
@@ -846,6 +879,10 @@ function rateSession(id, stars) {
     o.rating = Math.round(((curRating * curReviews + stars) / (curReviews + 1)) * 10) / 10;
     o.reviews = curReviews + 1;
     state.overrides[partner.id] = o;
+  } else if (s.partnerUsername) { // আসল user: গোপন rating event cloud-এ (কে দিলো লেখা থাকে না)
+    var ev = { id: "rating-" + s.id, type: "rating", toUsername: s.partnerUsername, stars: stars, time: Date.now() };
+    state.myRatings.unshift(ev);
+    saveSwapToCloud(ev);
   }
   save(); saveSwapToCloud(s); renderAll();
   toast(state.lang === "bn" ? "ধন্যবাদ! Rating গোপন থাকবে, শুধু গড়টা বদলেছে" : "Thanks! Your rating stays secret, only the average changed");
@@ -866,7 +903,7 @@ function openProfile(id) {
     '<div class="muted">@' + esc(m.username) + " · " + (m.type === "general" ? "General" : "Student") + "</div>" +
     '<div class="muted">' + memberMeta(m) + "</div></div>" +
     '<div class="stat-row">' +
-    '<div class="stat"><b>★ ' + bnNum(m.rating.toFixed(1)) + "</b>" + (state.lang === "bn" ? "গড় রেটিং" : "Avg rating") + "</div>" +
+    '<div class="stat"><b>' + ratingLabel(m) + "</b>" + (state.lang === "bn" ? "গড় রেটিং" : "Avg rating") + "</div>" +
     '<div class="stat"><b>#' + bnNum(rank) + "</b>Ranking</div>" +
     '<div class="stat"><b>' + bnNum(m.swaps) + "</b>" + (state.lang === "bn" ? "মোট Swap" : "Total swaps") + "</div></div>" +
     "<h4>Skill</h4><div class=\"chips\">" + m.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div>" +
@@ -964,14 +1001,14 @@ function confirmPayment(ev) {
 /* ---------- আমার Profile ---------- */
 function renderMyProfile() {
   if (!state.me) return;
-  var me = state.me, bn = state.lang === "bn";
+  var me = memberByUsername(state.me.username) || state.me, bn = state.lang === "bn";
   $("myProfileBox").innerHTML =
     '<div class="card"><div style="text-align:center">' + avatarHtml(me, "big-avatar") +
     "<h3>" + esc(me.name) + '</h3><div class="muted">@' + esc(me.username) + " · " + (me.type === "general" ? "General" : "Student") + "</div>" +
     '<div class="muted">' + memberMeta(me) + "</div></div>" +
     '<div class="stat-row">' +
-    '<div class="stat"><b>★ ' + bnNum(me.rating.toFixed(1)) + "</b>My Rating</div>" +
-    '<div class="stat"><b>#' + bnNum(myRank()) + "</b>My Ranking</div>" +
+    '<div class="stat"><b>' + ratingLabel(me) + "</b>" + (bn ? "আমার রেটিং" : "My Rating") + "</div>" +
+    '<div class="stat"><b>#' + bnNum(myRank()) + "</b>" + (bn ? "আমার Ranking" : "My Ranking") + "</div>" +
     '<div class="stat"><b>' + bnNum(me.credits) + "</b>Credit</div></div>" +
     "<h4>Skill</h4><div class=\"chips\">" + me.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div>" +
     "<h4>" + (bn ? "আমার Referral code" : "My referral code") + "</h4>" +
