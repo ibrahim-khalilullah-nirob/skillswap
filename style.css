@@ -121,3 +121,10 @@ html[data-layout="open"]{--pad:24px;--font:17.5px;--radius:22px}
 html[data-layout="vivid"]{--radius:24px}
 html[data-layout="vivid"] .card,html[data-layout="vivid"] .row-card{border:2px solid var(--accent)}
 @media(max-width:560px){.two-col{grid-template-columns:1fr}.stat-row{grid-template-columns:repeat(3,1fr);gap:8px}.topnav button{padding:7px 11px}}
+
+/* Notification bell + আগ্রহ */
+.bell-btn{position:relative}
+.bell-badge{position:absolute;top:0;right:0;background:#d64545;color:#fff;border-radius:999px;min-width:18px;height:18px;font-size:.68rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn-row .primary-btn{padding:10px 16px}
+.ghost-btn:disabled{opacity:.55;cursor:default}
