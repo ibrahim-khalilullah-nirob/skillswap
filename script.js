@@ -1164,7 +1164,7 @@ var LAYOUTS = [
   { id: "dense", name: ["ঘন", "Dense"], desc: ["ছোট লেখা, বেশি তথ্য একসাথে", "Smaller text, more on screen"] },
   { id: "compact", name: ["ছোট পর্দা", "Compact"], desc: ["ছোট phone-এর জন্য", "For small phones"] },
   { id: "open", name: ["খোলামেলা", "Open"], desc: ["বড় লেখা, বেশি ফাঁকা জায়গা", "Bigger text, more space"] },
-  { id: "vivid", name: ["ঝকঝকে", "Vivid"], desc: ["রঙিন border, গোল কোণা", "Colourful borders, round corners"] }
+  { id: "vivid", name: ["ঝকঝকে", "Vivid"], desc: ["গাঢ় কাচ, neon আভা, নিচে ভাসমান menu", "Dark glass, neon glow, floating menu"] }
 ];
 function applySettings() {
   var s = state.settings;
