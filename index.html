@@ -131,6 +131,7 @@
     <button class="icon-btn" onclick="goForward()" aria-label="Forward">→</button>
     <div class="app-title"><span class="logo tiny">⇄</span> SkillSwap</div>
     <div class="credit-pill" id="creditPill" title="Credit">🪙 ৫</div>
+    <button class="icon-btn bell-btn" onclick="showPage('notifications')" aria-label="Notifications">🔔<span id="bellBadge" class="bell-badge hidden">0</span></button>
     <button class="icon-btn" onclick="openSettings()" aria-label="Settings">⚙</button>
     <div class="menu-wrap">
       <button class="icon-btn" onclick="toggleMenu(event)" aria-label="Menu">⋮</button>
@@ -141,6 +142,7 @@
         <button onclick="showPage('post')" data-i18n="post">Post</button>
         <button onclick="showPage('community')">Skill Community</button>
         <button onclick="showPage('members')" data-i18n="members">সদস্য / Match</button>
+        <button onclick="showPage('notifications')" data-i18n="notifications">Notification</button>
         <button onclick="showPage('sessions')" data-i18n="sessions">আমার Session</button>
         <button onclick="showPage('wallet')">Wallet</button>
         <button onclick="showPage('profile')" data-i18n="myProfile">আমার Profile</button>
@@ -234,6 +236,14 @@
       </div>
       <div class="toolbar"><input id="memberSearch" type="search" placeholder="নাম / @username / skill" oninput="renderMembers()"></div>
       <div id="memberList"></div>
+    </section>
+
+    <!-- Notifications: আগ্রহের খবর, accept করলেই credit কাটে -->
+    <section id="page-notifications" class="page hidden">
+      <h3 data-i18n="notifications">Notification</h3>
+      <div id="notifList"></div>
+      <h3 data-i18n="myInterests">আমার পাঠানো আগ্রহ</h3>
+      <div id="sentList"></div>
     </section>
 
     <!-- Sessions -->
