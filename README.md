@@ -2,7 +2,7 @@
 
 Time for time — teach to earn credits, spend credits to learn.
 
-SkillSwap is a skill-exchange platform for Bangladesh. Learners spend credits, teachers earn credits, and the platform keeps 50% in between. New accounts start with **5 free credits**; more credits can be bought in the Wallet — that is how the platform earns. A referral code gives both sides **+5 credits**.
+SkillSwap is a skill-exchange platform for Bangladesh. Learners spend credits, teachers earn credits, and when two people swap — teaching each other — the platform keeps 50% for connecting them. New accounts start with **5 free credits**; more credits can be bought in the Wallet — that is how the platform earns. A referral code gives both sides **+5 credits**.
 
 - **Domain:** C — SDG 17: Partnerships for the Goals
 - **UN Target:** 17.17
@@ -18,17 +18,20 @@ SkillSwap is a skill-exchange platform for Bangladesh. Learners spend credits, t
 - Bangla / English language choice; everything follows the chosen language, including skill names (রং করা → Painting) and professions (ব্যবসায়ী → Businessman)
 - Sign up once with full details, then log in from any phone with mobile number or @username + password; password eye toggle; forgot password (sample flow)
 - Mobile OTP login option (sample code shown on screen)
-- Unique @username, multiple skills (dropdown + Others), profile photo, secret WhatsApp number
+- Unique @username, multiple skills (dropdown + Others), profile photo everyone can see, secret WhatsApp number
+- Institute typed with 98 university/college suggestions (or type your own); department dropdown with Others to type your own (SSC/HSC included); batch typed freely
+- Edit Profile from My Profile — the button says Update Profile when editing
 - 5 free credits on sign-up; referral code gives both sides +5
 - Dashboard with member/community/swap/average-rating stats, ranking, and name/@username search showing rank position
 - Ranking by average rating, skill-wise ranking, 3/4/5-star filter, "New" badge for unrated users
 - Feed with three post types (want to swap / want to learn / want to teach), refresh puts newest on top
 - Skill communities with real cover photos (no emoji badge); posts inside a community also appear in the Feed
 - Interest → notification → profile view → accept: credits are deducted only on accept, then WhatsApp unlocks
-- Swap pricing by rating (3★=2, 4★=3, 5★=4 credits). Learner pays, teacher earns half, platform keeps 50% — when both teach each other, each nets half (price 5 → net 2.5 each, platform earns 5). Full breakdown in the ledger
+- Swap pricing by rating (3★=2, 4★=3, 5★=4 credits). The teacher's credits increase, the learner's decrease. In a swap both teach each other at the same time — I teach you one skill, you teach me another — and the app connected the two of us, so for making this connection the platform keeps 50% in between. Example: at 3★ the price is 2 credits; each side nets −1 (learning −2, teaching +1) and the platform earns 2. Full breakdown in the ledger
 - After a swap finishes, you can swap with the same person again
 - Secret ratings — only the average is visible, never who gave how many stars
-- Wallet with credit packs, bKash/Nagad send-money steps + TrxID, card option (sample payment, labelled), ledger
+- Wallet with credit packs, bKash/Nagad send-money steps + TrxID, card option (sample payment, labelled), ledger. **Student Profiles get a special student price — 20% off** credit packs; General Profiles pay the normal price
+- The price of credits is not decided yet — wallet packs are assumed samples for now; the real price will be decided later
 - Settings: language, theme colours, and Auto/Dark/Light appearance (one normal layout, balanced for everyone)
 - Firebase Firestore saves profiles, posts, swaps, notifications and ratings across phones (15-second auto-refresh), with localStorage fallback
 
@@ -52,7 +55,7 @@ First time: Sign up and create your profile. Later: log in with mobile number or
 11. Reset the password via Forgot password and log in with the new one
 
 ## Limitations
-- 10 sample members and sample posts, labelled Sample everywhere — not real people.
+- 10 sample members and sample posts, labelled Sample everywhere — only for demonstration, not real people. **But real new users can sign up, create a profile and truly connect with each other** — posts, Interested, notifications, accept, swap and rating all happen between real users, and data stays in Firebase, visible from other phones too.
 - Payment is a labelled sample — no real bKash/Nagad/card transaction; merchant account comes later.
 - OTP and forgot password are sample flows — no real SMS is sent.
 - Passwords are stored as a simple hash — demo-level; real authentication (Firebase Auth) comes later.
