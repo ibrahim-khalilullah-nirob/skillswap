@@ -1227,3 +1227,9 @@ html[data-layout="vivid"] .logged-badge{background:rgba(9,16,30,.7);color:#dbeaf
 }
 html[data-layout="open"] .hero-points{justify-items:start}
 html[data-layout="open"] .dash-hero-btns{justify-content:flex-start}
+
+/* Edit Profile — Profile পর্দার একদম উপরে, চোখে পড়ার মতো */
+.edit-profile-btn{display:block;width:100%;margin:14px 0 2px;padding:15px 18px;
+  font-size:1.05rem;font-weight:900;border-radius:16px;position:relative;z-index:2;
+  box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 40%,transparent)}
+@media(max-width:560px){.edit-profile-btn{min-height:54px;font-size:1rem;padding:14px 12px}}
