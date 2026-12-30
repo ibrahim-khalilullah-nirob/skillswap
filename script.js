@@ -979,9 +979,12 @@ function mySentInterest(toUsername, postId) {
   })[0] || null;
 }
 function activeSessionWith(username) {
-  return state.sessions.filter(function (s) {
-    return s.partnerUsername === username && s.status === "active";
-  })[0] || null;
+  // একই মানুষের সর্বশেষ session-টাই আসল অবস্থা: সেটা শেষ (done) হলে
+  // পুরনো duplicate active record থাকলেও আবার Interested দেওয়া যাবে
+  var mine = state.sessions.filter(function (s) { return s.partnerUsername === username; })
+    .sort(function (a, b) { return b.time - a.time; });
+  if (!mine.length || mine[0].status !== "active") return null;
+  return mine[0];
 }
 function interestButton(author, post, wide) {
   var bn = state.lang === "bn";
@@ -1027,13 +1030,14 @@ function sampleAccept(id) {
     return;
   }
   it.status = "accepted"; it.cost = cost;
+  if (state.appliedInterests.indexOf(it.id) === -1) state.appliedInterests.push(it.id);
   state.me.credits = roundCredit(state.me.credits - netFor(cost));
   var o = state.overrides[partner.id] || {};
   o.credits = Math.max(0, roundCredit((o.credits != null ? o.credits : partner.credits) - netFor(cost)));
   state.overrides[partner.id] = o;
   state.sessions.unshift({
     id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
-    partnerUsername: partner.username, skill: it.skill, cost: cost,
+    partnerUsername: partner.username, skill: it.skill, cost: cost, interestId: it.id,
     status: "active", time: Date.now(), rated: 0
   });
   state.ledger.unshift({ text: swapLedgerText(partner.name, cost), amount: -netFor(cost), time: Date.now() });
@@ -1054,6 +1058,7 @@ function acceptInterest(id) {
     showPage("wallet"); return;
   }
   it.status = "accepted"; it.cost = cost;
+  if (state.appliedInterests.indexOf(it.id) === -1) state.appliedInterests.push(it.id);
   state.me.credits = roundCredit(state.me.credits - netFor(cost));
   if (partner.sample) {
     var o = state.overrides[partner.id] || {};
@@ -1064,7 +1069,7 @@ function acceptInterest(id) {
   if (local) { local.status = "accepted"; local.cost = cost; } else state.interests.unshift(it);
   state.sessions.unshift({
     id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
-    partnerUsername: partner.username, skill: it.skill, cost: cost,
+    partnerUsername: partner.username, skill: it.skill, cost: cost, interestId: it.id,
     status: "active", time: Date.now(), rated: 0
   });
   state.ledger.unshift({ text: swapLedgerText(partner.name, cost), amount: -netFor(cost), time: Date.now() });
@@ -1090,6 +1095,11 @@ function applyAcceptedInterests() {
   allInterests().forEach(function (it) {
     if (it.fromUsername !== state.me.username || it.status !== "accepted") return;
     if (state.appliedInterests.indexOf(it.id) !== -1) return;
+    var already = state.sessions.some(function (x) { return x.interestId === it.id; }) ||
+      state.sessions.some(function (x) {
+        return x.partnerUsername === it.toUsername && x.status === "done" && x.time >= it.time;
+      });
+    if (already) { state.appliedInterests.push(it.id); changed = true; return; }
     var cost = it.cost || 3;
     if (state.me.credits < netFor(cost)) return; // credit এলে পরের load-এ বসবে
     var partner = memberByUsername(it.toUsername) ||
