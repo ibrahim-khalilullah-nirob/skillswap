@@ -42,7 +42,7 @@
     <li><b>Dashboard:</b> সদস্য/কমিউনিটি/সোয়াপ/গড় রেটিং সংখ্যা, ranking, নাম/@username search — খুঁজলে ranking অবস্থানসহ দেখায়।</li>
     <li><b>Ranking:</b> গড় rating অনুযায়ী সারি, skill অনুযায়ী ranking, ৩/৪/৫ star filter, নতুন user-এর পাশে "নতুন / New"।</li>
     <li><b>Feed ও Post:</b> তিন ধরনের post (Swap চাই / শিখতে চাই / শেখাতে চাই), Refresh-এ শেষ post উপরে।</li>
-    <li><b>Skill Community:</b> প্রতি skill-এর আলাদা community, cover-এ skill-এর আসল ছবি, ভেতরে post (Feed-এও যায়)।</li>
+    <li><b>Skill Community:</b> প্রতি skill-এর আলাদা community, cover-এ skill-এর আসল ছবি (emoji badge ছাড়া), ভেতরে post (Feed-এও যায়)।</li>
     <li><b>Interested → Notification → Accept:</b> আগ্রহ পাঠালে ওপাশে notification যায়, সে profile ঘুরে দেখে accept করলে তবেই credit কাটে আর WhatsApp unlock হয়। Accept-এর আগে credit কাটে না।</li>
     <li><b>Swap-এর হিসাব:</b> দাম rating অনুযায়ী (3★=2, 4★=3, 5★=4 credit)। যে শিখবে তার credit কমবে, যে শেখাবে তার বাড়বে, platform মাঝখান থেকে ৫০% রাখে। দুজনেই শেখালে প্রত্যেকে দাম দিয়ে অর্ধেক পায় — net অর্ধেক কাটে (দাম ৫ হলে net ২.৫ করে, platform-এর লাভ ৫)। Ledger-এ পুরো হিসাব লেখা থাকে।</li>
     <li><b>আবার swap:</b> swap finish হলে একই মানুষের সঙ্গে পরে আবার swap করা যায়।</li>
@@ -90,7 +90,7 @@
     <li>Payment নমুনা — বিকাশ/নগদ/কার্ডে আসল লেনদেন হয় না; merchant account পরে যোগ হবে।</li>
     <li>OTP ও forgot password নমুনা পদ্ধতি — আসল SMS পাঠানো হয় না।</li>
     <li>Password সাধারণ hash করে রাখা হয় — demo পর্যায়ের ব্যবস্থা; আসল authentication (Firebase Auth) পরে যোগ হবে।</li>
-    <li>Profile photo browser-এই থাকে, cloud-এ upload হয় না।</li>
+    <li>Profile photo ছোট করে (256px JPEG) Firestore-এ save হয়, তাই অন্য phone থেকেও profile/feed/ranking/community-তে সবাই ছবি দেখতে পায়। ছবি না দিলে নামের প্রথম অক্ষর দেখায়।</li>
     <li>Firestore rules hackathon-এর জন্য অস্থায়ী (profiles/posts/swaps খোলা); আসল login চালু হলে শক্ত করা হবে।</li>
   </ul>
 
