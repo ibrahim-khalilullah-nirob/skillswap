@@ -217,12 +217,10 @@ function renderChat() {
     : (bn ? "দুজনেই শিখবো → দুজনেরই শুরুতে ৩ করে কাটবে, সেশন শেষে ১.৫ করে ফেরত, শেষে −১.৫ করে" : "We both learn → both pay 3 at start, both get 1.5 back at session end, net −1.5 each");
   var controls = "";
   if (meta.status === "running") {
-    controls = '<button class="ghost-btn" onclick="chatBreak(\'' + partner.username + '\')">⏸ ' + (bn ? "বিরতি নাও (ক্রেডিট কাটবে না)" : "Take a break (no credit deducted)") + "</button>" +
-      '<button class="ghost-btn" onclick="chatOff(\'' + partner.username + '\')">⏹ ' + (bn ? "বন্ধ করো" : "Turn off") + "</button>";
+    controls = '<button class="ghost-btn" onclick="chatOff(\'' + partner.username + '\')">⏹ ' + (bn ? "বন্ধ করো" : "Stop") + "</button>";
   } else if (meta.status === "break") {
-    controls = '<button class="primary-btn" onclick="chatResume(\'' + partner.username + '\')">▶ ' + (bn ? "আবার শুরু করো" : "Resume") + "</button>" +
-      '<button class="ghost-btn" onclick="chatOff(\'' + partner.username + '\')">⏹ ' + (bn ? "বন্ধ করো" : "Turn off") + "</button>" +
-      '<p class="hint">' + (bn ? "বিরতিতে আছো — ক্রেডিট কাটছে না, বাকি ক্রেডিট বেঁচে আছে।" : "On a break — no credit is being deducted, your remaining credit is safe.") + "</p>";
+    controls = '<button class="primary-btn" onclick="chatResume(\'' + partner.username + '\')">▶ ' + (bn ? "আবার শুরু করো" : "Start again") + "</button>" +
+      '<button class="ghost-btn" onclick="chatOff(\'' + partner.username + '\')">⏹ ' + (bn ? "বন্ধ করো" : "Stop") + "</button>";
   } else if (meta.status === "wait" || (meta.status === "idle" && meta.waitUntil && meta.waitUntil > Date.now())) {
     /* অপেক্ষা off করলেও মুছে যায় না — হয় অপেক্ষা শেষ, নয় Use credit/Premium। */
     var hrs = Math.max(0, Math.ceil((meta.waitUntil - Date.now()) / 3600000));
@@ -245,9 +243,13 @@ function renderChat() {
       '<button class="ghost-btn" onclick="chatOff(\'' + partner.username + '\')">⏹ ' + (bn ? "বন্ধ করো" : "Turn off") + "</button>" +
       "</div></div>";
   } else {
+    var pr = chatPrices(partner.username, meta);
+    var payTxt = meta.learn === "partner" ? (bn ? "ওর " + bnNum(pr.partners) + " ক্রেডিট" : "partner pays " + pr.partners)
+      : meta.learn === "both" ? (bn ? "দুজনেরই ক্রেডিট" : "both pay credits")
+      : (bn ? "আমার " + bnNum(pr.mine) + " ক্রেডিট" : "I pay " + pr.mine + " credits");
     controls = '<button class="primary-btn" onclick="chatStart(\'' + partner.username + '\')">▶ ' +
-      (bn ? (meta.learn === "partner" ? "চ্যাট শুরু করো (১ ঘণ্টা · ওর ৩ ক্রেডিট কাটবে, আমি সেশন শেষে ১.৫ পাবো)" : meta.learn === "both" ? "চ্যাট শুরু করো (১ ঘণ্টা · দুজনেরই ৩ করে কাটবে, সেশন শেষে ১.৫ ফেরত)" : "চ্যাট শুরু করো (১ ঘণ্টা · আমার ৩ ক্রেডিট কাটবে, ও সেশন শেষে ১.৫ পাবে)")
-          : (meta.learn === "partner" ? "Start chat (1 hour · partner pays 3, I earn 1.5 at session end)" : meta.learn === "both" ? "Start chat (1 hour · both pay 3, 1.5 back each at session end)" : "Start chat (1 hour · I pay 3, partner earns 1.5 at session end)")) + "</button>";
+      (bn ? "চ্যাট শুরু করো" : "Start chat") + " · ১ ঘণ্টা · " + payTxt + "</button>";
+    if (!bn) controls = controls.replace("১ ঘণ্টা", "1 hour");
   }
   /* আগের scroll: নিচে থাকলে নতুন message-এ নিচেই, পুরনো পড়লে ওই জায়গাতেই। */
   var prevMsgs = $("chatMsgs");
@@ -262,20 +264,6 @@ function renderChat() {
     '<div class="chat-meter"><span>⏱ <b id="chatMins">' + bnNum(meta.minsLeft) + "</b> " + (bn ? "মিনিট বাকি" : "minutes left") + "</span>" +
     '<span>🪙 <b id="chatCredit">' + (meta.premium ? "∞" : bnNum(meta.creditLeft)) + "</b> " + (bn ? "ক্রেডিট" : "credit") + " " + (meta.premium ? (bn ? "প্রিমিয়াম (নমুনা)" : "Premium (sample)") : (bn ? "বাকি" : "left")) + "</span>" +
     '<span>' + (bn ? "আমার জমা" : "My balance") + ': <b id="chatBalance">' + bnNum(state.me.credits) + "</b></span></div>" +
-    (meta.autoPostType ? "" :
-    '<div class="seg small-seg chat-learn">' +
-    learnBtn("me", bn ? "আমি শিখবো" : "I learn") +
-    learnBtn("both", bn ? "দুজনেই শিখবো" : "We both learn") +
-    learnBtn("partner", bn ? "আমি শেখাবো" : "I teach") + "</div>") +
-    '<p class="hint"><b>' + pairLine + "</b><br>" +
-      (bn ? "তুমি বেছেছো: <b>" + choiceLabel(meta.learn) + "</b> · ও বেছেছে: <b>" + choiceLabel(meta.partnerLearn) + "</b><br>"
-          : "You chose: <b>" + choiceLabel(meta.learn) + "</b> · Partner chose: <b>" + choiceLabel(meta.partnerLearn) + "</b><br>") + (bn
-      ? (meta.autoPostType === "profile" ? "আগ্রহী পাঠানোর সময়ই বেছে নাও করা হয়েছে — তাই এখানে আর বেছে নাও বাছাই নেই। " : meta.autoPostType ? "পোস্ট দেখেই নিজে থেকে বোঝা গেছে কে শিখবে, কে শেখাবে — তাই এখানে বেছে নাও বাছাই নেই। " : "এখানে বেছে নাও করে সেশন শুরু করো। দুজনেই আলাদা করে বাছতে পারবে — কিন্তু একই বাছাই (দুজনেই শিখবো/দুজনেই শেখাবো) হবে না; একজন শিখলে আরেকজন শেখাবে, নাহলে দুজনেই “দুজনেই শিখবো”। ") + "ম্যাচ/গ্রহণ-এ ক্রেডিট কাটে না; চ্যাট শুরু হলেই যে শিখবে তার শুরুতে ৩ কাটে, শেখাবে সে সেশন শেষে ১.৫ পায়, প্ল্যাটফর্ম ১.৫ রাখে। " +
-        (meta.autoPostType ? "আগের বেছে নাও/পোস্ট অনুযায়ীই সেশন চলবে।" : learnLocked ? "সেশন শুরু হয়ে গেছে, তাই এই বাছাই আর বদলানো যাবে না — বন্ধ করে নতুন সেশন-এ আবার বাছা যাবে।" : "সেশন শুরু করলে এই বাছাই আর বদলানো যাবে না।") +
-        " ২০ মিনিট কথা = ১ ক্রেডিট। ব্যক্তিগত নম্বর/WhatsApp/Instagram ভাগ করা যাবে না।"
-      : (meta.autoPostType === "profile" ? "Selected when the interest was sent — no select option here. " : meta.autoPostType ? "The post already says who learns and who teaches, so there is no select option here. " : "Select here and start the session. Both sides choose separately — but the same choice (both “I learn” or both “I teach”) is not allowed; if one learns the other teaches, or both choose “We both learn”. ") + "Match/accept deducts nothing; when the chat starts the learner pays 3 at start, the teacher earns 1.5 at session end and the platform keeps 1.5. " +
-        (meta.autoPostType ? "The session follows the earlier selection/post." : learnLocked ? "The session has started, so this choice is locked — turn it off to choose again in a new session." : "Once the session starts, this choice cannot be changed.") +
-        " 20 minutes of talking = 1 credit. Personal numbers/WhatsApp/Instagram cannot be shared.") + "</p>" +
     '<div class="chat-msgs" id="chatMsgs">' + (msgs.length ? msgs.map(function (msg) {
       return '<div class="chat-msg' + (msg.from === state.me.username ? " mine" : "") + '">' +
         esc(msg.text) + "</div>";
@@ -343,21 +331,31 @@ function partnerChatDelta(username, meta, delta, kind, textBn, textEn) {
       delta: delta, whyBn: textBn, whyEn: textEn, time: Date.now() });
   }
 }
+/* দাম rating অনুযায়ী: 3★=২, 4★=৩, 5★=৪ ক্রেডিট (শেখানো মানুষের rating)।
+   শিখবে সে শুরুতে পুরো দাম দেয়, শেখাবে সে শেষে অর্ধেক পায়, প্ল্যাটফর্ম অর্ধেক।
+   দুজন শিখলে দুজনেরই দাম কেটে অর্ধেক ফেরত — শেষে অর্ধেক করে খরচ। */
+function ratingPrice(rating) { var r = Math.round(rating || 3); return r >= 5 ? 4 : r === 4 ? 3 : 2; }
+function chatPrices(username, meta) {
+  var partner = memberByUsername(username) || {};
+  return { mine: ratingPrice(partner.rating), partners: ratingPrice(state.me.rating) };
+}
 function payChatSession(username, meta, whyBn, whyEn) {
   var iLearn = meta.learn === "me" || meta.learn === "both";
   var partnerLearns = meta.learn === "partner" || meta.learn === "both";
+  var price = chatPrices(username, meta);
   meta.paidSession = true; meta.earnSettled = false;
+  meta.myPrice = iLearn ? price.mine : 0; meta.partnerPrice = partnerLearns ? price.partners : 0;
   if (iLearn) {
-    state.me.credits = roundCredit(state.me.credits - 3);
-    chatLedger(username, -3, whyBn + " · আমি শিখছি, শুরুতে আমার ৩ ক্রেডিট কেটেছে; ও সেশন শেষে ১.৫ পাবে, প্ল্যাটফর্ম ১.৫",
-      whyEn + " · I learn, my 3 credits deducted at start; partner earns 1.5 at session end, platform 1.5");
+    state.me.credits = roundCredit(state.me.credits - price.mine);
+    chatLedger(username, -price.mine, whyBn + " · আমি শিখছি, শুরুতে আমার " + bnNum(price.mine) + " ক্রেডিট কেটেছে; ও সেশন শেষে " + bnNum(price.mine / 2) + " পাবে, প্ল্যাটফর্ম " + bnNum(price.mine / 2),
+      whyEn + " · I learn, my " + price.mine + " credits deducted at start; partner earns " + (price.mine / 2) + " at session end, platform " + (price.mine / 2));
   }
   if (partnerLearns) {
-    partnerChatDelta(username, meta, -3, "pay", whyBn + " · তুমি শিখছো, শুরুতে তোমার ৩ ক্রেডিট কেটেছে",
-      whyEn + " · you learn, your 3 credits deducted at start");
+    partnerChatDelta(username, meta, -price.partners, "pay", whyBn + " · তুমি শিখছো, শুরুতে তোমার " + price.partners + " ক্রেডিট কেটেছে",
+      whyEn + " · you learn, your " + price.partners + " credits deducted at start");
     if (meta.learn === "partner") {
-      chatLedger(username, 0, whyBn + " · ও শিখছে, শুরুতে ওর ৩ কেটেছে; আমি সেশন শেষে ১.৫ পাবো, প্ল্যাটফর্ম ১.৫",
-        whyEn + " · partner learns and paid 3 at start; I earn 1.5 at session end, platform 1.5");
+      chatLedger(username, 0, whyBn + " · ও শিখছে, শুরুতে ওর " + bnNum(price.partners) + " কেটেছে; আমি সেশন শেষে " + bnNum(price.partners / 2) + " পাবো, প্ল্যাটফর্ম " + bnNum(price.partners / 2),
+        whyEn + " · partner learns and paid " + price.partners + " at start; I earn " + (price.partners / 2) + " at session end, platform " + (price.partners / 2));
     }
   }
 }
@@ -369,13 +367,13 @@ function settleTeacherEarn(username) {
   var iLearn = meta.learn === "me" || meta.learn === "both";
   var partnerLearns = meta.learn === "partner" || meta.learn === "both";
   if (partnerLearns) {
-    state.me.credits = roundCredit(state.me.credits + 1.5);
-    chatLedger(username, 1.5, "সেশন শেষ · আমি শেখিয়েছি, ৫০% হিসেবে ১.৫ ক্রেডিট পেয়েছি (প্ল্যাটফর্ম ১.৫)",
-      "Session ended · I taught, earned 1.5 credits as 50% (platform 1.5)");
+    var earnMine = (meta.partnerPrice || 3) / 2; state.me.credits = roundCredit(state.me.credits + earnMine);
+    chatLedger(username, earnMine, "সেশন শেষ · আমি শেখিয়েছি, ৫০% হিসেবে " + bnNum(earnMine) + " ক্রেডিট পেয়েছি (প্ল্যাটফর্ম " + bnNum(earnMine) + ")",
+      "Session ended · I taught, earned " + earnMine + " credits as 50% (platform " + earnMine + ")");
     saveProfileToCloud(state.me);
   }
   if (iLearn) {
-    partnerChatDelta(username, meta, 1.5, "earn",
+    var earnPartner = (meta.myPrice || 3) / 2; partnerChatDelta(username, meta, earnPartner, "earn",
       "সেশন শেষ · তুমি শেখিয়েছো, ৫০% হিসেবে ১.৫ ক্রেডিট পেয়েছো (প্ল্যাটফর্ম ১.৫)",
       "Session ended · you taught, earned 1.5 credits as 50% (platform 1.5)");
     if (meta.learn === "me") {
@@ -411,11 +409,12 @@ function chatStart(username, extra) {
   var partner = memberByUsername(username);
   var iLearn = meta.learn === "me" || meta.learn === "both";
   var partnerLearns = meta.learn === "partner" || meta.learn === "both";
-  if (iLearn && state.me.credits < 3) {
-    toast(state.lang === "bn" ? "ক্রেডিট কম — শিখতে ৩ ক্রেডিট লাগবে, ওয়ালেট থেকে কেনো" : "Not enough credits — learning needs 3, buy some in Wallet");
+  var price = chatPrices(username, meta);
+  if (iLearn && state.me.credits < price.mine) {
+    toast(state.lang === "bn" ? "ক্রেডিট কম — শিখতে " + bnNum(price.mine) + " ক্রেডিট লাগবে, ওয়ালেট থেকে কেনো" : "Not enough credits — learning needs " + price.mine + ", buy some in Wallet");
     showPage("wallet"); return;
   }
-  if (partnerLearns && partner && partner.credits < 3) {
+  if (partnerLearns && partner && partner.credits < price.partners) {
     toast(state.lang === "bn" ? "ওর ক্রেডিট কম — ও শিখলে ওর ৩ ক্রেডিট লাগবে"
       : "Partner has too few credits — learning costs them 3");
     return;
@@ -431,7 +430,7 @@ function chatStart(username, extra) {
     payChatSession(username, meta,
       extra ? "অতিরিক্ত ১ ঘণ্টা চ্যাট, ক্রেডিট ব্যবহার করো" : "১ ঘণ্টা চ্যাট শুরু",
       extra ? "extra 1-hour chat, Use credit" : "1-hour chat started");
-    meta.minsLeft = 60; meta.creditLeft = 3; meta.talked = 0; meta.premium = false;
+    meta.minsLeft = 60; meta.creditLeft = iLearn ? price.mine : price.partners; meta.talked = 0; meta.premium = false;
     meta.waitUntil = 0; meta.status = "running"; meta.updatedAt = Date.now();
     save(); saveProfileToCloud(state.me); publishChatSession(username); renderAll(); ensureChatTimer();
     toast(state.lang === "bn"
