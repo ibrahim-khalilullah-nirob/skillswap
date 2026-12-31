@@ -33,6 +33,13 @@ function chatMsgs(username) {
 /* Profile-এ click করলেই direct সেই chat box — শুধু ওই chat-ই দেখা যাবে,
    তালিকা/অন্য chat নয়, Messenger-এর মতো। */
 function openChat(username) {
+  /* Chat শুধু accept হওয়ার পর — accept না হলে chat খুলবে না। */
+  var accepted = state.sessions.some(function (s) { return s.partnerUsername === username; });
+  if (!accepted) {
+    toast(state.lang === "bn" ? "আগে Interested পাঠাও — ও accept করলেই chat খুলবে"
+      : "Send interest first — chat opens only after they accept");
+    return;
+  }
   closeProfile();
   state.chatWith = username;
   showPage("chat");
@@ -49,13 +56,28 @@ function renderChat() {
   /* একটা chat খোলা থাকলে শুধু ওইটাই — তালিকা লুকানো, বাইরের chat দেখা যাবে না। */
   list.style.display = state.chatWith ? "none" : "";
   box.style.display = state.chatWith ? "" : "none";
-  var partners = {};
-  state.sessions.forEach(function (s) { partners[s.partnerUsername] = true; });
-  var members = allMembers().filter(function (m) { return m.username !== state.me.username; })
-    .sort(function (a, b) { return (partners[b.username] ? 1 : 0) - (partners[a.username] ? 1 : 0); });
+  /* Chat তালিকায় শুধু তারাই, যারা accept করেছে (session হয়েছে)।
+     যার সঙ্গে শেষে কথা হয়েছে, সে সবার উপরে — Messenger-এর মতো।
+     নতুন message এলে auto-refresh-এ তালিকা নিজেই হালনাগাদ হয়। */
+  var partnerAt = {};
+  state.sessions.forEach(function (s) {
+    if (!partnerAt[s.partnerUsername] || s.time > partnerAt[s.partnerUsername])
+      partnerAt[s.partnerUsername] = s.time || 0;
+  });
+  var lastAt = function (username) {
+    var last = chatMsgs(username).slice(-1)[0];
+    return Math.max(last ? last.time || 0 : 0, partnerAt[username] || 0);
+  };
+  var members = allMembers().filter(function (m) {
+      return m.username !== state.me.username && partnerAt[m.username] != null;
+    })
+    .sort(function (a, b) { return lastAt(b.username) - lastAt(a.username); });
   list.innerHTML = '<p class="hint">' + (bn
-    ? "Profile-এ click করলেই direct chat box খুলবে। Session নেওয়ার সময় ৩ credit কাটে, ১ ঘণ্টা কথা; extra ১ ঘণ্টা চাইলে Use credit-এ আবার ৩ কাটে। প্রতিবার ledger-এ কখন, কত, কেন — সব দেখা যাবে। বিরতিতে কাটবে না। (নমুনা গতি: ১ সেকেন্ড = ১ মিনিট)"
-    : "Tap a profile to open its chat box directly. Taking a session deducts 3 credits for 1 hour of talking; Use credit deducts 3 again for 1 extra hour. Every deduction shows in the ledger with when, how much and why. Breaks are free. (Sample speed: 1 second = 1 minute)") + "</p>" +
+    ? "এখানে শুধু তারাই আছে, যারা তোমার swap accept করেছে। যার সঙ্গে শেষে কথা হয়েছে সে সবার উপরে। Profile-এ click করলেই direct chat box খুলবে। Session নেওয়ার সময় ৩ credit কাটে, ১ ঘণ্টা কথা; extra ১ ঘণ্টা চাইলে Use credit-এ আবার ৩ কাটে। প্রতিবার ledger-এ কখন, কত, কেন — সব দেখা যাবে। বিরতিতে কাটবে না। (নমুনা গতি: ১ সেকেন্ড = ১ মিনিট)"
+    : "Only people who accepted your swap are here. Whoever you talked to last is on top. Tap a profile to open its chat box directly. Taking a session deducts 3 credits for 1 hour of talking; Use credit deducts 3 again for 1 extra hour. Every deduction shows in the ledger with when, how much and why. Breaks are free. (Sample speed: 1 second = 1 minute)") + "</p>" +
+    (members.length ? "" : '<p class="muted">' + (bn
+      ? "এখনো কোনো chat নেই। Feed থেকে কারো post-এ Interested দাও — ও accept করলেই এখানে chat আসবে।"
+      : "No chats yet. Tap Interested on a Feed post — once they accept, the chat appears here.") + "</p>") +
     members.map(function (m) {
       var meta = state.chatMeta && state.chatMeta[m.username];
       var last = chatMsgs(m.username).slice(-1)[0];

@@ -671,7 +671,7 @@ function openProfile(id) {
     (history.length
       ? history.map(function (s) { return '<div class="ledger-item"><span>' + esc(skillLabel(s.skill)) + "</span><span>" + bnNum(s.cost) + " credit</span></div>"; }).join("")
       : '<p class="muted">' + (state.lang === "bn" ? "এখনো swap হয়নি।" : "No swaps yet.") + "</p>") +
-    (state.me && id !== state.me.id
+    (state.me && id !== state.me.id && history.length
       ? '<p><button class="ghost-btn" onclick="openChat(\'' + esc(m.username) + '\')">💬 ' +
         (state.lang === "bn" ? "Chat box খোলো" : "Open chat box") + "</button></p>"
       : "") +

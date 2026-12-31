@@ -102,18 +102,15 @@ function coverHtml(meta, extraStyle) {
     "</div>";
 }
 
-/* ---------- নমুনা সদস্য (সব জায়গায় "নমুনা" লেবেল) ---------- */
+/* ---------- নমুনা সদস্য: অল্প কয়েকজনই (সব জায়গায় "নমুনা" লেবেল) ----------
+   আসল মানুষ sign up করলেই তাদের profile এখানে যোগ হয় (Firestore থেকে)।
+   Community-তে মানুষ দেখানোর জন্য এই কয়েকজন রাখা, বাকি সব আসল। */
 var SAMPLES = [
-  { id: "s1", name: "সাকিব হাসান", username: "sakib.video", type: "student", inst: "Southeast University", dept: "CSE", batch: "2023", skills: ["Video Editing", "Photography"], rating: 4.9, reviews: 32, credits: 18, swaps: 41, whatsapp: "01711000001", sample: true },
-  { id: "s2", name: "তানিয়া রহমান", username: "tania.eng", type: "student", inst: "Dhaka University", dept: "English", batch: "2024", skills: ["English Speaking"], rating: 4.8, reviews: 27, credits: 14, swaps: 35, whatsapp: "01711000002", sample: true },
-  { id: "s3", name: "রাফি উদ্দিন", username: "rafi.guitar", type: "student", inst: "BRAC University", dept: "BBA", batch: "2024", skills: ["Guitar"], rating: 4.6, reviews: 19, credits: 9, swaps: 22, whatsapp: "01711000003", sample: true },
-  { id: "s4", name: "মেহেদী হাসান", username: "mehedi.code", type: "student", inst: "BUET", dept: "CSE", batch: "2022", skills: ["C Programming"], rating: 4.7, reviews: 24, credits: 21, swaps: 30, whatsapp: "01711000004", sample: true },
-  { id: "s5", name: "নুসরাত জাহান", username: "nusrat.draw", type: "student", inst: "Dhaka College", dept: "Arts", batch: "2025", skills: ["Drawing"], rating: 4.4, reviews: 12, credits: 7, swaps: 15, whatsapp: "01711000005", sample: true },
-  { id: "s6", name: "আরিফুল ইসলাম", username: "arif.excel", type: "general", profession: "চাকরিজীবী", district: "Dhaka", skills: ["Excel"], rating: 4.5, reviews: 16, credits: 11, swaps: 18, whatsapp: "01711000006", sample: true },
-  { id: "s7", name: "শারমিন আক্তার", username: "sharmin.type", type: "general", profession: "Freelancer", district: "Chattogram", skills: ["Bangla Typing", "Excel"], rating: 4.2, reviews: 9, credits: 6, swaps: 11, whatsapp: "01711000007", sample: true },
-  { id: "s8", name: "তৌহিদুল ইসলাম", username: "touhid.photo", type: "student", inst: "NSU", dept: "BBA", batch: "2023", skills: ["Photography"], rating: 3.8, reviews: 8, credits: 5, swaps: 9, whatsapp: "01711000008", sample: true },
-  { id: "s9", name: "ফারিয়া হক", username: "faria.eng", type: "student", inst: "Southeast University", dept: "Pharmacy", batch: "2024", skills: ["English Speaking", "Drawing"], rating: 3.5, reviews: 6, credits: 4, swaps: 7, whatsapp: "01711000009", sample: true },
-  { id: "s10", name: "ইমরান খান", username: "imran.edit", type: "student", inst: "DIU", dept: "CSE", batch: "2025", skills: ["Video Editing"], rating: 3.2, reviews: 4, credits: 3, swaps: 5, whatsapp: "01711000010", sample: true }
+  { id: "s1", name: "সাকিব হাসান", username: "sakib.video", type: "student", inst: "Southeast University", dept: "CSE", batch: "2023", skills: ["Video Editing", "Photography"], rating: 4.9, reviews: 32, credits: 18, swaps: 41, sample: true },
+  { id: "s2", name: "তানিয়া রহমান", username: "tania.eng", type: "student", inst: "Dhaka University", dept: "English", batch: "2024", skills: ["English Speaking", "Bangla Typing"], rating: 4.8, reviews: 27, credits: 14, swaps: 35, sample: true },
+  { id: "s3", name: "রাফি উদ্দিন", username: "rafi.guitar", type: "student", inst: "BRAC University", dept: "BBA", batch: "2024", skills: ["Guitar", "Drawing"], rating: 4.6, reviews: 19, credits: 9, swaps: 22, sample: true },
+  { id: "s4", name: "মেহেদী হাসান", username: "mehedi.code", type: "student", inst: "BUET", dept: "CSE", batch: "2022", skills: ["C Programming"], rating: 4.7, reviews: 24, credits: 21, swaps: 30, sample: true },
+  { id: "s6", name: "আরিফুল ইসলাম", username: "arif.excel", type: "general", profession: "চাকরিজীবী", district: "Dhaka", skills: ["Excel"], rating: 4.5, reviews: 16, credits: 11, swaps: 18, sample: true }
 ];
 /* Referral code: নাম দিয়ে নয়, unique random professional code, যেমন SS-7K2PX9 */
 function makeReferralCode() {
@@ -122,13 +119,11 @@ function makeReferralCode() {
   for (var i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
   return code;
 }
-var SAMPLE_REFERRALS = ["SS-7K2PX9", "SS-4M8QRT", "SS-9BX3KD", "SS-2F6WZN", "SS-8H5JPL", "SS-3D9VXC", "SS-6N4KMB", "SS-5R7TQW", "SS-9P2XFH", "SS-4Z8LKD"];
+var SAMPLE_REFERRALS = ["SS-7K2PX9", "SS-4M8QRT", "SS-9BX3KD", "SS-2F6WZN", "SS-8H5JPL"];
 SAMPLES.forEach(function (m, i) { m.referral = SAMPLE_REFERRALS[i]; m.photo = ""; });
 
 var SAMPLE_POSTS = [
   { id: "p1", authorId: "s2", type: "teach", skill: "English Speaking", text: "প্রতিদিন সন্ধ্যায় ১ ঘণ্টা English speaking practice করাতে পারি।", time: Date.now() - 3600e3 * 5, sample: true },
-  { id: "p2", authorId: "s8", type: "swap", skill: "Photography", text: "আমি Photography শেখাবো, বদলে Video Editing শিখতে চাই।", time: Date.now() - 3600e3 * 9, sample: true },
-  { id: "p3", authorId: "s5", type: "learn", skill: "Guitar", text: "আমার কোনো skill নেই, Guitar শিখতে চাই।", time: Date.now() - 3600e3 * 26, sample: true },
   { id: "p4", authorId: "s4", type: "teach", skill: "C Programming", text: "C programming-এর basic থেকে loop, array পর্যন্ত শেখাতে পারি।", time: Date.now() - 3600e3 * 50, sample: true }
 ];
 
