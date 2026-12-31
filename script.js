@@ -269,14 +269,27 @@ function ratingLabel(m) {
 /* সব সদস্য একসাথে: নমুনা + Firestore থেকে আসা + আমি */
 function allMembers() {
   var stats = ratingStats();
-  var list = SAMPLES.map(function (m) {
-    var o = state.overrides[m.id] || {};
-    return Object.assign({}, m, o);
-  });
+  var seen = {}, list = [];
+  // আসল account আগে: Firestore-এর সব profile + আমি।
+  // একই @username দুবার এলে একবারই দেখাবে।
   state.remoteProfiles.forEach(function (p) {
-    if (!state.me || p.username !== state.me.username) list.push(withRating(p, stats));
+    if (!p || !p.username || seen[p.username]) return;
+    if (state.me && p.username === state.me.username) return; // নিজেরটা নিচে যোগ হবে
+    seen[p.username] = true;
+    if (!Array.isArray(p.skills)) p.skills = [];
+    list.push(withRating(p, stats));
   });
-  if (state.me) list.push(withRating(state.me, stats));
+  if (state.me && !seen[state.me.username]) {
+    seen[state.me.username] = true;
+    list.push(withRating(state.me, stats));
+  }
+  // নমুনা সদস্য শেষে, আসল কারো সঙ্গে username মিললে নমুনাটা বাদ।
+  SAMPLES.forEach(function (m) {
+    if (seen[m.username]) return;
+    seen[m.username] = true;
+    var o = state.overrides[m.id] || {};
+    list.push(Object.assign({}, m, o));
+  });
   return list;
 }
 /* id দিয়ে সদস্য খোঁজা। */

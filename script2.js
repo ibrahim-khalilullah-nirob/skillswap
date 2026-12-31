@@ -63,10 +63,19 @@ function loadFromCloud(force) {
   if (!force && state._cloudAt && now - state._cloudAt < CLOUD_MIN_GAP) return; // cache-এর data-ই চলবে
   if (state._cloudLoading) return;
   state._cloudLoading = true; state._cloudAt = now;
-  var done = 0;
-  function finish() { if (++done >= 3) { state._cloudLoading = false; saveCloudCache(); } }
-  db.collection("profiles").limit(200).get().then(function (snap) { // নতুন profile-ও যেন search-এ আসে, তাই সীমা বড়
-    state.remoteProfiles = snap.docs.map(function (d) { var p = d.data(); p.id = "r-" + p.username; p.photo = p.photo || ""; delete p.passHash; return p; });
+  var done = 0, profilesOk = false;
+  function finish() {
+    if (++done < 3) return;
+    state._cloudLoading = false;
+    if (profilesOk) saveCloudCache(); // সফল হলেই cache হালনাগাদ
+    else state._cloudAt = Date.now() - CLOUD_MIN_GAP + 15000; // ব্যর্থ হলে ১৫ সেকেন্ড পর আবার চেষ্টা, খালি cache দিয়ে ভালো data মোছা নয়
+  }
+  // Firestore-এর সব profile আনা হয়, যাতে members পর্দায় সব account দেখা যায়।
+  db.collection("profiles").limit(500).get().then(function (snap) {
+    profilesOk = true;
+    var seen = {};
+    state.remoteProfiles = snap.docs.map(function (d) { var p = d.data(); p.id = "r-" + p.username; p.photo = p.photo || ""; if (!Array.isArray(p.skills)) p.skills = []; delete p.passHash; return p; })
+      .filter(function (p) { if (!p.username || seen[p.username]) return false; seen[p.username] = true; return true; });
     if (state.me) renderAll();
   }).catch(function () { restoreCloudCache(); if (state.me) renderAll(); }).then(finish, finish);
   db.collection("posts").orderBy("time", "desc").limit(50).get().then(function (snap) {
@@ -135,12 +144,13 @@ function memberMeta(m) {
 function memberRow(m, rank) {
   var sampleBadge = m.sample ? ' <span class="badge sample">' + (state.lang === "bn" ? "নমুনা" : "Sample") + "</span>" : "";
   var typeBadge = ' <span class="badge">' + (m.type === "general" ? (state.lang === "bn" ? "সাধারণ" : "General") : (state.lang === "bn" ? "শিক্ষার্থী" : "Student")) + "</span>";
+  var youBadge = state.me && m.username === state.me.username ? ' <span class="badge sample">' + (state.lang === "bn" ? "তুমি" : "You") + "</span>" : "";
   return '<div class="row-card">' +
     (rank ? '<div class="rank-num">#' + bnNum(rank) + "</div>" : "") +
     avatarHtml(m) +
-    '<div class="grow"><div class="name-line">' + esc(m.name) + ' <span class="username">@' + esc(m.username) + "</span>" + sampleBadge + typeBadge + "</div>" +
+    '<div class="grow"><div class="name-line">' + esc(m.name) + ' <span class="username">@' + esc(m.username) + "</span>" + sampleBadge + typeBadge + youBadge + "</div>" +
     '<div class="muted">' + memberMeta(m) + "</div>" +
-    '<div class="chips">' + m.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div></div>" +
+    '<div class="chips">' + (m.skills || []).map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div></div>" +
     '<div style="text-align:right"><div class="stars">' + ratingLabel(m) + '</div>' +
     '<div class="muted">' + (state.lang === "bn" ? "গড় রেটিং" : "Avg rating") + "</div>" +
     '<button class="ghost-btn" onclick="openProfile(\'' + m.id + '\')">' + (state.lang === "bn" ? "প্রোফাইল" : "Profile") + "</button>" +
@@ -388,11 +398,24 @@ function postInCommunity(skill) {
 function renderMembers() {
   var q = searchQuery("memberSearch");
   if (q) fetchProfileByUsername(q);
-  // Search না করলে তালিকায় অন্যরা; search করলে নিজের profile-ও আসবে,
-  // যাতে profile তৈরি করে নিজেই খুঁজে দেখতে পারো ঠিক আছে কিনা।
-  var list = ranked(allMembers()).filter(function (m) { return q || !state.me || m.id !== state.me.id; });
-  if (q) list = list.filter(function (m) { return memberMatches(m, q); });
-  $("memberList").innerHTML = list.map(function (m) { return memberRow(m); }).join("");
+  // Cloud profile এখনো না এলে (quota/ইন্টারনেট) আবার আনার চেষ্টা,
+  // তবে ২০ সেকেন্ডে একবারের বেশি নয় — quota বাঁচাতে।
+  if (db && !state.remoteProfiles.length && !state._cloudLoading &&
+      Date.now() - (state._membersFetchAt || 0) > 20000) {
+    state._membersFetchAt = Date.now();
+    loadFromCloud(true);
+  }
+  // Members পর্দায় সব account: Firestore-এর সবাই + আমি + নমুনা।
+  var all = ranked(allMembers());
+  var list = q ? all.filter(function (m) { return memberMatches(m, q); }) : all;
+  var realCount = all.filter(function (m) { return !m.sample && !m.demo; }).length;
+  var countEl = $("memberCount");
+  if (countEl) countEl.textContent = state.lang === "bn"
+    ? "মোট " + bnNum(all.length) + " জন সদস্য (আসল account " + bnNum(realCount) + " জন, নমুনা " + bnNum(all.length - realCount) + " জন)"
+    : all.length + " members in total (" + realCount + " real accounts, " + (all.length - realCount) + " sample)";
+  $("memberList").innerHTML = list.length
+    ? list.map(function (m) { return memberRow(m); }).join("")
+    : '<p class="muted">' + (state.lang === "bn" ? "কাউকে পাওয়া যায়নি।" : "No member found.") + "</p>";
 }
 /* দুই দিকের match খোঁজা: আমি যা চাই সে পারে, সে যা চায় আমি পারি। */
 function findMatch() {
@@ -838,7 +861,7 @@ function openProfile(id) {
     '<div class="stat"><b>' + ratingLabel(m) + "</b>" + (state.lang === "bn" ? "গড় রেটিং" : "Avg rating") + "</div>" +
     '<div class="stat"><b>#' + bnNum(rank) + "</b>Ranking</div>" +
     '<div class="stat"><b>' + bnNum(m.swaps) + "</b>" + (state.lang === "bn" ? "মোট সোয়াপ" : "Total swaps") + "</div></div>" +
-    "<h4>" + (state.lang === "bn" ? "স্কিল" : "Skill") + "</h4><div class=\"chips\">" + m.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div>" +
+    "<h4>" + (state.lang === "bn" ? "স্কিল" : "Skill") + "</h4><div class=\"chips\">" + (m.skills || []).map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div>" +
     "<h4>" + (state.lang === "bn" ? "আমার সাথে বিনিময়-এর ইতিহাস" : "Swap history with me") + "</h4>" +
     (history.length
       ? history.map(function (s) { return '<div class="ledger-item"><span>' + esc(skillLabel(s.skill)) + "</span><span>" + bnNum(s.cost || 3) + " credit</span></div>"; }).join("")
