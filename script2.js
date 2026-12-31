@@ -2,9 +2,9 @@
    SkillSwap — দ্বিতীয় অংশ: cloud, page, swap, wallet
    ------------------------------------------------------------
    এখানকার বড় নিয়মগুলো দলের সিদ্ধান্ত:
-   - আগ্রহ পাঠালে credit কাটে না, accept হলেই কাটে
-   - যে শিখবে সে দেয়, যে শেখাবে সে অর্ধেক পায়,
-     দুজনেই শেখালে platform মাঝখানে ৫০% রাখে
+   - Match/accept-এ credit কাটে না, chat শুরু হলেই কাটে
+   - যে শিখবে সে দেয়, যে শেখাবে তার কাটে না,
+     দুজনেই শিখলে দুজনেরই কাটে
    - rating গোপন, শুধু গড় দেখা যায়
    - Student-দের credit-এ ২০% ছাড়
    ============================================================ */
@@ -353,40 +353,29 @@ function findMatch() {
     (twoWay ? (state.lang === "bn" ? " — দুই দিকের swap হতে পারে!" : " — a two-way swap is possible!") : "") + "</div>" +
     matches.map(function (m) { return memberRow(m); }).join("");
 }
-/* Swap-এর অনুরোধ পাঠানো। */
+/* সরাসরি match: তখনই credit কাটে না — chat শুরু হলেই যে শিখবে তার কাটবে। */
 function requestSwap(partnerId) {
   var partner = memberById(partnerId);
   if (!partner || partner.id === state.me.id) return;
-  var cost = costFor(partner.rating);
-  if (state.me.credits < netFor(cost)) {
-    toast(state.lang === "bn" ? "Credit কম আছে — ওয়ালেট থেকে credit কেনো" : "Not enough credits — buy some in Wallet");
-    closeProfile(); showPage("wallet"); return;
-  }
-  // net অর্ধেক কাটে: শেখার খরচ −দাম, শেখানো আয় +অর্ধেক, platform ৫০%
-  state.me.credits = roundCredit(state.me.credits - netFor(cost));
-  if (partner.sample) {
-    var o = state.overrides[partner.id] || {};
-    o.credits = Math.max(0, roundCredit((o.credits != null ? o.credits : partner.credits) - netFor(cost)));
-    state.overrides[partner.id] = o;
-  }
   var session = {
     id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
-    partnerUsername: partner.username, skill: partner.skills[0] || "", cost: cost,
+    partnerUsername: partner.username, skill: partner.skills[0] || "", cost: 3, postType: "",
     status: "active", time: Date.now(), rated: 0
   };
   state.sessions.unshift(session);
-  state.ledger.unshift({ text: swapLedgerText(partner.name, cost), amount: -netFor(cost), time: Date.now() });
-  save(); saveProfileToCloud(state.me); saveSwapToCloud(session);
+  if (typeof presetChatFromPost === "function") presetChatFromPost(partner.username, "", false);
+  save(); saveSwapToCloud(session);
   closeProfile(); showPage("sessions");
   toast(state.lang === "bn"
-    ? "Swap নিশ্চিত! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + " — net −" + bnNum(netFor(cost)) + " credit, chat box খুলেছে"
-    : "Swap confirmed! Learning −" + cost + ", teaching +" + netFor(cost) + " — net −" + netFor(cost) + " credits, chat box opened");
+    ? "Match হয়েছে! এখনো credit কাটেনি — chat শুরু করলেই যে শিখবে তার ৩ credit কাটবে"
+    : "Matched! No credit deducted yet — when the chat starts, the learner pays 3 credits");
 }
 
 
 /* ---------- আগ্রহ / Notification / Accept ----------
-   নিয়ম: আগ্রহ পাঠালে credit কাটে না। মালিক profile দেখে accept করলেই
-   দুই পক্ষের net অর্ধেক credit কাটে (platform ৫০% রাখে), chat box খোলে। */
+   নিয়ম: Interested/match/accept — কোনোটাতেই credit কাটে না।
+   Profile দেখে accept হলে chat খোলে; chat শুরু হলেই যে শিখবে তার কাটে।
+   Post-এর ধরন দেখে কে শিখবে auto বসে, chat শুরুর আগে বদলানো যায়। */
 /* আসা আর পাঠানো সব আগ্রহ একসঙ্গে। */
 function allInterests() {
   var seen = {}, out = [];
@@ -425,93 +414,117 @@ function interestButton(author, post, wide) {
     return '<button class="ghost-btn" disabled' + style + '>' + (bn ? "✓ Swap চলছে" : "✓ Swap in progress") + "</button>";
   if (sent)
     return '<button class="ghost-btn" disabled' + style + '>' + (bn ? "⏳ আগ্রহ পাঠানো হয়েছে" : "⏳ Interest sent") + "</button>";
-  var postArg = post ? "'" + post.id + "'" : "''";
-  return '<button class="primary-btn" onclick="sendInterest(\'' + author.id + '\',' + postArg + ')"' + style + '>' +
+  if (post) {
+    return '<button class="primary-btn" onclick="sendInterest(\'' + author.id + '\',\'' + post.id + '\')"' + style + '>' +
+      (bn ? "🙋 আগ্রহী" : "🙋 Interested") + "</button>";
+  }
+  /* Profile থেকে হলে আগে profile খুলবে — সেখানে select করে তারপর interest যাবে। */
+  return '<button class="primary-btn" onclick="openProfile(\'' + author.id + '\')"' + style + '>' +
     (bn ? "🙋 আগ্রহী" : "🙋 Interested") + "</button>";
 }
-/* আগ্রহ পাঠানো — তখনই credit কাটে না, accept হলেই কাটে। */
-function sendInterest(partnerId, postId) {
+/* Profile থেকে Interested: পাঠানোর সময়ই select — আমি শিখতে চাই /
+   আমি শেখাতে চাই / দুজনেই exchange — তারপর interest যাবে। */
+function chooseInterestMode(id, mode) {
+  var prev = state._interestChoice && state._interestChoice.id === id ? state._interestChoice : {};
+  var skillEl = $("interestSkill"), reasonEl = $("interestReason");
+  state._interestChoice = { id: id, mode: mode,
+    skill: skillEl ? skillEl.value : prev.skill || "",
+    reason: reasonEl ? reasonEl.value : prev.reason || "" };
+  openProfile(id);
+}
+function sendProfileInterest(id) {
+  var saved = state._interestChoice && state._interestChoice.id === id ? state._interestChoice : {};
+  var choice = saved.mode || "";
+  var skill = ($("interestSkill") || {}).value || saved.skill || "";
+  var reason = (($("interestReason") || {}).value || saved.reason || "").trim();
+  if (!choice) {
+    toast(state.lang === "bn" ? "আগে select করো: আমি শিখতে চাই / আমি শেখাতে চাই / দুজনেই exchange"
+      : "Select first: I want to learn / I want to teach / We both exchange");
+    return;
+  }
+  if (!skill || !reason) {
+    toast(state.lang === "bn" ? "কোন skill আর কেন চাও — পুরো details লিখে পাঠাও, যাতে ও বুঝে accept করতে পারে"
+      : "Write which skill and why — full details, so they can understand before accepting");
+    return;
+  }
+  sendInterest(id, "", choice, skill, reason);
+}
+/* আগ্রহ পাঠানো — credit কাটে না; accept-এর পর chat শুরু হলেই কাটবে।
+   Post হলে choice post থেকেই auto, profile হলে পাঠানোর সময় select করা। */
+function sendInterest(partnerId, postId, choice, skill, reason) {
   var partner = memberById(partnerId);
   if (!partner || !state.me || partner.username === state.me.username) return;
   var post = postId ? allPosts().filter(function (x) { return x.id === postId; })[0] : null;
   if (mySentInterest(partner.username, postId) || activeSessionWith(partner.username)) return;
+  if (!post && choice !== "me" && choice !== "partner" && choice !== "both") {
+    openProfile(partnerId); return; // profile থেকে select ছাড়া interest যাবে না
+  }
+  var autoChoice = post ? (post.type === "teach" ? "me" : post.type === "learn" ? "partner" : "both") : choice;
+  var finalSkill = post ? post.skill : (skill || partner.skills[0] || "");
+  /* Interest-এর সঙ্গে পুরো details যাবে: কি কারণে, কি শেখাবে/শিখবে —
+     ওপাশ বুঝে তারপর accept করবে। */
+  var finalReason = post
+    ? (post.type === "teach"
+      ? "তোমার “শেখাতে চাই” post দেখে আগ্রহী — " + finalSkill + " শিখতে চাই। Post: " + post.text
+      : post.type === "learn"
+      ? "তোমার “শিখতে চাই” post দেখে আগ্রহী — " + finalSkill + " শেখাতে চাই। Post: " + post.text
+      : "তোমার “Swap চাই” post দেখে আগ্রহী — দুজনেই exchange করে " + finalSkill + " শিখবো/শেখাবো। Post: " + post.text)
+    : reason;
   var it = {
     id: "interest-" + Date.now(), type: "interest",
     fromUsername: state.me.username, fromName: state.me.name,
     toUsername: partner.username, toName: partner.name,
-    postId: postId || "", skill: post ? post.skill : (partner.skills[0] || ""),
+    postId: postId || "", postType: post ? post.type : "", choice: autoChoice, skill: finalSkill, reason: finalReason, postText: post ? post.text : "",
     status: "pending", time: Date.now(), sample: !!partner.sample
   };
   state.interests.unshift(it); save(); saveInterestToCloud(it);
   closeProfile(); renderAll();
   toast(state.lang === "bn"
-    ? "আগ্রহ পাঠানো হয়েছে — " + partner.name + " accept করলেই credit কাটবে, তার আগে নয়"
-    : "Interest sent — credits are deducted only if " + partner.name + " accepts");
+    ? "আগ্রহ পাঠানো হয়েছে — " + partner.name + " profile দেখে accept করলে chat খুলবে, credit কাটবে chat শুরুতে"
+    : "Interest sent — if " + partner.name + " accepts after viewing your profile, the chat opens; credit is deducted when the chat starts");
   if (partner.sample) setTimeout(function () { sampleAccept(it.id); }, 3000); // নমুনা demo: নমুনা সদস্য নিজে accept করে
 }
-/* নমুনা সদস্য নিজে accept করে (নমুনা বলে লেখা আছে)। */
+/* নমুনা সদস্য নিজে accept করে (নমুনা বলে লেখা আছে) — accept-এ credit কাটে না। */
 function sampleAccept(id) {
   var it = state.interests.filter(function (x) { return x.id === id; })[0];
   if (!it || it.status !== "pending") return;
   var partner = memberByUsername(it.toUsername);
   if (!partner) return;
-  var cost = costFor(partner.rating);
-  if (state.me.credits < netFor(cost)) {
-    it.status = "declined"; save(); saveInterestToCloud(it); renderAll();
-    toast(state.lang === "bn" ? "Credit কম — নমুনা swap গ্রহণ করা গেলো না, ওয়ালেট থেকে credit কেনো"
-      : "Not enough credits — sample swap could not be accepted, buy credits in Wallet");
-    return;
-  }
-  it.status = "accepted"; it.cost = cost;
+  it.status = "accepted"; it.cost = 3;
   if (state.appliedInterests.indexOf(it.id) === -1) state.appliedInterests.push(it.id);
-  state.me.credits = roundCredit(state.me.credits - netFor(cost));
-  var o = state.overrides[partner.id] || {};
-  o.credits = Math.max(0, roundCredit((o.credits != null ? o.credits : partner.credits) - netFor(cost)));
-  state.overrides[partner.id] = o;
   state.sessions.unshift({
     id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
-    partnerUsername: partner.username, skill: it.skill, cost: cost, interestId: it.id,
+    partnerUsername: partner.username, skill: it.skill, cost: 3, interestId: it.id, postType: it.postType || "",
     status: "active", time: Date.now(), rated: 0
   });
-  state.ledger.unshift({ text: swapLedgerText(partner.name, cost), amount: -netFor(cost), time: Date.now() });
-  save(); saveProfileToCloud(state.me); saveInterestToCloud(it); renderAll();
+  if (typeof presetChatFromPost === "function") presetChatFromPost(partner.username, it.postType, false, it.choice);
+  save(); saveInterestToCloud(it); renderAll();
   toast(state.lang === "bn"
-    ? "🔔 " + partner.name + " (নমুনা) accept করেছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", chat box খুলেছে"
-    : "🔔 " + partner.name + " (Sample) accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", chat box opened");
+    ? "🔔 " + partner.name + " (নমুনা) accept করেছে! Credit এখনো কাটেনি — chat শুরু করলেই ঘণ্টা হিসেবে যে শিখবে তার ৩ credit কাটবে"
+    : "🔔 " + partner.name + " (Sample) accepted! No credit deducted yet — the learner pays 3 credits per hour when the chat starts");
+  openChat(partner.username); // accept হলেই direct chat box
 }
-/* Accept হলেই credit হিসাব, session তৈরি, chat খোলে। */
+/* Profile দেখে accept: session তৈরি, chat খোলে — credit কাটে chat শুরুতে, এখন নয়। */
 function acceptInterest(id) {
   var it = allInterests().filter(function (x) { return x.id === id; })[0];
   if (!it || it.status !== "pending" || it.toUsername !== state.me.username) return;
   var partner = memberByUsername(it.fromUsername) ||
     { id: "r-" + it.fromUsername, name: it.fromName, username: it.fromUsername, rating: 4, credits: 0, skills: [], photo: "" };
-  var cost = costFor(partner.rating || 4);
-  if (state.me.credits < netFor(cost)) {
-    toast(state.lang === "bn" ? "Credit কম আছে — গ্রহণ করা যাবে না, ওয়ালেট থেকে credit কেনো"
-      : "Not enough credits — cannot accept, buy credits in Wallet");
-    showPage("wallet"); return;
-  }
-  it.status = "accepted"; it.cost = cost;
+  it.status = "accepted"; it.cost = 3;
   if (state.appliedInterests.indexOf(it.id) === -1) state.appliedInterests.push(it.id);
-  state.me.credits = roundCredit(state.me.credits - netFor(cost));
-  if (partner.sample) {
-    var o = state.overrides[partner.id] || {};
-    o.credits = Math.max(0, roundCredit((o.credits != null ? o.credits : partner.credits) - netFor(cost)));
-    state.overrides[partner.id] = o;
-  }
   var local = state.interests.filter(function (x) { return x.id === id; })[0];
-  if (local) { local.status = "accepted"; local.cost = cost; } else state.interests.unshift(it);
+  if (local) { local.status = "accepted"; local.cost = 3; } else state.interests.unshift(it);
   state.sessions.unshift({
     id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
-    partnerUsername: partner.username, skill: it.skill, cost: cost, interestId: it.id,
+    partnerUsername: partner.username, skill: it.skill, cost: 3, interestId: it.id, postType: it.postType || "",
     status: "active", time: Date.now(), rated: 0
   });
-  state.ledger.unshift({ text: swapLedgerText(partner.name, cost), amount: -netFor(cost), time: Date.now() });
-  save(); saveProfileToCloud(state.me); saveInterestToCloud(it); renderAll();
-  showPage("sessions");
+  if (typeof presetChatFromPost === "function") presetChatFromPost(partner.username, it.postType, true, it.choice);
+  save(); saveInterestToCloud(it); renderAll();
   toast(state.lang === "bn"
-    ? "Swap accept হয়েছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", chat box খুলেছে"
-    : "Swap accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", chat box opened");
+    ? "Swap accept হয়েছে! Credit এখনো কাটেনি — chat শুরু করলেই ঘণ্টা হিসেবে যে শিখবে তার ৩ credit কাটবে"
+    : "Swap accepted! No credit deducted yet — the learner pays 3 credits per hour when the chat starts");
+  openChat(partner.username); // accept হলেই direct chat box
 }
 /* বাদ দিলে কোনো credit কাটে না। */
 function declineInterest(id) {
@@ -523,7 +536,7 @@ function declineInterest(id) {
   save(); saveInterestToCloud(it); renderAll();
   toast(state.lang === "bn" ? "বাদ দেওয়া হয়েছে — কোনো credit কাটেনি" : "Declined — no credits deducted");
 }
-/* আমি আগ্রহ পাঠিয়েছিলাম, ওপাশ accept করেছে — আমার দিকের credit/session এখানে বসে */
+/* আমি আগ্রহ পাঠিয়েছিলাম, ওপাশ accept করেছে — session বসে, credit কাটে না */
 function applyAcceptedInterests() {
   if (!state.me) return;
   var changed = false;
@@ -535,23 +548,20 @@ function applyAcceptedInterests() {
         return x.partnerUsername === it.toUsername && x.status === "done" && x.time >= it.time;
       });
     if (already) { state.appliedInterests.push(it.id); changed = true; return; }
-    var cost = it.cost || 3;
-    if (state.me.credits < netFor(cost)) return; // credit এলে পরের load-এ বসবে
     var partner = memberByUsername(it.toUsername) ||
       { id: "r-" + it.toUsername, name: it.toName, username: it.toUsername, skills: [], photo: "" };
-    state.me.credits = roundCredit(state.me.credits - netFor(cost));
     state.sessions.unshift({
       id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
-      partnerUsername: partner.username, skill: it.skill, cost: cost,
+      partnerUsername: partner.username, skill: it.skill, cost: 3, interestId: it.id, postType: it.postType || "",
       status: "active", time: Date.now(), rated: 0
     });
-    state.ledger.unshift({ text: swapLedgerText(partner.name, cost), amount: -netFor(cost), time: Date.now() });
+    if (typeof presetChatFromPost === "function") presetChatFromPost(partner.username, it.postType, false, it.choice);
     state.appliedInterests.push(it.id); changed = true;
     toast(state.lang === "bn"
-      ? "🔔 " + partner.name + " accept করেছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", chat box খুলেছে"
-      : "🔔 " + partner.name + " accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", chat box opened");
+      ? "🔔 " + partner.name + " accept করেছে! Credit এখনো কাটেনি — chat শুরু করলেই যে শিখবে তার ৩ credit কাটবে"
+      : "🔔 " + partner.name + " accepted! No credit deducted yet — the learner pays 3 credits when the chat starts");
   });
-  if (changed) { save(); saveProfileToCloud(state.me); if (state.me) renderAll(); }
+  if (changed) { save(); if (state.me) renderAll(); }
 }
 /* Notification page: কে আগ্রহী, accept/বাদ button। */
 function renderNotifications() {
@@ -569,14 +579,22 @@ function renderNotifications() {
   list.innerHTML = incoming.length ? incoming.map(function (it) {
     var from = memberByUsername(it.fromUsername) ||
       { id: "r-" + it.fromUsername, name: it.fromName, username: it.fromUsername, rating: 4, skills: [], photo: "" };
-    var cost = costFor(from.rating || 4);
     return '<div class="card"><div class="post-head">' + avatarHtml(from) +
       '<div><div class="name-line">' + esc(from.name) + ' <span class="username">@' + esc(from.username) + "</span>" +
       (it.sample ? ' <span class="badge sample">' + (bn ? "নমুনা" : "Sample") + "</span>" : "") + "</div>" +
-      '<div class="muted">' + (bn ? "তোমার পোস্টে আগ্রহী" : "Interested in your post") + " · " + esc(skillLabel(it.skill)) + "</div></div></div>" +
-      '<p class="hint">' + (bn
-        ? "প্রোফাইল দেখে ভালো লাগলে গ্রহণ করো। গ্রহণ করলে শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + " (platform ৫০% রাখে), net −" + bnNum(netFor(cost)) + " — তার আগে কিছু কাটবে না।"
-        : "View the profile first. On accept: learning −" + cost + ", teaching +" + netFor(cost) + " (platform keeps 50%), net −" + netFor(cost) + " — nothing before that.") + "</p>" +
+      '<div class="muted">' + (it.postId ? (bn ? "তোমার পোস্টে আগ্রহী" : "Interested in your post")
+        : it.choice === "me" ? (bn ? "তোমার কাছে শিখতে চায়" : "Wants to learn from you")
+        : it.choice === "partner" ? (bn ? "তোমাকে শেখাতে চায়" : "Wants to teach you")
+        : (bn ? "দুজনেই exchange করতে চায়" : "Wants to exchange both ways")) +
+      " · " + esc(skillLabel(it.skill)) + "</div></div></div>" +
+      '<p class="hint"><b>' + (bn ? "কী চায়: " : "What they want: ") + "</b>" +
+      (it.choice === "me" ? (bn ? "তোমার কাছে " + esc(skillLabel(it.skill)) + " শিখতে চায়" : "Learn " + esc(skillLabel(it.skill)) + " from you")
+        : it.choice === "partner" ? (bn ? "তোমাকে " + esc(skillLabel(it.skill)) + " শেখাতে চায়" : "Teach you " + esc(skillLabel(it.skill)))
+        : (bn ? "দুজনেই exchange — " + esc(skillLabel(it.skill)) + " শিখবে/শেখাবে" : "Exchange both ways — learn/teach " + esc(skillLabel(it.skill)))) +
+      (it.reason ? "<br><b>" + (bn ? "কারণ/details: " : "Reason/details: ") + "</b>" + esc(it.reason) : "") +
+      "<br>" + (bn
+        ? "বুঝে ভালো লাগলে accept করো — accept হলেই direct chat box খুলবে। Accept-এ credit কাটবে না; chat session শুরু হলেই ঘণ্টা হিসেবে যে শিখবে তার ৩ credit কাটবে, শেখাবে সে ১.৫ পাবে, platform ১.৫।"
+        : "Accept only if it makes sense — accepting opens the chat box directly. Accepting deducts nothing; when the chat session starts, the learner pays 3 credits per hour, the teacher earns 1.5, platform 1.5.") + "</p>" +
       '<div class="btn-row"><button class="ghost-btn" onclick="openProfile(\'' + from.id + '\')">' + (bn ? "প্রোফাইল দেখো" : "View profile") + "</button>" +
       '<button class="primary-btn" onclick="acceptInterest(\'' + it.id + '\')">' + (bn ? "✓ Swap গ্রহণ করো" : "✓ Accept swap") + "</button>" +
       '<button class="ghost-btn" onclick="declineInterest(\'' + it.id + '\')">' + (bn ? "বাদ দাও" : "Decline") + "</button></div></div>";
@@ -586,7 +604,8 @@ function renderNotifications() {
   sentBox.innerHTML = sent.length ? sent.map(function (it) {
     return '<div class="card"><div class="name-line">' + esc(it.toName) + ' <span class="username">@' + esc(it.toUsername) + "</span>" +
       (it.sample ? ' <span class="badge sample">' + (bn ? "নমুনা" : "Sample") + "</span>" : "") + "</div>" +
-      '<div class="muted">' + esc(skillLabel(it.skill)) + " · " + (statusLabel[it.status] || it.status) + "</div></div>";
+      '<div class="muted">' + esc(skillLabel(it.skill)) + " · " + (statusLabel[it.status] || it.status) + "</div>" +
+      (it.reason ? '<p class="hint">' + esc(it.reason) + "</p>" : "") + "</div>";
   }).join("") : '<p class="muted">' + (bn ? "এখনো কাউকে আগ্রহ পাঠাওনি। ফিডের পোস্টে \"আগ্রহী\" চাপ দাও।"
     : "You have not sent any interest yet. Tap \"Interested\" on a Feed post.") + "</p>";
 }
@@ -616,7 +635,7 @@ function renderSessions() {
     }
     return '<div class="card"><div class="post-head">' + avatarHtml(partner) +
       '<div><div class="name-line">' + esc(partner.name) + ' <span class="username">@' + esc(partner.username) + "</span></div>" +
-      '<div class="muted">' + esc(skillLabel(s.skill)) + " · " + bnNum(s.cost) + " credit · " +
+      '<div class="muted">' + esc(skillLabel(s.skill)) + " · " + bnNum(s.cost || 3) + " credit · " +
       (s.status === "active" ? (state.lang === "bn" ? "চলছে" : "Active") : (state.lang === "bn" ? "শেষ" : "Done")) + "</div></div></div>" +
       '<p>' + wa + "</p>" + action + "</div>";
   }).join("");
@@ -660,6 +679,43 @@ function rateSession(id, stars) {
 }
 
 /* ---------- Profile modal ---------- */
+/* Profile থেকে Interested পাঠানোর select: আমি শিখতে চাই / আমি শেখাতে চাই /
+   দুজনেই exchange — select করলেই তারপর interest পাঠানো যাবে। */
+function profileInterestHtml(m) {
+  var bn = state.lang === "bn";
+  var sent = mySentInterest(m.username, "");
+  if (!sent && activeSessionWith(m.username))
+    return '<div class="btn-row"><button class="ghost-btn" disabled style="width:100%">' +
+      (bn ? "✓ Swap চলছে" : "✓ Swap in progress") + "</button></div>";
+  if (sent)
+    return '<div class="btn-row"><button class="ghost-btn" disabled style="width:100%">' +
+      (bn ? "⏳ আগ্রহ পাঠানো হয়েছে" : "⏳ Interest sent") + "</button></div>";
+  var saved = state._interestChoice && state._interestChoice.id === m.id ? state._interestChoice : {};
+  var mode = saved.mode || "";
+  var skillOptions = (m.skills.length ? m.skills : [""]).map(function (sk) {
+    return '<option value="' + esc(sk) + '"' + (saved.skill === sk ? " selected" : "") + '>' + esc(skillLabel(sk)) + "</option>";
+  }).join("");
+  var btn = function (value, label) {
+    return '<button class="seg-btn' + (mode === value ? " active" : "") +
+      '" onclick="chooseInterestMode(\'' + m.id + '\',\'' + value + '\')">' + label + "</button>";
+  };
+  return '<h4>' + (bn ? "কীভাবে exchange করতে চাও?" : "How do you want to exchange?") + "</h4>" +
+    '<div class="seg small-seg">' +
+    btn("me", bn ? "আমি শিখতে চাই" : "I want to learn") +
+    btn("partner", bn ? "আমি শেখাতে চাই" : "I want to teach") +
+    btn("both", bn ? "দুজনেই exchange" : "We both exchange") + "</div>" +
+    '<label>' + (bn ? "কোন skill শিখবে/শেখাবে?" : "Which skill will you learn/teach?") +
+    '<select id="interestSkill">' + skillOptions + "</select></label>" +
+    '<label>' + (bn ? "কেন চাও? পুরো details লেখো" : "Why? Write the full details") +
+    '<textarea id="interestReason" rows="3" placeholder="' +
+    (bn ? "যেমন: পরীক্ষার আগে English speaking practice দরকার, সন্ধ্যায় ১ ঘণ্টা করে…" : "e.g. I need English speaking practice before my exam, 1 hour in the evening…") +
+    '">' + esc(saved.reason || "") + "</textarea></label>" +
+    '<div class="btn-row"><button class="primary-btn" style="width:100%" onclick="sendProfileInterest(\'' + m.id + '\')">' +
+    (bn ? "🙋 আগ্রহ পাঠাও" : "🙋 Send interest") + "</button></div>" +
+    '<p class="hint">' + (bn
+      ? "Select আর detailsসহ interest যাবে — ও বুঝে accept করলে direct chat box খুলবে। Match/accept-এ credit কাটবে না; chat session শুরু হলেই ঘণ্টা হিসেবে যে শিখবে তার ৩ credit, শেখাবে সে ১.৫ পাবে, platform ১.৫।"
+      : "Your selection and full details go with the interest — if they understand and accept, the chat box opens directly. Match/accept deducts nothing; when the chat session starts, the learner pays 3 credits per hour, the teacher earns 1.5, platform 1.5.") + "</p>";
+}
 function openProfile(id) {
   var m = memberById(id);
   if (!m) return;
@@ -667,7 +723,6 @@ function openProfile(id) {
   var rank = list.findIndex(function (x) { return x.id === id; }) + 1;
   var unlocked = unlockedIds()[id] || (state.me && id === state.me.id);
   var history = state.sessions.filter(function (s) { return s.partnerId === id; });
-  var cost = costFor(m.rating);
   $("profileModalBody").innerHTML =
     '<div style="text-align:center">' + avatarHtml(m, "big-avatar") +
     "<h3>" + esc(m.name) + (m.sample ? ' <span class="badge sample">' + (state.lang === "bn" ? "নমুনা" : "Sample") + "</span>" : "") + "</h3>" +
@@ -680,18 +735,13 @@ function openProfile(id) {
     "<h4>" + (state.lang === "bn" ? "স্কিল" : "Skill") + "</h4><div class=\"chips\">" + m.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div>" +
     "<h4>" + (state.lang === "bn" ? "আমার সাথে swap-এর ইতিহাস" : "Swap history with me") + "</h4>" +
     (history.length
-      ? history.map(function (s) { return '<div class="ledger-item"><span>' + esc(skillLabel(s.skill)) + "</span><span>" + bnNum(s.cost) + " credit</span></div>"; }).join("")
+      ? history.map(function (s) { return '<div class="ledger-item"><span>' + esc(skillLabel(s.skill)) + "</span><span>" + bnNum(s.cost || 3) + " credit</span></div>"; }).join("")
       : '<p class="muted">' + (state.lang === "bn" ? "এখনো swap হয়নি।" : "No swaps yet.") + "</p>") +
     (state.me && id !== state.me.id && history.length
       ? '<p><button class="ghost-btn" onclick="openChat(\'' + esc(m.username) + '\')">💬 ' +
         (state.lang === "bn" ? "Chat box খোলো" : "Open chat box") + "</button></p>"
       : "") +
-    (state.me && id !== state.me.id
-      ? '<div class="btn-row">' + interestButton(m, null, true) + "</div>" +
-        '<p class="hint">' + (state.lang === "bn"
-          ? "আগ্রহ পাঠালে নোটিফিকেশন যাবে। ও গ্রহণ করলে শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + " (platform ৫০% রাখে), net −" + bnNum(netFor(cost)) + " — তার আগে নয়।"
-          : "Sending interest notifies them. On accept: learning −" + cost + ", teaching +" + netFor(cost) + " (platform keeps 50%), net −" + netFor(cost) + " — not before.") + "</p>"
-      : "");
+    (state.me && id !== state.me.id ? profileInterestHtml(m) : "");
   $("profileModal").classList.remove("hidden");
 }
 /* Profile বন্ধ করা। */

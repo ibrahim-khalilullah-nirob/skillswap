@@ -129,8 +129,8 @@ var SAMPLE_POSTS = [
 
 /* ---------- ভাষা (বাংলা / English) ---------- */
 var I18N = {
-  bn: { heroTag: "সময়ের বদলে সময়।", hero1: "শেখাও → credit আয়", hero2: "শেখো → credit খরচ", hero3: "গোপন রেটিং", dashPoint1: "র‍্যাঙ্কিং — গড় রেটিং অনুযায়ী", dashPoint2: "ফিড — পছন্দের স্কিল বেছে নাও", dashPoint3: "কমিউনিটি — প্রতিটা স্কিলের জন্য একটা", dashPoint4: "শেখালে credit বাড়ে · শিখলে খরচ · platform ৫০% রাখে", dashPoint5: "গোপন রেটিং · app-এর ভিতরেই chat box", loginSub: "স্বাগতম", signup: "সাইন আপ", username: "ইউজারনেম", usernameOrMobile: "ইউজারনেম / মোবাইল নম্বর", password: "পাসওয়ার্ড", name: "নাম", institution: "প্রতিষ্ঠান", dept: "বিভাগ", batch: "ব্যাচ", mobile: "মোবাইল নম্বর", login: "লগইন", sendOtp: "OTP পাঠাও", demoHint: "আগে অ্যাকাউন্ট থাকলে লগইন করো, নতুন হলে সাইন আপ।", demoEnter: "▶ অতিথি হিসেবে ঢুকো — login লাগবে না", demoNote: "এক চাপেই সব feature দেখা যাবে (নমুনা profile, ২০ credit)।", orAccount: "অথবা নিজের account", createProfile: "প্রোফাইল তৈরি করো", updateProfile: "প্রোফাইল আপডেট করো", cp1: "নতুন অ্যাকাউন্টে ৫ credit ফ্রি", cp2: "রেফারেল কোড দিলে দুজনেই +৫ credit", cp3: "কথা হবে app-এর ভিতরের chat box-এ, নম্বর লাগবে না", addPhoto: "প্রোফাইল ছবি দাও", profession: "পেশা", district: "জেলা", mySkills: "আমার স্কিল", writeSkill: "নিজের স্কিল লেখো", addSkill: "+ স্কিল যোগ করো", referral: "রেফারেল কোড (থাকলে)", dashboard: "ড্যাশবোর্ড", profile: "প্রোফাইল", creditsWord: "ক্রেডিট", loggedIn: "লগইন:", you: "তুমি", swapCaption: "Swap: <b>দুজনেই Credit দেয়</b>", ranking: "র‍্যাঙ্কিং", post: "পোস্ট", feed: "ফিড", community: "কমিউনিটি", skillCommunity: "স্কিল কমিউনিটি", wallet: "ওয়ালেট", docs: "ডকস", settings: "সেটিংস", match: "ম্যাচ", skill: "স্কিল", studentProfile: "শিক্ষার্থী প্রোফাইল", generalProfile: "সাধারণ প্রোফাইল", mobileOtp: "মোবাইল OTP", otpCode: "OTP কোড", members: "সদস্য / ম্যাচ", sessions: "আমার সেশন", chat: "চ্যাট", myProfile: "আমার প্রোফাইল", logout: "লগআউট", overallRanking: "সার্বিক র‍্যাঙ্কিং", skillRanking: "স্কিল অনুযায়ী র‍্যাঙ্কিং", chooseSkill: "স্কিল বাছো", all: "সব", refresh: "রিফ্রেশ", postPlaceholder: "কী শেখাতে / শিখতে চাও, পোস্ট করো…", createPost: "পোস্ট তৈরি করো", postType: "পোস্টের ধরন", details: "বিস্তারিত", postBtn: "পোস্ট করো", wantLearn: "কোন স্কিল শিখতে চাও?", findMatch: "ম্যাচ খুঁজো", back: "পেছনে", notifications: "নোটিফিকেশন", myInterests: "আমার পাঠানো আগ্রহ", language: "ভাষা", themeColor: "রঙ", scheme: "আলো", editProfile: "প্রোফাইল বদলাও", forgot: "পাসওয়ার্ড ভুলে গেছো?", forgotTitle: "পাসওয়ার্ড বদলাও", newPassword: "নতুন পাসওয়ার্ড", newPasswordAgain: "আবার নতুন পাসওয়ার্ড", resetPassword: "পাসওয়ার্ড বদলাও", sampleBadge: "নমুনা", forgotNote: "এটা নমুনা পদ্ধতি, আসল OTP পরে আসবে।", backToLogin: "← লগইনে ফিরে যাও" },
-  en: { heroTag: "Time for time.", hero1: "Teach → earn Credit", hero2: "Learn → spend Credit", hero3: "Secret rating", loginSub: "Welcome", signup: "Sign up", username: "Username", usernameOrMobile: "Username / Mobile number", password: "Password", name: "Name", institution: "Institution", dept: "Department", batch: "Batch", mobile: "Mobile number", login: "Log in", sendOtp: "Send OTP", demoHint: "Already have an account? Log in. New here? Sign up.", demoEnter: "▶ Continue as Guest — no login needed", demoNote: "One tap to see every feature (sample profile, 20 credits).", orAccount: "or your own account", createProfile: "Create Profile", updateProfile: "Update Profile", cp1: "5 free credits with a new account", cp2: "Use a referral code — both of you get +5 credits", cp3: "You talk in the in-app chat box — no number needed", addPhoto: "Add Profile Photo", profession: "Profession", district: "District", mySkills: "My skills", writeSkill: "Write your skill", addSkill: "+ Add skill", referral: "Referral code (if any)", dashboard: "Dashboard", profile: "Profile", creditsWord: "credits", loggedIn: "Logged in:", you: "You", swapCaption: "Swap: <b>Both sides pay Credit</b>", ranking: "Ranking", post: "Post", members: "Members / Match", sessions: "My Sessions", chat: "Chat", myProfile: "My Profile", logout: "Logout", overallRanking: "Overall Ranking", skillRanking: "Ranking by Skill", chooseSkill: "Choose a skill", all: "All", refresh: "Refresh", postPlaceholder: "Post what you can teach or want to learn…", createPost: "Create Post", postType: "Post type", details: "Details", postBtn: "Post", wantLearn: "Which skill do you want to learn?", findMatch: "Find match", back: "Back", notifications: "Notifications", myInterests: "Interests I sent", language: "ভাষা · Language", themeColor: "Colour", scheme: "Appearance", dashPoint1: "Ranking — by average rating", dashPoint2: "Feed — pick a skill you like", dashPoint3: "Community — one for every skill", dashPoint4: "Teach to increase credits · learn to spend them · platform keeps 50%", dashPoint5: "Secret rating · chat box inside the app", feed: "Feed", community: "Community", skillCommunity: "Skill Community", wallet: "Wallet", docs: "Docs", settings: "Settings", match: "Match", skill: "Skill", studentProfile: "Student Profile", generalProfile: "General Profile", mobileOtp: "Mobile OTP", otpCode: "OTP code", editProfile: "Edit Profile", forgot: "Forgot password?", forgotTitle: "Reset password", newPassword: "New password", newPasswordAgain: "New password again", resetPassword: "Change password", sampleBadge: "Sample", forgotNote: "This is a sample method; real OTP will come later.", backToLogin: "← Back to log in" }
+  bn: { heroTag: "সময়ের বদলে সময়।", hero1: "শেখাও, শেখো", hero2: "শেখো → credit খরচ", hero3: "গোপন রেটিং", dashPoint1: "র‍্যাঙ্কিং — গড় রেটিং অনুযায়ী", dashPoint2: "ফিড — পছন্দের স্কিল বেছে নাও", dashPoint3: "কমিউনিটি — প্রতিটা স্কিলের জন্য একটা", dashPoint4: "Match/accept-এ credit কাটে না · chat শুরুতে যে শিখবে তার credit", dashPoint5: "গোপন রেটিং · app-এর ভিতরেই chat box", loginSub: "স্বাগতম", signup: "সাইন আপ", username: "ইউজারনেম", usernameOrMobile: "ইউজারনেম / মোবাইল নম্বর", password: "পাসওয়ার্ড", name: "নাম", institution: "প্রতিষ্ঠান", dept: "বিভাগ", batch: "ব্যাচ", mobile: "মোবাইল নম্বর", login: "লগইন", sendOtp: "OTP পাঠাও", demoHint: "আগে অ্যাকাউন্ট থাকলে লগইন করো, নতুন হলে সাইন আপ।", demoEnter: "▶ অতিথি হিসেবে ঢুকো — login লাগবে না", demoNote: "এক চাপেই সব feature দেখা যাবে (নমুনা profile, ২০ credit)।", orAccount: "অথবা নিজের account", createProfile: "প্রোফাইল তৈরি করো", updateProfile: "প্রোফাইল আপডেট করো", cp1: "নতুন অ্যাকাউন্টে ৫ credit ফ্রি", cp2: "রেফারেল কোড দিলে দুজনেই +৫ credit", cp3: "কথা হবে app-এর ভিতরের chat box-এ, নম্বর লাগবে না", addPhoto: "প্রোফাইল ছবি দাও", profession: "পেশা", district: "জেলা", mySkills: "আমার স্কিল", writeSkill: "নিজের স্কিল লেখো", addSkill: "+ স্কিল যোগ করো", referral: "রেফারেল কোড (থাকলে)", dashboard: "ড্যাশবোর্ড", profile: "প্রোফাইল", creditsWord: "ক্রেডিট", loggedIn: "লগইন:", you: "তুমি", swapCaption: "Chat শুরুতে <b>যে শিখবে সে Credit দেয়</b>", ranking: "র‍্যাঙ্কিং", post: "পোস্ট", feed: "ফিড", community: "কমিউনিটি", skillCommunity: "স্কিল কমিউনিটি", wallet: "ওয়ালেট", docs: "ডকস", settings: "সেটিংস", match: "ম্যাচ", skill: "স্কিল", studentProfile: "শিক্ষার্থী প্রোফাইল", generalProfile: "সাধারণ প্রোফাইল", mobileOtp: "মোবাইল OTP", otpCode: "OTP কোড", members: "সদস্য / ম্যাচ", sessions: "আমার সেশন", chat: "চ্যাট", myProfile: "আমার প্রোফাইল", logout: "লগআউট", overallRanking: "সার্বিক র‍্যাঙ্কিং", skillRanking: "স্কিল অনুযায়ী র‍্যাঙ্কিং", chooseSkill: "স্কিল বাছো", all: "সব", refresh: "রিফ্রেশ", postPlaceholder: "কী শেখাতে / শিখতে চাও, পোস্ট করো…", createPost: "পোস্ট তৈরি করো", postType: "পোস্টের ধরন", details: "বিস্তারিত", postBtn: "পোস্ট করো", wantLearn: "কোন স্কিল শিখতে চাও?", findMatch: "ম্যাচ খুঁজো", back: "পেছনে", notifications: "নোটিফিকেশন", myInterests: "আমার পাঠানো আগ্রহ", language: "ভাষা", themeColor: "রঙ", scheme: "আলো", editProfile: "প্রোফাইল বদলাও", forgot: "পাসওয়ার্ড ভুলে গেছো?", forgotTitle: "পাসওয়ার্ড বদলাও", newPassword: "নতুন পাসওয়ার্ড", newPasswordAgain: "আবার নতুন পাসওয়ার্ড", resetPassword: "পাসওয়ার্ড বদলাও", sampleBadge: "নমুনা", forgotNote: "এটা নমুনা পদ্ধতি, আসল OTP পরে আসবে।", backToLogin: "← লগইনে ফিরে যাও" },
+  en: { heroTag: "Time for time.", hero1: "Teach and learn", hero2: "Learn → spend Credit", hero3: "Secret rating", loginSub: "Welcome", signup: "Sign up", username: "Username", usernameOrMobile: "Username / Mobile number", password: "Password", name: "Name", institution: "Institution", dept: "Department", batch: "Batch", mobile: "Mobile number", login: "Log in", sendOtp: "Send OTP", demoHint: "Already have an account? Log in. New here? Sign up.", demoEnter: "▶ Continue as Guest — no login needed", demoNote: "One tap to see every feature (sample profile, 20 credits).", orAccount: "or your own account", createProfile: "Create Profile", updateProfile: "Update Profile", cp1: "5 free credits with a new account", cp2: "Use a referral code — both of you get +5 credits", cp3: "You talk in the in-app chat box — no number needed", addPhoto: "Add Profile Photo", profession: "Profession", district: "District", mySkills: "My skills", writeSkill: "Write your skill", addSkill: "+ Add skill", referral: "Referral code (if any)", dashboard: "Dashboard", profile: "Profile", creditsWord: "credits", loggedIn: "Logged in:", you: "You", swapCaption: "When chat starts, <b>the learner pays Credit</b>", ranking: "Ranking", post: "Post", members: "Members / Match", sessions: "My Sessions", chat: "Chat", myProfile: "My Profile", logout: "Logout", overallRanking: "Overall Ranking", skillRanking: "Ranking by Skill", chooseSkill: "Choose a skill", all: "All", refresh: "Refresh", postPlaceholder: "Post what you can teach or want to learn…", createPost: "Create Post", postType: "Post type", details: "Details", postBtn: "Post", wantLearn: "Which skill do you want to learn?", findMatch: "Find match", back: "Back", notifications: "Notifications", myInterests: "Interests I sent", language: "ভাষা · Language", themeColor: "Colour", scheme: "Appearance", dashPoint1: "Ranking — by average rating", dashPoint2: "Feed — pick a skill you like", dashPoint3: "Community — one for every skill", dashPoint4: "No credit on match/accept · learner pays when chat starts", dashPoint5: "Secret rating · chat box inside the app", feed: "Feed", community: "Community", skillCommunity: "Skill Community", wallet: "Wallet", docs: "Docs", settings: "Settings", match: "Match", skill: "Skill", studentProfile: "Student Profile", generalProfile: "General Profile", mobileOtp: "Mobile OTP", otpCode: "OTP code", editProfile: "Edit Profile", forgot: "Forgot password?", forgotTitle: "Reset password", newPassword: "New password", newPasswordAgain: "New password again", resetPassword: "Change password", sampleBadge: "Sample", forgotNote: "This is a sample method; real OTP will come later.", backToLogin: "← Back to log in" }
 };
 /* ছোট অনুবাদ-সাহায্যকারী: key দিলে চলতি ভাষার লেখা দেয়। */
 function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || key; }
@@ -182,7 +182,7 @@ var state = {
   loginInfo: {}, otp: "", chosenSkills: [], photoData: "",
   myPosts: [], sessions: [], ledger: [], overrides: {}, chats: {}, chatMeta: {}, // নমুনা সদস্যের বদলে যাওয়া rating/credit
   remoteProfiles: [], remotePosts: [], interests: [], remoteInterests: [], appliedInterests: [],
-  remoteRatings: [], myRatings: [], // গোপন rating event (কে দিলো থাকে না)
+  remoteRatings: [], myRatings: [], appliedChatPays: [], // গোপন rating event (কে দিলো থাকে না); chat credit কাটা একবারই বসবে
   settings: { theme: "green", scheme: "auto" },
   page: "dashboard", history: [], histIdx: -1, starFilter: 0, postCommunity: ""
 };
@@ -196,7 +196,8 @@ function save() {
       lang: state.lang, me: isDemo ? null : state.me,
       myPosts: keep.myPosts, sessions: keep.sessions, chats: keep.chats || {}, chatMeta: keep.chatMeta || {},
       ledger: keep.ledger, overrides: keep.overrides, settings: state.settings,
-      interests: keep.interests, appliedInterests: keep.appliedInterests, myRatings: keep.myRatings
+      interests: keep.interests, appliedInterests: keep.appliedInterests, myRatings: keep.myRatings,
+      appliedChatPays: keep.appliedChatPays || []
     }));
   } catch (e) {}
 }
@@ -211,7 +212,7 @@ function load() {
     state.myPosts = d.myPosts || []; state.sessions = d.sessions || []; state.chats = d.chats || {}; state.chatMeta = d.chatMeta || {};
     state.ledger = d.ledger || []; state.overrides = d.overrides || {};
     state.interests = d.interests || []; state.appliedInterests = d.appliedInterests || [];
-    state.myRatings = d.myRatings || [];
+    state.myRatings = d.myRatings || []; state.appliedChatPays = d.appliedChatPays || [];
     if (d.settings) state.settings = { theme: d.settings.theme || "green", scheme: d.settings.scheme || "auto" }; // আগের save করা layout বাদ — সবসময় normal
   } catch (e) {}
 }
@@ -231,22 +232,11 @@ function avatarHtml(m, cls) {
   var initials = esc((m.name || "?").trim().charAt(0));
   return '<span class="avatar ' + (cls || "") + '" style="display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-weight:800;font-size:1.2rem">' + initials + "</span>";
 }
-/* দামের নিয়ম (দলের সিদ্ধান্ত): 3 star=2, 4 star=3, 5 star=4 credit। */
-function costFor(rating) { return rating >= 4.5 ? 4 : rating >= 4 ? 3 : 2; } // 5★=4, 4★=3, 3★=2 credit
-/* Credit নিয়ম: যে শিখবে সে দাম দেবে, যে শেখাবে সে অর্ধেক পাবে,
-   platform মাঝখান থেকে ৫০% রাখবে। Swap-এ দুজনেই দুজনকে শেখায়,
-   তাই প্রত্যেকে দাম দিয়ে অর্ধেক ফেরত পায় — net কাটে দামের অর্ধেক। */
-/* দুজনেই শেখালে প্রত্যেকে অর্ধেক ফেরত পায়, বাকি অর্ধেক platform-এর। */
-function netFor(cost) { return cost / 2; }
+/* Credit নিয়ম (দলের সিদ্ধান্ত): match/accept-এ credit কাটে না।
+   Chat শুরু হলেই যে শিখবে তার ৩ credit কাটে (১ ঘণ্টা), শেখালে কাটে না,
+   দুজনেই শিখলে দুজনেরই ৩ করে কাটে। */
 /* Credit-এর দশমিক দুই ঘরে গোল করা, যাতে হিসাব পরিষ্কার থাকে। */
 function roundCredit(n) { return Math.round(n * 100) / 100; }
-/* Ledger-এ swap-এর হিসাব মানুষের ভাষায় লেখা। */
-function swapLedgerText(name, cost) {
-  var half = netFor(cost);
-  return state.lang === "bn"
-    ? "Swap — " + name + " · শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(half) + ", net −" + bnNum(half)
-    : "Swap — " + name + " · Learning −" + cost + ", teaching +" + half + ", net −" + half;
-}
 /* Rating কোন star-এর দলে পড়ে তা বের করা। */
 function bandOf(rating) { return rating <= 0 ? 0 : rating >= 4.5 ? 5 : rating >= 4 ? 4 : 3; } // rating না থাকলে কোনো star band নয়
 
@@ -764,10 +754,10 @@ function enterDemo() {
   state._realData = {
     myPosts: state.myPosts, sessions: state.sessions, ledger: state.ledger,
     overrides: state.overrides, interests: state.interests,
-    appliedInterests: state.appliedInterests, myRatings: state.myRatings, chats: state.chats, chatMeta: state.chatMeta
+    appliedInterests: state.appliedInterests, myRatings: state.myRatings, appliedChatPays: state.appliedChatPays, chats: state.chats, chatMeta: state.chatMeta
   };
   state.myPosts = []; state.sessions = []; state.overrides = {}; state.chats = {}; state.chatMeta = {};
-  state.interests = []; state.appliedInterests = []; state.myRatings = [];
+  state.interests = []; state.appliedInterests = []; state.myRatings = []; state.appliedChatPays = [];
   state.ledger = [{ text: state.lang === "bn" ? "অতিথি profile — নমুনা credit" : "Guest profile — sample credits", amount: 20, time: Date.now() }];
   var suffix = Math.random().toString(36).slice(2, 6);
   state.me = {
@@ -789,7 +779,7 @@ function logout() {
     state.myPosts = state._realData.myPosts; state.sessions = state._realData.sessions; state.chats = state._realData.chats || {}; state.chatMeta = state._realData.chatMeta || {};
     state.ledger = state._realData.ledger; state.overrides = state._realData.overrides;
     state.interests = state._realData.interests; state.appliedInterests = state._realData.appliedInterests;
-    state.myRatings = state._realData.myRatings; state._realData = null;
+    state.myRatings = state._realData.myRatings; state.appliedChatPays = state._realData.appliedChatPays || []; state._realData = null;
   } else if (state.me) state.lastProfile = state.me;
   state.me = null; save(); setAuthMode("login"); showScreen("loginScreen");
 }

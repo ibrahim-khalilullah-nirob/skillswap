@@ -2,7 +2,7 @@
 
 Time for time — teach to earn credits, spend credits to learn.
 
-SkillSwap is a skill-exchange platform for Bangladesh. Learners spend credits, teachers earn credits, and when two people swap — teaching each other — the platform keeps 50% for connecting them. New accounts start with **5 free credits**; more credits can be bought in the Wallet — that is how the platform earns. A referral code gives both sides **+5 credits**.
+SkillSwap is a skill-exchange platform for Bangladesh. Match/accept deducts nothing — when the chat starts, the learner pays 3 credits, the teacher earns 50% (1.5) and the platform keeps 50% (1.5). New accounts start with **5 free credits**; more credits can be bought in the Wallet — that is how the platform earns. A referral code gives both sides **+5 credits**.
 
 - **Domain:** C — SDG 17: Partnerships for the Goals
 - **UN Target:** 17.17
@@ -27,10 +27,11 @@ SkillSwap is a skill-exchange platform for Bangladesh. Learners spend credits, t
 - Ranking by average rating, skill-wise ranking, 3/4/5-star filter, "New" badge for unrated users
 - Feed with three post types (want to swap / want to learn / want to teach), refresh puts newest on top
 - Skill communities with real cover photos (no emoji badge); posts inside a community also appear in the Feed
-- Interest → notification → profile view → accept: credits are deducted only on accept, then the chat box opens
-- Swap pricing by rating (3★=2, 4★=3, 5★=4 credits). The teacher's credits increase, the learner's decrease. In a swap both teach each other at the same time — I teach you one skill, you teach me another — and the app connected the two of us, so for making this connection the platform keeps 50% in between. Example: at 3★ the price is 2 credits; each side nets −1 (learning −2, teaching +1) and the platform earns 2. Full breakdown in the ledger
+- Three post types: **Want to learn / Want to teach / Want to swap**. From a post, who learns/teaches is automatic in the chat box — no select option. From a profile, you select I want to learn / I want to teach / We both exchange when sending the interest, with the skill and full reason/details, then it is sent
+- Interest with full details (why, what they will learn/teach) → notification → understand and accept: match/accept deducts nothing, the chat box opens directly; credit is deducted only when the chat starts
+- Credit split at chat start only (never on match/accept, never twice): learner pays 3 credits for 1 hour, teacher earns 50% (1.5), platform keeps 50% (1.5). If both learn, both pay 3 and get 1.5 back — net −1.5 each, platform 3. Every line is in the ledger
 - After a swap finishes, you can swap with the same person again
-- **Chat box inside the app:** members on the Dashboard can be sent interest directly; separate Chat page listing only people who accepted your swap (notification first, then chat; no sample people inside chat), most recent conversation on top, updating automatically as new messages arrive; tapping a profile opens its chat box directly. Taking a session deducts 3 credits for 1 hour of talking (20 minutes = 1 credit); taking a break deducts nothing, and it can be turned off anytime. Who learns is chosen first — **I learn / We both learn / I teach**; choosing one side fixes the other, so both sides cannot choose "I learn" (if one learns, the other teaches, or both learn together). **Once the session starts, this choice is locked** — turn it off to choose again in a new session. Whoever learns pays, teaching is free, and if both learn, both pay. Every deduction appears in the ledger with when, how much and why. When time ends: **Use credit** (3 credits deducted again for 1 extra hour) / **Wait 48 hours** (then 30 more minutes) / **Premium** (sample, no credit deducted). Sample speed in the demo: 1 second = 1 minute
+- **Chat box inside the app:** separate Chat page listing only people who accepted, most recent on top; tapping a profile opens its chat box directly, and messages can be sent only while the session runs. From a post there is no teach/learn select option — the post decides automatically (Want to teach → author teaches; Want to learn → author learns; Want to swap → both learn). From a profile you select when sending the interest; the chat then has no select option. Taking a break deducts nothing. When time ends: **Use credit** (same split again, 1 extra hour) / **Wait 48 hours** (then 30 minutes; turning off does not cancel the wait) / **Premium** (sample, no deduction, ∞ meter). Sample speed: 1 second = 1 minute
 - Secret ratings — only the average is visible, never who gave how many stars
 - Wallet with credit packs, bKash/Nagad send-money steps + TrxID, card option (sample payment, labelled), ledger. **Student Profiles get a special student price — 20% off** credit packs; General Profiles pay the normal price
 - The price of credits is not decided yet — wallet packs are assumed samples for now; the real price will be decided later
@@ -39,7 +40,7 @@ SkillSwap is a skill-exchange platform for Bangladesh. Learners spend credits, t
 
 ## How to run
 No install needed — open the live link. To run locally, open `index.html` in a browser.
-Files: `index.html`, `style.css`, `script.js`, `docs.html` — plain HTML/CSS/JS, no framework.
+Files: `index.html`, `style.css`, `script.js`, `script2.js`, `script3.js`, `docs.html` — plain HTML/CSS/JS, no framework.
 
 **Easiest:** choose a language, then tap **"Continue as Guest"** on the Log in screen — you are straight inside with a sample Student profile and 20 credits. Or sign up and create your own profile; later log in with mobile number or @username + password. Full instructions are in docs.html.
 
@@ -48,8 +49,8 @@ Files: `index.html`, `style.css`, `script.js`, `docs.html` — plain HTML/CSS/JS
 2. Log out → log in again with mobile number + password
 3. Search a @username on the Dashboard and see the rank position
 4. Post in the Feed → Refresh → newest post on top
-5. Tap Interested on a post → no credit deducted → accept on the other side → credit deducted, chat box opened
-6. Chat page → tap a profile → chat box opens directly → start session, take a break (no credit deducted), at time-up choose Use credit / Wait 48 hours / Premium
+5. Tap Interested on a post → match/accept deducts nothing → chat box opened, teach/learn automatic from the post (no select option)
+6. Chat page → tap a profile → chat box opens directly → start the chat (learner −3, teacher +1.5, platform 1.5; from a profile, the selection was made when sending interest), take a break (no deduction), at time-up choose Use credit / Wait 48 hours / Premium
 7. Finish the session → give a secret rating → average changes on profile/ranking
 7. Send Interested to the same person again
 8. Post inside a community → it also appears in the Feed
