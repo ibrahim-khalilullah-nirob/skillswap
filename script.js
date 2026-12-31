@@ -1,7 +1,16 @@
 /* ============================================================
-   SkillSwap — plain JavaScript, কোনো framework নয়।
-   দলের সবাই যেন বুঝতে পারে, তাই অংশে অংশে Bangla comment।
-   Data: Firebase Firestore (profiles/posts/swaps) + localStorage fallback।
+   SkillSwap — প্রথম অংশ: data, ভাষা, login, profile
+   ------------------------------------------------------------
+   দলের সিদ্ধান্তগুলো code-এর ভিতরেই comment-এ লেখা আছে,
+   যাতে যে-কেউ পড়ে বুঝতে পারে কেন এমন করা হলো।
+   Idea, নিয়ম আর design দলের; AI code লিখতে সাহায্য করেছে
+   (docs/README-তে জানানো আছে)।
+   ফাইলের মানচিত্র:
+     script.js  = data, ভাষা, login, profile তৈরি
+     script2.js = cloud, page সাজানো, swap, wallet, settings
+     script3.js = chat box আর তার credit হিসাব
+   HTML = গঠন, CSS = design, JS = কাজ। কোনো framework নয়,
+   যাতে দলের সবাই পড়ে বুঝতে পারে।
    ============================================================ */
 "use strict";
 
@@ -49,11 +58,14 @@ var SKILL_DICT = [
 ];
 
 var DEPT_LIST = ["CSE","EEE","BBA","English","Pharmacy","Textile","Architecture","SSC","HSC"];
+/* বিভাগের মান নেওয়া: Others বেছে থাকলে নিজের লেখাটাই আসল বিভাগ। */
 function deptValue(selId, otherId) { var v = $(selId).value; return v === "Others" ? $(otherId).value.trim() : v; }
+/* Edit-এর সময় আগের বিভাগ form-এ বসানো। */
 function setDept(selId, otherId, val) {
   if (val && DEPT_LIST.indexOf(val) < 0) { $(selId).value = "Others"; $(otherId).value = val; $(otherId).classList.remove("hidden"); }
   else { $(selId).value = val || "CSE"; $(otherId).value = ""; $(otherId).classList.add("hidden"); }
 }
+/* Others বাছলেই নিজের বিভাগ লেখার ঘর খুলবে — দলের সিদ্ধান্ত। */
 function wireDeptOther(selId, otherId) {
   $(selId).addEventListener("change", function () {
     var show = $(selId).value === "Others";
@@ -62,6 +74,7 @@ function wireDeptOther(selId, otherId) {
   });
 }
 
+/* Skill-এর নাম ভাষা অনুযায়ী: বাংলা mode-এ বাংলা, English mode-এ English। */
 function skillLabel(name) {
   if (!name) return name;
   var trimmed = String(name).trim();
@@ -76,6 +89,7 @@ function skillLabel(name) {
   }
   return name; // dictionary-তে না থাকলে যেমন লেখা তেমনই
 }
+/* Skill-এর ছবি/রঙ খুঁজে বের করা। */
 function skillMeta(name) {
   for (var i = 0; i < SKILLS.length; i++) if (SKILLS[i].name === name) return SKILLS[i];
   return { icon: "✨", grad: "linear-gradient(135deg,#0e9f6e,#3b82f6)" };
@@ -123,13 +137,16 @@ var I18N = {
   bn: { heroTag: "সময়ের বদলে সময়।", hero1: "শেখাও → credit আয়", hero2: "শেখো → credit খরচ", hero3: "গোপন রেটিং", dashPoint1: "র‍্যাঙ্কিং — গড় রেটিং অনুযায়ী", dashPoint2: "ফিড — পছন্দের স্কিল বেছে নাও", dashPoint3: "কমিউনিটি — প্রতিটা স্কিলের জন্য একটা", dashPoint4: "শেখালে credit বাড়ে · শিখলে খরচ · platform ৫০% রাখে", dashPoint5: "গোপন রেটিং · app-এর ভিতরেই chat box", loginSub: "স্বাগতম", signup: "সাইন আপ", username: "ইউজারনেম", usernameOrMobile: "ইউজারনেম / মোবাইল নম্বর", password: "পাসওয়ার্ড", name: "নাম", institution: "প্রতিষ্ঠান", dept: "বিভাগ", batch: "ব্যাচ", mobile: "মোবাইল নম্বর", login: "লগইন", sendOtp: "OTP পাঠাও", demoHint: "আগে অ্যাকাউন্ট থাকলে লগইন করো, নতুন হলে সাইন আপ।", demoEnter: "▶ অতিথি হিসেবে ঢুকো — login লাগবে না", demoNote: "এক চাপেই সব feature দেখা যাবে (নমুনা profile, ২০ credit)।", orAccount: "অথবা নিজের account", createProfile: "প্রোফাইল তৈরি করো", updateProfile: "প্রোফাইল আপডেট করো", cp1: "নতুন অ্যাকাউন্টে ৫ credit ফ্রি", cp2: "রেফারেল কোড দিলে দুজনেই +৫ credit", cp3: "কথা হবে app-এর ভিতরের chat box-এ, নম্বর লাগবে না", addPhoto: "প্রোফাইল ছবি দাও", profession: "পেশা", district: "জেলা", mySkills: "আমার স্কিল", writeSkill: "নিজের স্কিল লেখো", addSkill: "+ স্কিল যোগ করো", referral: "রেফারেল কোড (থাকলে)", dashboard: "ড্যাশবোর্ড", profile: "প্রোফাইল", creditsWord: "ক্রেডিট", loggedIn: "লগইন:", you: "তুমি", swapCaption: "Swap: <b>দুজনেই Credit দেয়</b>", ranking: "র‍্যাঙ্কিং", post: "পোস্ট", feed: "ফিড", community: "কমিউনিটি", skillCommunity: "স্কিল কমিউনিটি", wallet: "ওয়ালেট", docs: "ডকস", settings: "সেটিংস", match: "ম্যাচ", skill: "স্কিল", studentProfile: "শিক্ষার্থী প্রোফাইল", generalProfile: "সাধারণ প্রোফাইল", mobileOtp: "মোবাইল OTP", otpCode: "OTP কোড", members: "সদস্য / ম্যাচ", sessions: "আমার সেশন", chat: "চ্যাট", myProfile: "আমার প্রোফাইল", logout: "লগআউট", overallRanking: "সার্বিক র‍্যাঙ্কিং", skillRanking: "স্কিল অনুযায়ী র‍্যাঙ্কিং", chooseSkill: "স্কিল বাছো", all: "সব", refresh: "রিফ্রেশ", postPlaceholder: "কী শেখাতে / শিখতে চাও, পোস্ট করো…", createPost: "পোস্ট তৈরি করো", postType: "পোস্টের ধরন", details: "বিস্তারিত", postBtn: "পোস্ট করো", wantLearn: "কোন স্কিল শিখতে চাও?", findMatch: "ম্যাচ খুঁজো", back: "পেছনে", notifications: "নোটিফিকেশন", myInterests: "আমার পাঠানো আগ্রহ", language: "ভাষা", themeColor: "রঙ", scheme: "আলো", editProfile: "প্রোফাইল বদলাও", forgot: "পাসওয়ার্ড ভুলে গেছো?", forgotTitle: "পাসওয়ার্ড বদলাও", newPassword: "নতুন পাসওয়ার্ড", newPasswordAgain: "আবার নতুন পাসওয়ার্ড", resetPassword: "পাসওয়ার্ড বদলাও", sampleBadge: "নমুনা", forgotNote: "এটা নমুনা পদ্ধতি, আসল OTP পরে আসবে।", backToLogin: "← লগইনে ফিরে যাও" },
   en: { heroTag: "Time for time.", hero1: "Teach → earn Credit", hero2: "Learn → spend Credit", hero3: "Secret rating", loginSub: "Welcome", signup: "Sign up", username: "Username", usernameOrMobile: "Username / Mobile number", password: "Password", name: "Name", institution: "Institution", dept: "Department", batch: "Batch", mobile: "Mobile number", login: "Log in", sendOtp: "Send OTP", demoHint: "Already have an account? Log in. New here? Sign up.", demoEnter: "▶ Continue as Guest — no login needed", demoNote: "One tap to see every feature (sample profile, 20 credits).", orAccount: "or your own account", createProfile: "Create Profile", updateProfile: "Update Profile", cp1: "5 free credits with a new account", cp2: "Use a referral code — both of you get +5 credits", cp3: "You talk in the in-app chat box — no number needed", addPhoto: "Add Profile Photo", profession: "Profession", district: "District", mySkills: "My skills", writeSkill: "Write your skill", addSkill: "+ Add skill", referral: "Referral code (if any)", dashboard: "Dashboard", profile: "Profile", creditsWord: "credits", loggedIn: "Logged in:", you: "You", swapCaption: "Swap: <b>Both sides pay Credit</b>", ranking: "Ranking", post: "Post", members: "Members / Match", sessions: "My Sessions", chat: "Chat", myProfile: "My Profile", logout: "Logout", overallRanking: "Overall Ranking", skillRanking: "Ranking by Skill", chooseSkill: "Choose a skill", all: "All", refresh: "Refresh", postPlaceholder: "Post what you can teach or want to learn…", createPost: "Create Post", postType: "Post type", details: "Details", postBtn: "Post", wantLearn: "Which skill do you want to learn?", findMatch: "Find match", back: "Back", notifications: "Notifications", myInterests: "Interests I sent", language: "ভাষা · Language", themeColor: "Colour", scheme: "Appearance", dashPoint1: "Ranking — by average rating", dashPoint2: "Feed — pick a skill you like", dashPoint3: "Community — one for every skill", dashPoint4: "Teach to increase credits · learn to spend them · platform keeps 50%", dashPoint5: "Secret rating · chat box inside the app", feed: "Feed", community: "Community", skillCommunity: "Skill Community", wallet: "Wallet", docs: "Docs", settings: "Settings", match: "Match", skill: "Skill", studentProfile: "Student Profile", generalProfile: "General Profile", mobileOtp: "Mobile OTP", otpCode: "OTP code", editProfile: "Edit Profile", forgot: "Forgot password?", forgotTitle: "Reset password", newPassword: "New password", newPasswordAgain: "New password again", resetPassword: "Change password", sampleBadge: "Sample", forgotNote: "This is a sample method; real OTP will come later.", backToLogin: "← Back to log in" }
 };
+/* ছোট অনুবাদ-সাহায্যকারী: key দিলে চলতি ভাষার লেখা দেয়। */
 function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || key; }
+/* সংখ্যাও ভাষা অনুযায়ী দেখানো। */
 function bnNum(n) { // বাংলায় বাংলা সংখ্যা, English-এ English সংখ্যা
   var s = String(n);
   if (state.lang !== "bn") return s;
   var d = "০১২৩৪৫৬৭৮৯";
   return s.replace(/[0-9]/g, function (c) { return d[+c]; }).replace(".", ".");
 }
+/* পর্দার সব স্থির লেখা বেছে নেওয়া ভাষায় বদলে দেওয়া। */
 function applyI18n() {
   document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
   document.querySelectorAll("option[data-bn]").forEach(function (el) {
@@ -146,15 +163,18 @@ function applyI18n() {
 /* Profession/District-এর নাম ভাষা অনুযায়ী (save হওয়া value বদলায় না) */
 var PROF_DICT = { "চাকরিজীবী": "Employee", "ব্যবসায়ী": "Businessman", "Freelancer": "ফ্রিল্যান্সার", "শিক্ষক": "Teacher", "গৃহিণী": "Homemaker", "Others": "অন্যান্য" };
 var DISTRICT_DICT = { "Dhaka": "ঢাকা", "Chattogram": "চট্টগ্রাম", "Khulna": "খুলনা", "Rajshahi": "রাজশাহী", "Sylhet": "সিলেট", "Barishal": "বরিশাল", "Rangpur": "রংপুর", "Mymensingh": "ময়মনসিংহ", "Others": "অন্যান্য" };
+/* পেশার নাম ভাষা অনুযায়ী দেখানো, save করা মান বদলায় না। */
 function profLabel(v) {
   if (!v) return "";
   if (state.lang === "bn") return v === "Freelancer" ? "ফ্রিল্যান্সার" : v === "Others" ? "অন্যান্য" : v;
   return PROF_DICT[v] && /[^\x00-\x7F]/.test(v) ? PROF_DICT[v] : v;
 }
+/* জেলার নাম ভাষা অনুযায়ী দেখানো। */
 function districtLabel(v) {
   if (!v) return "";
   return state.lang === "bn" ? (DISTRICT_DICT[v] || v) : v;
 }
+/* Others ধরনের মান ভাষা অনুযায়ী দেখানো। */
 function othersLabel(v) { // Others/School ধরনের value ভাষা অনুযায়ী
   if (v === "Others") return state.lang === "bn" ? "অন্যান্য" : "Others";
   if (v === "School") return state.lang === "bn" ? "স্কুল" : "School";
@@ -171,6 +191,7 @@ var state = {
   settings: { theme: "green", scheme: "auto" },
   page: "dashboard", history: [], histIdx: -1, starFilter: 0, postCommunity: ""
 };
+/* সব তথ্য এই phone/browser-এ save রাখা (localStorage)। */
 function save() {
   try {
     var isDemo = !!(state.me && state.me.demo);
@@ -184,6 +205,7 @@ function save() {
     }));
   } catch (e) {}
 }
+/* আগের save করা তথ্য ফিরিয়ে আনা। */
 function load() {
   try {
     var raw = localStorage.getItem("skillswap_v1");
@@ -201,28 +223,36 @@ function load() {
 
 /* ---------- ছোট সাহায্যকারী ---------- */
 function $(id) { return document.getElementById(id); }
+/* User-এর লেখা নিরাপদ করা, যাতে লেখা ভেঙে page নষ্ট না হয়। */
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+/* নিচে ছোট বার্তা দেখানো (যেমন: হয়ে গেছে)। */
 function toast(msg) {
   var el = $("toast"); el.textContent = msg; el.classList.remove("hidden");
   clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.add("hidden"); }, 3200);
 }
+/* Profile ছবি, না থাকলে নামের প্রথম অক্ষর। */
 function avatarHtml(m, cls) {
   if (m.photo) return '<img class="avatar ' + (cls || "") + '" src="' + esc(m.photo) + '" alt="">';
   var initials = esc((m.name || "?").trim().charAt(0));
   return '<span class="avatar ' + (cls || "") + '" style="display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-weight:800;font-size:1.2rem">' + initials + "</span>";
 }
+/* দামের নিয়ম (দলের সিদ্ধান্ত): 3 star=2, 4 star=3, 5 star=4 credit। */
 function costFor(rating) { return rating >= 4.5 ? 4 : rating >= 4 ? 3 : 2; } // 5★=4, 4★=3, 3★=2 credit
 /* Credit নিয়ম: যে শিখবে সে দাম দেবে, যে শেখাবে সে অর্ধেক পাবে,
    platform মাঝখান থেকে ৫০% রাখবে। Swap-এ দুজনেই দুজনকে শেখায়,
    তাই প্রত্যেকে দাম দিয়ে অর্ধেক ফেরত পায় — net কাটে দামের অর্ধেক। */
+/* দুজনেই শেখালে প্রত্যেকে অর্ধেক ফেরত পায়, বাকি অর্ধেক platform-এর। */
 function netFor(cost) { return cost / 2; }
+/* Credit-এর দশমিক দুই ঘরে গোল করা, যাতে হিসাব পরিষ্কার থাকে। */
 function roundCredit(n) { return Math.round(n * 100) / 100; }
+/* Ledger-এ swap-এর হিসাব মানুষের ভাষায় লেখা। */
 function swapLedgerText(name, cost) {
   var half = netFor(cost);
   return state.lang === "bn"
     ? "Swap — " + name + " · শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(half) + ", net −" + bnNum(half)
     : "Swap — " + name + " · Learning −" + cost + ", teaching +" + half + ", net −" + half;
 }
+/* Rating কোন star-এর দলে পড়ে তা বের করা। */
 function bandOf(rating) { return rating <= 0 ? 0 : rating >= 4.5 ? 5 : rating >= 4 ? 4 : 3; } // rating না থাকলে কোনো star band নয়
 
 /* গোপন rating event থেকে প্রতিটা আসল user-এর গড় rating হিসাব */
@@ -236,6 +266,7 @@ function ratingStats() {
   });
   return stats;
 }
+/* সদস্যের সঙ্গে তার গড় rating জুড়ে দেওয়া। */
 function withRating(m, stats) {
   if (m.sample) return m; // নমুনা সদস্যের rating আগের মতোই
   var s = stats[m.username];
@@ -244,6 +275,7 @@ function withRating(m, stats) {
   o.rating = s && s.count ? Math.round((s.sum / s.count) * 10) / 10 : 0;
   return o;
 }
+/* শুধু গড় rating দেখানো, কে দিল তা নয় — মনোমালিন্য এড়াতে। */
 function ratingLabel(m) {
   if (!m.reviews) return state.lang === "bn" ? "নতুন" : "New";
   return "★ " + bnNum(Number(m.rating || 0).toFixed(1));
@@ -262,27 +294,32 @@ function allMembers() {
   if (state.me) list.push(withRating(state.me, stats));
   return list;
 }
+/* id দিয়ে সদস্য খোঁজা। */
 function memberById(id) {
   var list = allMembers();
   for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
   return null;
 }
+/* @username দিয়ে সদস্য খোঁজা। */
 function memberByUsername(username) {
   var list = allMembers();
   for (var i = 0; i < list.length; i++) if (list[i].username === username) return list[i];
   return null;
 }
+/* Ranking-এর নিয়ম: বেশি rating আগে, সমান হলে বেশি review আগে। */
 function ranked(list) {
   return list.slice().sort(function (a, b) {
     var ar = a.reviews > 0 ? 1 : 0, br = b.reviews > 0 ? 1 : 0;
     return br - ar || b.rating - a.rating || (b.reviews || 0) - (a.reviews || 0) || (b.swaps || 0) - (a.swaps || 0);
   });
 }
+/* আমি ranking-এ কত নম্বরে আছি। */
 function myRank() {
   var list = ranked(allMembers());
   for (var i = 0; i < list.length; i++) if (state.me && list[i].id === state.me.id) return i + 1;
   return "-";
 }
+/* যাদের সঙ্গে swap হয়েছে, শুধু তাদের সঙ্গেই যোগাযোগ খোলে। */
 function unlockedIds() { // যাদের সাথে swap হয়েছে, তাদের WhatsApp দেখা যাবে
   var ids = {};
   state.sessions.forEach(function (s) { ids[s.partnerId] = true; });
@@ -295,7 +332,9 @@ function showScreen(id) {
     $(s).classList.toggle("hidden", s !== id);
   });
 }
+/* ভাষা বেছে পরের পর্দায় যাওয়া। */
 function chooseLang(lang) { setLang(lang); showScreen(state.me ? "app" : "loginScreen"); if (state.me) enterApp(); }
+/* ভাষা বদলে পুরো app আবার সাজানো। */
 function setLang(lang) {
   state.lang = lang; save(); applyI18n(); fillSkillSelects();
   $("setLangBn").classList.toggle("active", lang === "bn");
@@ -315,6 +354,7 @@ function hashPass(username, pass) {
   }
   return "h" + h1.toString(16) + "-" + h2.toString(16);
 }
+/* Sign up আর Log in tab বদলানো। */
 function setAuthMode(mode) {
   state.authMode = mode;
   $("tabLogin").classList.toggle("active", mode === "login");
@@ -333,6 +373,7 @@ function showForgot() {
   if (!$("forgotIdent").value && $("loginUsername").value) $("forgotIdent").value = $("loginUsername").value;
   $("forgotIdent").focus();
 }
+/* নতুন password বসানো (নমুনা পদ্ধতি, আসল OTP পরে)। */
 function doForgotPassword(ev) {
   ev.preventDefault();
   var bn = state.lang === "bn";
@@ -391,6 +432,7 @@ function doForgotPassword(ev) {
   }).catch(function () { toast(bn ? "Internet পাওয়া যাচ্ছে না, আবার চেষ্টা করো" : "No connection, try again"); });
   return false;
 }
+/* Login শেষে নিজের profile নিয়ে app-এ ঢোকা। */
 function finishAccountLogin(profile, localPhoto) {
   var me = Object.assign({}, profile);
   me.id = "me-" + me.username;
@@ -409,6 +451,7 @@ function finishAccountLogin(profile, localPhoto) {
   }
   toast(state.lang === "bn" ? "আবার স্বাগতম, " + me.name + "! 👋" : "Welcome back, " + me.name + "! 👋");
 }
+/* Mobile নম্বর একই রূপে আনা: +88, ফাঁক, বাংলা সংখ্যা সব মিলবে। */
 function normMobile(s) {
   // বাংলা সংখ্যা, space, +88 — সব এক রূপে আনি: 01XXXXXXXXX
   var bnDigits = "০১২৩৪৫৬৭৮৯";
@@ -417,6 +460,7 @@ function normMobile(s) {
   if (d.length === 10 && d.indexOf("1") === 0) d = "0" + d;
   return d;
 }
+/* Mobile/@username + password মিলিয়ে login করা। */
 function doAccountLogin(ev) {
   ev.preventDefault();
   var ident = $("loginUsername").value.trim();
@@ -482,23 +526,27 @@ function doAccountLogin(ev) {
   });
   return false;
 }
+/* Student না General — login-এর ধরন বাছা। */
 function setLoginType(type) {
   state.loginType = type;
   $("tabStudent").classList.toggle("active", type === "student");
   $("tabGeneral").classList.toggle("active", type === "general");
   updateLoginForms();
 }
+/* Password না OTP — কোনভাবে login হবে। */
 function setLoginMethod(method) {
   state.loginMethod = method;
   $("tabPass").classList.toggle("active", method === "pass");
   $("tabOtp").classList.toggle("active", method === "otp");
   updateLoginForms();
 }
+/* বাছা ধরন অনুযায়ী form-এর ঘর দেখানো/লুকানো। */
 function updateLoginForms() {
   $("studentForm").classList.toggle("hidden", !(state.loginMethod === "pass" && state.loginType === "student"));
   $("generalForm").classList.toggle("hidden", !(state.loginMethod === "pass" && state.loginType === "general"));
   $("otpForm").classList.toggle("hidden", state.loginMethod !== "otp");
 }
+/* Login form জমা হলে যাচাই করে ঢোকানো। */
 function doLogin(ev) {
   ev.preventDefault();
   if (state.loginType === "student") {
@@ -511,6 +559,7 @@ function doLogin(ev) {
   gotoCreateProfile();
   return false;
 }
+/* OTP পাঠানো (নমুনা: code পর্দাতেই দেখায়)। */
 function sendOtp() {
   var mob = normMobile($("otpMobile").value);
   if (!/^01\d{9}$/.test(mob)) { toast(state.lang === "bn" ? "আগে সঠিক mobile নম্বর দাও" : "Enter a valid mobile number first"); return; }
@@ -519,6 +568,7 @@ function sendOtp() {
   hint.classList.remove("hidden");
   hint.textContent = (state.lang === "bn" ? "নমুনা OTP · Demo — আসল SMS পাঠানো হয়নি। Code: " : "Sample OTP · Demo — no real SMS sent. Code: ") + state.otp;
 }
+/* OTP মিললে login সম্পূর্ণ। */
 function verifyOtp(ev) {
   ev.preventDefault();
   if (!state.otp) { toast(state.lang === "bn" ? "আগে OTP পাঠাও" : "Send the OTP first"); return false; }
@@ -544,6 +594,7 @@ function setProfileFormMode(editing) {
     el.setAttribute("data-i18n", key); el.textContent = t(key);
   });
 }
+/* Profile তৈরির পর্দায় যাওয়া। */
 function gotoCreateProfile() {
   state.editing = false; setProfileFormMode(false);
   var info = state.loginInfo;
@@ -558,6 +609,7 @@ function gotoCreateProfile() {
 }
 /* Profile ছবি 256px বর্গ করে JPEG-এ ছোট করি, যাতে Firestore-এ save হয়ে
    অন্য phone থেকেও সবাই ছবিটা দেখতে পায় (বড় ছবি cloud-এ উঠত না) */
+/* ছবি ছোট করে save করা, যাতে cloud-এ জায়গা কম লাগে। */
 function shrinkPhoto(dataUrl, done) {
   if (!dataUrl || String(dataUrl).indexOf("data:image") !== 0) { done(dataUrl || ""); return; }
   var img = new Image();
@@ -573,6 +625,7 @@ function shrinkPhoto(dataUrl, done) {
   img.onerror = function () { done(""); };
   img.src = dataUrl;
 }
+/* বাছা ছবি সঙ্গে সঙ্গে দেখানো। */
 function previewPhoto(ev) {
   var file = ev.target.files && ev.target.files[0];
   if (!file) return;
@@ -584,9 +637,11 @@ function previewPhoto(ev) {
   };
   reader.readAsDataURL(file);
 }
+/* Skill বাছলে Others কিনা দেখা। */
 function skillSelectChanged() {
   $("otherSkillRow").classList.toggle("hidden", $("cpSkillSelect").value !== "__others");
 }
+/* একাধিক skill যোগ করা chip হিসেবে। */
 function addSkillChip() {
   var sel = $("cpSkillSelect").value;
   var skill = sel === "__others" ? $("cpOtherSkill").value.trim() : sel;
@@ -595,12 +650,15 @@ function addSkillChip() {
   $("cpOtherSkill").value = "";
   renderChips();
 }
+/* যোগ করা skill বাদ দেওয়া। */
 function removeChip(i) { state.chosenSkills.splice(i, 1); renderChips(); }
+/* যোগ করা skill-গুলো chip আকারে দেখানো। */
 function renderChips() {
   $("skillChips").innerHTML = state.chosenSkills.map(function (s, i) {
     return '<span class="chip">' + esc(skillLabel(s)) + ' <button type="button" onclick="removeChip(' + i + ')">✕</button></span>';
   }).join("");
 }
+/* নিজের profile বদলানো, আগের তথ্য ভরা থাকবে। */
 function editProfile() { // নিজের profile বদলানো — আগের তথ্য ভরা থাকবে
   var me = state.me; if (!me) return;
   state.editing = true; setProfileFormMode(true);
@@ -616,6 +674,7 @@ function editProfile() { // নিজের profile বদলানো — আ�
   state.photoData = me.photo || ""; if (me.photo) $("photoPreview").src = me.photo;
   showScreen("profileScreen");
 }
+/* Profile তৈরি: তথ্য যাচাই, username একক কিনা, referral যাচাই। */
 function createProfile(ev) {
   ev.preventDefault();
   if (state.editing) { // profile বদলানো save
@@ -648,6 +707,7 @@ function createProfile(ev) {
   }
   return finishCreateProfile(username);
 }
+/* Profile তৈরি শেষে ৫ free credit দিয়ে app-এ ঢোকা। */
 function finishCreateProfile(username) {
   if (!state.chosenSkills.length) addSkillChip(); // বাছাই করা skill-টা ধরে নাও
   if (!state.chosenSkills.length) return false;
@@ -696,6 +756,7 @@ function finishCreateProfile(username) {
     : (state.lang === "bn" ? "স্বাগতম! ৫ credit free পেয়েছো 🎉" : "Welcome! You got 5 free credits 🎉"));
   return false;
 }
+/* Password দেখা/লুকানো চোখের button। */
 function togglePass(id, btn) {
   var inp = $(id);
   if (inp.type === "password") { inp.type = "text"; btn.textContent = "🙈"; }
@@ -703,6 +764,7 @@ function togglePass(id, btn) {
 }
 /* Judges / অতিথি entry: sign up ছাড়াই নমুনা demo profile (Student, ২০ credit)।
    Demo profile cloud-এ save হয় না, আসল account-এর local data-ও বদলায় না। */
+/* Guest হিসেবে ঢোকা: login ছাড়া, নমুনা profile, ২০ credit। */
 function enterDemo() {
   state._realData = {
     myPosts: state.myPosts, sessions: state.sessions, ledger: state.ledger,
@@ -726,6 +788,7 @@ function enterDemo() {
     ? "অতিথি হিসেবে ঢুকেছো (নমুনা profile, ২০ credit) — login ছাড়াই সব feature ব্যবহার করো"
     : "You are in as Guest (sample profile, 20 credits) — use every feature without logging in");
 }
+/* Logout করে login পর্দায় ফেরা। */
 function logout() {
   if (state.me && state.me.demo && state._realData) { // demo শেষে আসল local data ফিরিয়ে দাও
     state.myPosts = state._realData.myPosts; state.sessions = state._realData.sessions; state.chats = state._realData.chats || {}; state.chatMeta = state._realData.chatMeta || {};

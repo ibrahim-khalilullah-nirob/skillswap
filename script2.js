@@ -1,4 +1,13 @@
-/* SkillSwap — দ্বিতীয় অংশ (script.js-এর পরেই load হয়) */
+/* ============================================================
+   SkillSwap — দ্বিতীয় অংশ: cloud, page, swap, wallet
+   ------------------------------------------------------------
+   এখানকার বড় নিয়মগুলো দলের সিদ্ধান্ত:
+   - আগ্রহ পাঠালে credit কাটে না, accept হলেই কাটে
+   - যে শিখবে সে দেয়, যে শেখাবে সে অর্ধেক পায়,
+     দুজনেই শেখালে platform মাঝখানে ৫০% রাখে
+   - rating গোপন, শুধু গড় দেখা যায়
+   - Student-দের credit-এ ২০% ছাড়
+   ============================================================ */
 /* ---------- Firestore-এ save/load (ব্যর্থ হলে চুপচাপ local) ---------- */
 function saveProfileToCloud(me) {
   if (!db || !me || me.demo) return; // demo profile শুধু এই device-এ, cloud-এ নয়
@@ -8,20 +17,24 @@ function saveProfileToCloud(me) {
   if (!data.photo || String(data.photo).length > 700000) delete data.photo;
   db.collection("profiles").doc(me.username).set(data).catch(function () {});
 }
+/* Post cloud-এ save করা। */
 function savePostToCloud(post) {
   if (!db) return;
   db.collection("posts").doc(post.id).set(post).catch(function () {});
 }
+/* Swap/আগ্রহ/chat cloud-এ save করা। */
 function saveSwapToCloud(swap) {
   if (!db) return;
   db.collection("swaps").doc(swap.id).set(swap).catch(function () {});
 }
+/* আগ্রহও swaps-এই থাকে, type দিয়ে আলাদা করা। */
 function saveInterestToCloud(it) { saveSwapToCloud(it); } // rules-এ swaps collection খোলা, তাই আগ্রহও ওখানেই type:"interest"
 /* Firebase free limit বাঁচাতে: ২ মিনিটের আগে আবার cloud পড়া নয়,
    tab লুকানো থাকলে refresh বন্ধ, শেষ data cache-এ থাকে।
    Limit শেষ/ইন্টারনেট না থাকলে cache + local data দিয়েই app চলবে। */
 var CLOUD_CACHE_KEY = "skillswap_cloud_cache";
 var CLOUD_MIN_GAP = 120000; // ২ মিনিট
+/* Internet/limit সমস্যায় শেষ cache থেকে data দেখানো। */
 function restoreCloudCache() {
   try {
     var c = JSON.parse(localStorage.getItem(CLOUD_CACHE_KEY) || "null");
@@ -33,6 +46,7 @@ function restoreCloudCache() {
     state._cloudAt = c.at || 0;
   } catch (e) {}
 }
+/* Cloud-এর data cache-এ রাখা, বারবার পড়া কমাতে। */
 function saveCloudCache() {
   try {
     localStorage.setItem(CLOUD_CACHE_KEY, JSON.stringify({
@@ -41,6 +55,7 @@ function saveCloudCache() {
     }));
   } catch (e) { /* cache বড় হলে বাদ, app চলবে */ }
 }
+/* Cloud থেকে profile/post/আগ্রহ আনা, ২ মিনিটের আগে আবার নয়। */
 function loadFromCloud(force) {
   if (!db) { restoreCloudCache(); return; }
   if (document.hidden && !force) return; // tab লুকানো থাকলে refresh নয়
@@ -76,6 +91,7 @@ function enterApp() {
   loadFromCloud();
   if (!state.pollTimer) state.pollTimer = setInterval(function () { loadFromCloud(); }, 120000) // ২ মিনিটে একবার;
 }
+/* এক page থেকে আরেক page-এ যাওয়া, পেছনে ফেরার ইতিহাসসহ। */
 function showPage(page, skipHistory) {
   state.page = page;
   ["dashboard", "ranking", "feed", "post", "community", "members", "notifications", "sessions", "chat", "wallet", "profile"].forEach(function (p) {
@@ -92,10 +108,14 @@ function showPage(page, skipHistory) {
   window.scrollTo(0, 0);
   renderAll();
 }
+/* আগের page-এ ফেরা। */
 function goBack() { if (state.histIdx > 0) { state.histIdx--; showPage(state.history[state.histIdx], true); } }
+/* পরের page-এ যাওয়া। */
 function goForward() { if (state.histIdx < state.history.length - 1) { state.histIdx++; showPage(state.history[state.histIdx], true); } }
+/* তিন-ডট menu খোলা/বন্ধ। */
 function toggleMenu(ev) { ev.stopPropagation(); $("dotMenu").classList.toggle("hidden"); }
 document.addEventListener("click", function () { var m = $("dotMenu"); if (m) m.classList.add("hidden"); });
+/* সব page নতুন data দিয়ে আবার সাজানো। */
 function renderAll() {
   if (!state.me) return;
   $("creditPill").innerHTML = '<span class="mini-coin">' + bnNum(state.me.credits) + '</span><span class="cc-word">' + t("creditsWord") + "</span>";
@@ -109,6 +129,7 @@ function memberMeta(m) {
   if (m.type === "general") return esc(profLabel(m.profession)) + (m.district ? " · " + esc(districtLabel(m.district)) : "");
   return esc(othersLabel(m.inst)) + (m.dept ? " · " + esc(othersLabel(m.dept)) : "") + (m.batch ? " · " + bnNum(m.batch) : "");
 }
+/* সদস্যের এক সারি card বানানো। */
 function memberRow(m, rank) {
   var sampleBadge = m.sample ? ' <span class="badge sample">' + (state.lang === "bn" ? "নমুনা" : "Sample") + "</span>" : "";
   var typeBadge = ' <span class="badge">' + (m.type === "general" ? (state.lang === "bn" ? "সাধারণ" : "General") : (state.lang === "bn" ? "শিক্ষার্থী" : "Student")) + "</span>";
@@ -136,6 +157,7 @@ function renderDashSearch() {
     ? hits.map(function (m) { return memberRow(m, all.indexOf(m) + 1); }).join("")
     : '<p class="muted">' + (state.lang === "bn" ? "কাউকে পাওয়া গেল না।" : "No one found.") + "</p>";
 }
+/* Dashboard: বৃত্ত, সংখ্যা, সেরা সদস্য — আসল data দিয়ে। */
 function renderDashboard() {
   if (!state.me) return;
   var me = memberByUsername(state.me.username) || state.me;
@@ -180,6 +202,7 @@ function setStarFilter(star, btn) {
   document.querySelectorAll("#starFilter .seg-btn").forEach(function (b) { b.classList.toggle("active", b === btn); });
   renderRanking();
 }
+/* Ranking তালিকা সাজানো। */
 function renderRanking() {
   var q = ($("rankSearch").value || "").trim().toLowerCase().replace(/^@/, "");
   var list = ranked(allMembers());
@@ -202,10 +225,12 @@ function allPosts() {
   });
   return out.sort(function (a, b) { return b.time - a.time; }); // শেষ post সবার উপরে
 }
+/* Post-এর ধরন ভাষা অনুযায়ী: swap চাই/শিখতে চাই/শেখাতে চাই। */
 function postTypeLabel(type) {
   var map = { swap: ["Swap চাই", "Want to swap"], learn: ["শিখতে চাই", "Want to learn"], teach: ["শেখাতে চাই", "Want to teach"] };
   return map[type] ? map[type][state.lang === "bn" ? 0 : 1] : type;
 }
+/* একটা post-এর card বানানো। */
 function postCard(p) {
   var author = memberById(p.authorId) || memberByUsername(p.authorUsername) || { name: p.authorName || "?", username: p.authorUsername || "", skills: [], photo: "" };
   var sampleBadge = p.sample ? ' <span class="badge sample">' + (state.lang === "bn" ? "নমুনা" : "Sample") + "</span>" : "";
@@ -220,16 +245,19 @@ function postCard(p) {
         interestButton(author, p) + "</div>" : "") +
     "</article>";
 }
+/* Feed-এ সব post দেখানো। */
 function renderFeed() {
   if (!state.me) return;
   $("feedAvatar").innerHTML = avatarHtml(state.me);
   $("feedList").innerHTML = allPosts().map(postCard).join("");
 }
+/* Feed নতুন করে আনা, নতুন post উপরে। */
 function refreshFeed() {
   loadFromCloud(true);
   renderFeed();
   toast(state.lang === "bn" ? "ফিড রিফ্রেশ হয়েছে — শেষ পোস্ট সবার উপরে" : "Feed refreshed — newest post on top");
 }
+/* নিজের post দেওয়া, cloud-এও save হয়। */
 function submitPost(ev) {
   ev.preventDefault();
   var post = {
@@ -258,6 +286,7 @@ function renderCommunity() {
       bnNum(count) + " " + (state.lang === "bn" ? "জন সদস্য" : "members") + "</div></div></button>";
   }).join("");
 }
+/* একটা community খুলে সদস্য আর post দেখানো। */
 function openCommunity(skill) {
   var meta = skillMeta(skill);
   var members = ranked(allMembers().filter(function (m) { return m.skills.indexOf(skill) !== -1; }));
@@ -275,6 +304,7 @@ function openCommunity(skill) {
     (posts.length ? posts.map(postCard).join("") : '<p class="muted">' + (state.lang === "bn" ? "এখনো পোস্ট নেই।" : "No posts yet.") + "</p>");
   box.scrollIntoView({ behavior: "smooth" });
 }
+/* Community-র ভিতরে post, Feed-এও যাবে। */
 function postInCommunity(skill) {
   state.postCommunity = skill;
   $("postSkill").value = skill;
@@ -295,6 +325,7 @@ function renderMembers() {
   });
   $("memberList").innerHTML = list.map(function (m) { return memberRow(m); }).join("");
 }
+/* দুই দিকের match খোঁজা: আমি যা চাই সে পারে, সে যা চায় আমি পারি। */
 function findMatch() {
   var skill = $("matchSkill").value;
   var matches = ranked(allMembers().filter(function (m) {
@@ -311,6 +342,7 @@ function findMatch() {
     (twoWay ? (state.lang === "bn" ? " — দুই দিকের swap হতে পারে!" : " — a two-way swap is possible!") : "") + "</div>" +
     matches.map(function (m) { return memberRow(m); }).join("");
 }
+/* Swap-এর অনুরোধ পাঠানো। */
 function requestSwap(partnerId) {
   var partner = memberById(partnerId);
   if (!partner || partner.id === state.me.id) return;
@@ -344,6 +376,7 @@ function requestSwap(partnerId) {
 /* ---------- আগ্রহ / Notification / Accept ----------
    নিয়ম: আগ্রহ পাঠালে credit কাটে না। মালিক profile দেখে accept করলেই
    দুই পক্ষের net অর্ধেক credit কাটে (platform ৫০% রাখে), chat box খুলেছে হয়। */
+/* আসা আর পাঠানো সব আগ্রহ একসঙ্গে। */
 function allInterests() {
   var seen = {}, out = [];
   state.interests.concat(state.remoteInterests).forEach(function (x) {
@@ -354,6 +387,7 @@ function allInterests() {
   });
   return out.sort(function (a, b) { return b.time - a.time; });
 }
+/* আমি আগেই আগ্রহ পাঠিয়েছি কিনা দেখা। */
 function mySentInterest(toUsername, postId) {
   // শুধু pending আগ্রহ duplicate আটকায়; আগের swap শেষ হলে আবার আগ্রহ পাঠানো যায়
   if (!state.me) return null;
@@ -362,6 +396,7 @@ function mySentInterest(toUsername, postId) {
       (postId ? x.postId === postId : true) && x.status === "pending";
   })[0] || null;
 }
+/* কারো সঙ্গে চলতি session আছে কিনা। */
 function activeSessionWith(username) {
   // একই মানুষের সর্বশেষ session-টাই আসল অবস্থা: সেটা শেষ (done) হলে
   // পুরনো duplicate active record থাকলেও আবার Interested দেওয়া যাবে
@@ -370,6 +405,7 @@ function activeSessionWith(username) {
   if (!mine.length || mine[0].status !== "active") return null;
   return mine[0];
 }
+/* আগ্রহী button: পাঠালে অপেক্ষা, accept হলে swap সম্পূর্ণ। */
 function interestButton(author, post, wide) {
   var bn = state.lang === "bn";
   var sent = mySentInterest(author.username, post ? post.id : "");
@@ -382,6 +418,7 @@ function interestButton(author, post, wide) {
   return '<button class="primary-btn" onclick="sendInterest(\'' + author.id + '\',' + postArg + ')"' + style + '>' +
     (bn ? "🙋 আগ্রহী" : "🙋 Interested") + "</button>";
 }
+/* আগ্রহ পাঠানো — তখনই credit কাটে না, accept হলেই কাটে। */
 function sendInterest(partnerId, postId) {
   var partner = memberById(partnerId);
   if (!partner || !state.me || partner.username === state.me.username) return;
@@ -401,6 +438,7 @@ function sendInterest(partnerId, postId) {
     : "Interest sent — credits are deducted only if " + partner.name + " accepts");
   if (partner.sample) setTimeout(function () { sampleAccept(it.id); }, 3000); // নমুনা demo: নমুনা সদস্য নিজে accept করে
 }
+/* নমুনা সদস্য নিজে accept করে (নমুনা বলে লেখা আছে)। */
 function sampleAccept(id) {
   var it = state.interests.filter(function (x) { return x.id === id; })[0];
   if (!it || it.status !== "pending") return;
@@ -430,6 +468,7 @@ function sampleAccept(id) {
     ? "🔔 " + partner.name + " (নমুনা) accept করেছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", chat box খুলেছে"
     : "🔔 " + partner.name + " (Sample) accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", chat box খুলেছেed");
 }
+/* Accept হলেই credit হিসাব, session তৈরি, chat খোলে। */
 function acceptInterest(id) {
   var it = allInterests().filter(function (x) { return x.id === id; })[0];
   if (!it || it.status !== "pending" || it.toUsername !== state.me.username) return;
@@ -463,6 +502,7 @@ function acceptInterest(id) {
     ? "Swap accept হয়েছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", chat box খুলেছে"
     : "Swap accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", chat box খুলেছেed");
 }
+/* বাদ দিলে কোনো credit কাটে না। */
 function declineInterest(id) {
   var it = allInterests().filter(function (x) { return x.id === id; })[0];
   if (!it || it.status !== "pending") return;
@@ -502,6 +542,7 @@ function applyAcceptedInterests() {
   });
   if (changed) { save(); saveProfileToCloud(state.me); if (state.me) renderAll(); }
 }
+/* Notification page: কে আগ্রহী, accept/বাদ button। */
 function renderNotifications() {
   var badge = $("bellBadge");
   if (!state.me) { if (badge) badge.classList.add("hidden"); return; }
@@ -569,6 +610,7 @@ function renderSessions() {
       '<p>' + wa + "</p>" + action + "</div>";
   }).join("");
 }
+/* Session শেষ করা; credit আগেই কাটা, এখানে নতুন কাটে না। */
 function finishSession(id) {
   var s = state.sessions.filter(function (x) { return x.id === id; })[0];
   if (!s || s.status !== "active") return;
@@ -584,6 +626,7 @@ function finishSession(id) {
   renderAll();
   toast(state.lang === "bn" ? "সেশন শেষ! এখন রেটিং দিতে পারো" : "Session done! You can give a rating now");
 }
+/* গোপন rating দেওয়া, কে দিল দেখা যায় না। */
 function rateSession(id, stars) {
   var s = state.sessions.filter(function (x) { return x.id === id; })[0];
   if (!s || s.rated) return;
@@ -640,6 +683,7 @@ function openProfile(id) {
       : "");
   $("profileModal").classList.remove("hidden");
 }
+/* Profile বন্ধ করা। */
 function closeProfile() { $("profileModal").classList.add("hidden"); }
 
 /* ---------- Wallet: credit কেনা (নমুনা payment) ---------- */
@@ -649,7 +693,9 @@ var PACKS = [
 var walletSel = { pack: 0, method: "bkash" };
 /* শিক্ষার্থীদের জন্য credit কেনায় ২০% ছাড়, সাধারণ profile-এ normal দাম */
 function isStudent() { return !!(state.me && state.me.type !== "general"); }
+/* Student হলে ২০% ছাড়ে দাম, General হলে সাধারণ দাম। */
 function packPrice(pack) { return isStudent() ? Math.round(pack.price * 0.8) : pack.price; }
+/* Wallet: credit pack, দাম, ledger। */
 function renderWallet() {
   if (!state.me) return;
   var keep = {};
@@ -703,8 +749,11 @@ function renderWallet() {
     }).join("") : '<p class="muted">—</p>') + "</div>";
   Object.keys(keep).forEach(function (id) { var el = $(id); if (el) el.value = keep[id]; });
 }
+/* কোন pack কিনবে বাছা। */
 function selectPack(i) { walletSel.pack = i; renderWallet(); }
+/* bKash/Nagad/card বাছা। */
 function selectMethod(m) { walletSel.method = m; renderWallet(); }
+/* Payment নিশ্চিত (নমুনা): balance বাড়ে, ledger-এ method+TrxID। */
 function confirmPayment(ev) {
   ev.preventDefault();
   var bn = state.lang === "bn";
@@ -752,6 +801,7 @@ function renderMyProfile() {
     '<div class="toolbar"><button class="primary-btn" onclick="editProfile()">' + (bn ? "প্রোফাইল বদলাও" : "Edit Profile") + '</button>' +
     '<button class="ghost-btn" onclick="logout()">' + t("logout") + "</button></div></div>";
 }
+/* Referral code copy করা। */
 function copyReferral() {
   var input = $("myReferral");
   input.select();
@@ -769,6 +819,7 @@ var THEMES = [
   { id: "purple", name: ["বেগুনি", "Purple"], accent: "#7c3aed", dark: "#6d28d9" },
   { id: "amber", name: ["হলুদ", "Amber"], accent: "#d97706", dark: "#b45309" }
 ];
+/* রঙ আর dark/light বসানো। */
 function applySettings() {
   var s = state.settings;
   var theme = THEMES.filter(function (x) { return x.id === s.theme; })[0] || THEMES[0];
@@ -779,6 +830,7 @@ function applySettings() {
   document.documentElement.setAttribute("data-scheme", scheme);
   document.documentElement.setAttribute("data-layout", "normal"); // layout সবসময় normal, সবার জন্য balanced
 }
+/* Settings: শুধু ভাষা, রঙ, dark/light — দলের সিদ্ধান্ত। */
 function renderSettings() {
   var bn = state.lang === "bn";
   $("themeRow").innerHTML = THEMES.map(function (th) {
@@ -792,9 +844,13 @@ function renderSettings() {
   $("setLangBn").classList.toggle("active", state.lang === "bn");
   $("setLangEn").classList.toggle("active", state.lang === "en");
 }
+/* Settings খোলা। */
 function openSettings() { renderSettings(); $("settingsModal").classList.remove("hidden"); }
+/* Settings বন্ধ করা। */
 function closeSettings() { $("settingsModal").classList.add("hidden"); }
+/* রঙ বদলানো। */
 function setTheme(id) { state.settings.theme = id; save(); applySettings(); renderSettings(); }
+/* Dark/light বদলানো। */
 function setScheme(s) { state.settings.scheme = s; save(); applySettings(); renderSettings(); }
 
 /* ---------- শুরু ---------- */

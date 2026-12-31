@@ -1,4 +1,10 @@
-/* SkillSwap — তৃতীয় অংশ: Chat box (script2.js-এর পরেই load হয়) */
+/* ============================================================
+   SkillSwap — তৃতীয় অংশ: chat box
+   ------------------------------------------------------------
+   দলের সিদ্ধান্ত: WhatsApp নয়, app-এর ভিতরেই chat।
+   কথা বললেই credit কাটে, বিরতিতে কাটে না — যাতে
+   সময় নষ্ট না হয়, credit বেঁচে থাকে।
+   ============================================================ */
 /* ---------- Chat box (app-এর ভিতরে, WhatsApp নয়) ----------
    নিয়ম: session ৬০ মিনিট, বাজেট ৩ credit, ২০ মিনিট কথা = ১ credit।
    কথা বললেই কাটে; বিরতি (take a break) নিলে কাটে না, যেকোনো সময় off করা যায়।
@@ -6,17 +12,20 @@
    Use credit (আবার ৬০ মিনিট) / Wait 48 hours (তারপর ৩০ মিনিট) / Premium (নমুনা)।
    নমুনা গতি: demo-তে ১ সেকেন্ড = ১ মিনিট, যাতে judges চোখে দেখতে পায়। */
 var CHAT_TICK_MS = 1000;
+/* প্রতিটা chat-এর হিসাব: বাকি সময়, বাকি credit, অবস্থা। */
 function chatMetaFor(username) {
   if (!state.chatMeta) state.chatMeta = {};
   if (!state.chatMeta[username])
     state.chatMeta[username] = { minsLeft: 60, creditLeft: 3, talked: 0, status: "idle", learn: "both", waitUntil: 0, premium: false };
   return state.chatMeta[username];
 }
+/* কারো সঙ্গে সব message-এর তালিকা। */
 function chatMsgs(username) {
   if (!state.chats) state.chats = {};
   if (!state.chats[username]) state.chats[username] = [];
   return state.chats[username];
 }
+/* Profile-এ click করলেই direct সেই chat box। */
 function openChat(username) {
   closeProfile();
   state.chatWith = username;
@@ -24,6 +33,7 @@ function openChat(username) {
   var box = $("chatBox");
   if (box && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+/* Chat page: profile অনুযায়ী তালিকা আর খোলা chat box। */
 function renderChat() {
   var list = $("chatList"), box = $("chatBox");
   if (!list || !box || !state.me) return;
@@ -102,13 +112,16 @@ function renderChat() {
   if (inputVal) $("chatInput").value = inputVal;
   var msgsEl = $("chatMsgs"); if (msgsEl) msgsEl.scrollTop = msgsEl.scrollHeight;
 }
+/* কে শিখবে বাছা: আমি/দুজনেই/আমি শেখাবো। */
 function setChatLearn(username, mode) { chatMetaFor(username).learn = mode; save(); renderChat(); }
+/* Chat-এর credit কাটা ledger-এ লেখা: কখন, কত, কেন। */
 function chatLedger(username, amount, whyBn, whyEn) {
   var partner = memberByUsername(username);
   state.ledger.unshift({ text: (state.lang === "bn" ? "Chat session — " : "Chat session — ") +
     (partner ? partner.name : username) + " · " + (state.lang === "bn" ? whyBn : whyEn),
     amount: amount, time: Date.now() });
 }
+/* Session-এর credit কাটা, যে শিখবে তার থেকে। */
 function payChatSession(username, meta, credits, whyBn, whyEn) {
   var partner = memberByUsername(username);
   if (meta.learn === "me" || meta.learn === "both") {
@@ -121,6 +134,7 @@ function payChatSession(username, meta, credits, whyBn, whyEn) {
     state.overrides[partner.id] = o;
   }
 }
+/* Session শুরু: ৩ credit, ১ ঘণ্টা কথা। */
 function chatStart(username, extra) {
   var meta = chatMetaFor(username);
   if ((meta.learn === "me" || meta.learn === "both") && state.me.credits < 3) {
@@ -136,22 +150,29 @@ function chatStart(username, extra) {
   toast(state.lang === "bn" ? "Session শুরু — ৩ credit কেটেছে, ledger-এ হিসাব আছে। বিরতিতে আর কাটবে না"
     : "Session started — 3 credits deducted, see the ledger. Breaks deduct nothing more");
 }
+/* বিরতি: credit কাটে না, বাকি বেঁচে থাকে। */
 function chatBreak(username) { chatMetaFor(username).status = "break"; save(); renderChat(); }
+/* বিরতির পর আবার কথা শুরু। */
 function chatResume(username) { chatMetaFor(username).status = "running"; save(); renderChat(); ensureChatTimer(); }
+/* যেকোনো সময় chat বন্ধ করা যায়। */
 function chatOff(username) { chatMetaFor(username).status = "idle"; save(); renderChat(); }
+/* Extra ১ ঘণ্টা: আবার ৩ credit কাটবে। */
 function chatUseCredit(username) { chatStart(username, true); } // extra ১ ঘণ্টা: আবার ৩ credit কাটবে
+/* ৪৮ ঘণ্টা অপেক্ষা বাছা, তারপর আবার ৩০ মিনিট। */
 function chatWait(username) {
   var meta = chatMetaFor(username);
   meta.status = "wait"; meta.waitUntil = Date.now() + 48 * 3600000;
   save(); renderChat();
   toast(state.lang === "bn" ? "৪৮ ঘণ্টা অপেক্ষা — তারপর আবার ৩০ মিনিট কথা বলতে পারবে" : "Wait 48 hours — then you can talk again for 30 minutes");
 }
+/* নমুনা: demo-তে ৪৮ ঘণ্টা পার করে দেখানো। */
 function chatSkipWait(username) { // নমুনা: demo-তে ৪৮ ঘণ্টা পার করে দেখানো
   var meta = chatMetaFor(username);
   meta.minsLeft = 30; meta.creditLeft = 2; meta.talked = 0; meta.premium = false; meta.status = "running";
   chatLedger(username, 0, "৪৮ ঘণ্টা অপেক্ষার পর ৩০ মিনিট, credit কাটেনি", "30 minutes after waiting 48 hours, no credit deducted");
   save(); renderChat(); ensureChatTimer();
 }
+/* Premium (নমুনা): এই session-এ credit কাটবে না। */
 function chatPremium(username) {
   var meta = chatMetaFor(username);
   meta.minsLeft = 60; meta.talked = 0; meta.premium = true; meta.status = "running";
@@ -159,6 +180,7 @@ function chatPremium(username) {
   save(); renderChat(); ensureChatTimer();
   toast(state.lang === "bn" ? "Premium (নমুনা) — এই session-এ credit কাটবে না" : "Premium (sample) — no credit deducted in this session");
 }
+/* কথা বলার সময় গোনা; শুধু সংখ্যা বদলায়, পর্দা কাঁপে না। */
 function ensureChatTimer() {
   if (state.chatTimer) return;
   state.chatTimer = setInterval(function () {
@@ -188,6 +210,7 @@ function ensureChatTimer() {
     $("creditPill").innerHTML = '<span class="mini-coin">' + bnNum(state.me.credits) + '</span><span class="cc-word">' + t("creditsWord") + "</span>";
   }, CHAT_TICK_MS);
 }
+/* Message পাঠানো, cloud-এও যায়। */
 function sendChatMsg(ev, username) {
   ev.preventDefault();
   var text = $("chatInput").value.trim();
@@ -203,6 +226,7 @@ function sendChatMsg(ev, username) {
   }, 1200);
   return false;
 }
+/* অন্য phone থেকে আসা message মেলানো। */
 function mergeRemoteChats(docs) {
   if (!state.me) return;
   docs.filter(function (x) { return x.type === "chatmsg"; }).forEach(function (msg) {
