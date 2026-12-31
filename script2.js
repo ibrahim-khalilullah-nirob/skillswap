@@ -1,0 +1,812 @@
+/* SkillSwap — দ্বিতীয় অংশ (script.js-এর পরেই load হয়) */
+/* ---------- Firestore-এ save/load (ব্যর্থ হলে চুপচাপ local) ---------- */
+function saveProfileToCloud(me) {
+  if (!db || !me || me.demo) return; // demo profile শুধু এই device-এ, cloud-এ নয়
+  var data = Object.assign({}, me);
+  // ছোট করা ছবি (256px JPEG) cloud-এ যাবে, সবাই দেখতে পাবে;
+  // কোনোভাবে অতিরিক্ত বড় হলে শুধু ছবিটা বাদ, বাকি profile save আটকাবে না
+  if (!data.photo || String(data.photo).length > 700000) delete data.photo;
+  db.collection("profiles").doc(me.username).set(data).catch(function () {});
+}
+function savePostToCloud(post) {
+  if (!db) return;
+  db.collection("posts").doc(post.id).set(post).catch(function () {});
+}
+function saveSwapToCloud(swap) {
+  if (!db) return;
+  db.collection("swaps").doc(swap.id).set(swap).catch(function () {});
+}
+function saveInterestToCloud(it) { saveSwapToCloud(it); } // rules-এ swaps collection খোলা, তাই আগ্রহও ওখানেই type:"interest"
+/* Firebase free limit বাঁচাতে: ২ মিনিটের আগে আবার cloud পড়া নয়,
+   tab লুকানো থাকলে refresh বন্ধ, শেষ data cache-এ থাকে।
+   Limit শেষ/ইন্টারনেট না থাকলে cache + local data দিয়েই app চলবে। */
+var CLOUD_CACHE_KEY = "skillswap_cloud_cache";
+var CLOUD_MIN_GAP = 120000; // ২ মিনিট
+function restoreCloudCache() {
+  try {
+    var c = JSON.parse(localStorage.getItem(CLOUD_CACHE_KEY) || "null");
+    if (!c) return;
+    if (!state.remoteProfiles.length && c.profiles) state.remoteProfiles = c.profiles;
+    if (!state.remotePosts.length && c.posts) state.remotePosts = c.posts;
+    if (!state.remoteInterests.length && c.interests) state.remoteInterests = c.interests;
+    if (!(state.remoteRatings || []).length && c.ratings) state.remoteRatings = c.ratings;
+    state._cloudAt = c.at || 0;
+  } catch (e) {}
+}
+function saveCloudCache() {
+  try {
+    localStorage.setItem(CLOUD_CACHE_KEY, JSON.stringify({
+      at: Date.now(), profiles: state.remoteProfiles, posts: state.remotePosts,
+      interests: state.remoteInterests, ratings: state.remoteRatings || []
+    }));
+  } catch (e) { /* cache বড় হলে বাদ, app চলবে */ }
+}
+function loadFromCloud(force) {
+  if (!db) { restoreCloudCache(); return; }
+  if (document.hidden && !force) return; // tab লুকানো থাকলে refresh নয়
+  var now = Date.now();
+  if (!force && state._cloudAt && now - state._cloudAt < CLOUD_MIN_GAP) return; // cache-এর data-ই চলবে
+  if (state._cloudLoading) return;
+  state._cloudLoading = true; state._cloudAt = now;
+  var done = 0;
+  function finish() { if (++done >= 3) { state._cloudLoading = false; saveCloudCache(); } }
+  db.collection("profiles").limit(50).get().then(function (snap) {
+    state.remoteProfiles = snap.docs.map(function (d) { var p = d.data(); p.id = "r-" + p.username; p.photo = p.photo || ""; delete p.passHash; return p; });
+    if (state.me) renderAll();
+  }).catch(function () { restoreCloudCache(); if (state.me) renderAll(); }).then(finish, finish);
+  db.collection("posts").orderBy("time", "desc").limit(50).get().then(function (snap) {
+    state.remotePosts = snap.docs.map(function (d) { return d.data(); });
+    if (state.me) renderFeed();
+  }).catch(function () { restoreCloudCache(); if (state.me) renderFeed(); }).then(finish, finish);
+  db.collection("swaps").limit(100).get().then(function (snap) {
+    var docs = snap.docs.map(function (d) { return d.data(); });
+    state.remoteInterests = docs.filter(function (x) { return x.type === "interest"; });
+    state.remoteRatings = docs.filter(function (x) { return x.type === "rating"; });
+    applyAcceptedInterests();
+    if (state.me) renderAll(); // rating/ranking/profile সব হালনাগাদ
+  }).catch(function () { restoreCloudCache(); if (state.me) renderAll(); }).then(finish, finish);
+}
+
+/* ---------- App-এ ঢোকা ও page বদলানো ---------- */
+function enterApp() {
+  showScreen("app");
+  state.history = ["dashboard"]; state.histIdx = 0;
+  showPage("dashboard", true);
+  loadFromCloud();
+  if (!state.pollTimer) state.pollTimer = setInterval(function () { loadFromCloud(); }, 120000) // ২ মিনিটে একবার;
+}
+function showPage(page, skipHistory) {
+  state.page = page;
+  ["dashboard", "ranking", "feed", "post", "community", "members", "notifications", "sessions", "wallet", "profile"].forEach(function (p) {
+    $("page-" + p).classList.toggle("hidden", p !== page);
+  });
+  document.querySelectorAll("[data-nav]").forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-nav") === page);
+  });
+  $("dotMenu").classList.add("hidden");
+  if (!skipHistory && state.history[state.histIdx] !== page) {
+    state.history = state.history.slice(0, state.histIdx + 1);
+    state.history.push(page); state.histIdx++;
+  }
+  window.scrollTo(0, 0);
+  renderAll();
+}
+function goBack() { if (state.histIdx > 0) { state.histIdx--; showPage(state.history[state.histIdx], true); } }
+function goForward() { if (state.histIdx < state.history.length - 1) { state.histIdx++; showPage(state.history[state.histIdx], true); } }
+function toggleMenu(ev) { ev.stopPropagation(); $("dotMenu").classList.toggle("hidden"); }
+document.addEventListener("click", function () { var m = $("dotMenu"); if (m) m.classList.add("hidden"); });
+function renderAll() {
+  if (!state.me) return;
+  $("creditPill").innerHTML = '<span class="mini-coin">' + bnNum(state.me.credits) + '</span><span class="cc-word">' + t("creditsWord") + "</span>";
+  $("loggedBadge").textContent = t("loggedIn") + " " + state.me.name + " (@" + state.me.username + ")";
+  renderDashboard(); renderRanking(); renderFeed(); renderCommunity();
+  renderMembers(); renderNotifications(); renderSessions(); renderWallet(); renderMyProfile();
+}
+
+/* ---------- সদস্যের card/সারি ---------- */
+function memberMeta(m) {
+  if (m.type === "general") return esc(profLabel(m.profession)) + (m.district ? " · " + esc(districtLabel(m.district)) : "");
+  return esc(othersLabel(m.inst)) + (m.dept ? " · " + esc(othersLabel(m.dept)) : "") + (m.batch ? " · " + bnNum(m.batch) : "");
+}
+function memberRow(m, rank) {
+  var sampleBadge = m.sample ? ' <span class="badge sample">' + (state.lang === "bn" ? "নমুনা" : "Sample") + "</span>" : "";
+  var typeBadge = ' <span class="badge">' + (m.type === "general" ? (state.lang === "bn" ? "সাধারণ" : "General") : (state.lang === "bn" ? "শিক্ষার্থী" : "Student")) + "</span>";
+  return '<div class="row-card">' +
+    (rank ? '<div class="rank-num">#' + bnNum(rank) + "</div>" : "") +
+    avatarHtml(m) +
+    '<div class="grow"><div class="name-line">' + esc(m.name) + ' <span class="username">@' + esc(m.username) + "</span>" + sampleBadge + typeBadge + "</div>" +
+    '<div class="muted">' + memberMeta(m) + "</div>" +
+    '<div class="chips">' + m.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div></div>" +
+    '<div style="text-align:right"><div class="stars">' + ratingLabel(m) + '</div>' +
+    '<div class="muted">' + (state.lang === "bn" ? "গড় রেটিং" : "Avg rating") + "</div>" +
+    '<button class="ghost-btn" onclick="openProfile(\'' + m.id + '\')">' + (state.lang === "bn" ? "প্রোফাইল" : "Profile") + "</button></div></div>";
+}
+
+/* ---------- Dashboard ---------- */
+function renderDashSearch() {
+  var q = ($("dashSearch").value || "").trim().toLowerCase().replace(/^@/, "");
+  var box = $("dashSearchResults");
+  if (!q) { box.innerHTML = ""; return; }
+  var all = ranked(allMembers());
+  var hits = all.filter(function (m) {
+    return m.name.toLowerCase().indexOf(q) !== -1 || m.username.toLowerCase().indexOf(q) !== -1;
+  });
+  box.innerHTML = hits.length
+    ? hits.map(function (m) { return memberRow(m, all.indexOf(m) + 1); }).join("")
+    : '<p class="muted">' + (state.lang === "bn" ? "কাউকে পাওয়া গেল না।" : "No one found.") + "</p>";
+}
+function renderDashboard() {
+  if (!state.me) return;
+  var me = memberByUsername(state.me.username) || state.me;
+  $("dashMe").innerHTML =
+    '<div class="card"><div class="post-head">' + avatarHtml(me) +
+    '<div><div class="name-line">' + esc(me.name) + ' <span class="username">@' + esc(me.username) + "</span></div>" +
+    '<div class="muted">' + memberMeta(me) + "</div></div></div>" +
+    '<div class="stat-row">' +
+    '<div class="stat"><b>' + bnNum(me.credits) + "</b>" + (state.lang === "bn" ? "Credit" : "Credits") + "</div>" +
+    '<div class="stat"><b>' + ratingLabel(me) + "</b>" + (state.lang === "bn" ? "আমার রেটিং" : "My Rating") + "</div>" +
+    '<div class="stat"><b>#' + bnNum(myRank()) + "</b>" + (state.lang === "bn" ? "আমার র‍্যাঙ্কিং" : "My Ranking") + "</div></div></div>";
+  var best = ranked(allMembers()).filter(function (m) { return m.username !== me.username; })[0] || me;
+  function personHtml(m, label) {
+    var stars = m.reviews ? "★★★★★".slice(0, Math.round(m.rating)) + "☆☆☆☆☆".slice(0, 5 - Math.round(m.rating)) + " " + bnNum(Number(m.rating).toFixed(1)) : (state.lang === "bn" ? "নতুন" : "New");
+    return "<span>" + esc(label) + "<small>" + esc(skillLabel((m.skills || [])[0] || "")) + '</small><small class="p-stars">' + stars + "</small></span>";
+  }
+  $("heroMe").innerHTML = personHtml(me, t("you"));
+  $("heroBest").innerHTML = personHtml(best, String(best.name || "").split(" ")[0]);
+  $("heroCaption").innerHTML = t("swapCaption");
+  $("coinDot1").textContent = bnNum(3); $("coinDot2").textContent = bnNum(4);
+  var allM = allMembers();
+  var ratedM = allM.filter(function (m) { return m.reviews > 0; });
+  var avgR = ratedM.length ? (ratedM.reduce(function (a, m) { return a + m.rating; }, 0) / ratedM.length).toFixed(1) : "0.0";
+  var totalSwaps = allM.reduce(function (a, m) { return a + (m.swaps || 0); }, 0);
+  $("dashStats").innerHTML =
+    '<div class="stat"><b>' + bnNum(allM.length) + "</b>" + (state.lang === "bn" ? "সদস্য" : "Members") + "</div>" +
+    '<div class="stat"><b>' + bnNum(SKILLS.length) + "</b>" + (state.lang === "bn" ? "কমিউনিটি" : "Community") + "</div>" +
+    '<div class="stat"><b>' + bnNum(totalSwaps) + "</b>" + (state.lang === "bn" ? "সোয়াপ" : "Swap") + "</div>" +
+    '<div class="stat"><b>' + bnNum(avgR) + "★</b>" + (state.lang === "bn" ? "গড় রেটিং" : "Average rating") + "</div>";
+  $("dashSearch").placeholder = state.lang === "bn" ? "নাম / @username দিয়ে খুঁজো" : "Search by name / @username";
+  $("dashRanking").innerHTML = ranked(allMembers()).slice(0, 5).map(function (m, i) { return memberRow(m, i + 1); }).join("");
+  var skill = $("dashSkill").value || SKILLS[0].name;
+  var bySkill = ranked(allMembers().filter(function (m) { return m.skills.indexOf(skill) !== -1; }));
+  $("dashSkillRanking").innerHTML = bySkill.length
+    ? bySkill.map(function (m, i) { return memberRow(m, i + 1); }).join("")
+    : '<p class="muted">' + (state.lang === "bn" ? "এই স্কিলে এখনো কেউ নেই।" : "No one with this skill yet.") + "</p>";
+}
+
+/* ---------- Ranking page ---------- */
+function setStarFilter(star, btn) {
+  state.starFilter = star;
+  document.querySelectorAll("#starFilter .seg-btn").forEach(function (b) { b.classList.toggle("active", b === btn); });
+  renderRanking();
+}
+function renderRanking() {
+  var q = ($("rankSearch").value || "").trim().toLowerCase().replace(/^@/, "");
+  var list = ranked(allMembers());
+  var withRank = list.map(function (m, i) { return { m: m, rank: i + 1 }; });
+  var filtered = withRank.filter(function (x) {
+    if (state.starFilter && bandOf(x.m.rating) !== state.starFilter) return false;
+    if (q && x.m.name.toLowerCase().indexOf(q) === -1 && x.m.username.toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+  $("rankingList").innerHTML = filtered.length
+    ? filtered.map(function (x) { return memberRow(x.m, x.rank); }).join("")
+    : '<p class="muted">' + (state.lang === "bn" ? "কাউকে পাওয়া যায়নি।" : "No one found.") + "</p>";
+}
+
+/* ---------- Feed ও Post ---------- */
+function allPosts() {
+  var seen = {}, out = [];
+  state.myPosts.concat(state.remotePosts).concat(SAMPLE_POSTS).forEach(function (p) {
+    if (!seen[p.id]) { seen[p.id] = true; out.push(p); }
+  });
+  return out.sort(function (a, b) { return b.time - a.time; }); // শেষ post সবার উপরে
+}
+function postTypeLabel(type) {
+  var map = { swap: ["Swap চাই", "Want to swap"], learn: ["শিখতে চাই", "Want to learn"], teach: ["শেখাতে চাই", "Want to teach"] };
+  return map[type] ? map[type][state.lang === "bn" ? 0 : 1] : type;
+}
+function postCard(p) {
+  var author = memberById(p.authorId) || memberByUsername(p.authorUsername) || { name: p.authorName || "?", username: p.authorUsername || "", skills: [], photo: "" };
+  var sampleBadge = p.sample ? ' <span class="badge sample">' + (state.lang === "bn" ? "নমুনা" : "Sample") + "</span>" : "";
+  var when = new Date(p.time).toLocaleString(state.lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  return '<article class="card"><div class="post-head">' + avatarHtml(author) +
+    '<div><div class="name-line">' + esc(author.name) + ' <span class="username">@' + esc(author.username) + "</span>" + sampleBadge + "</div>" +
+    '<div class="muted">' + memberMeta(author) + " · " + when + "</div></div>" +
+    '<span class="badge post-type">' + postTypeLabel(p.type) + "</span></div>" +
+    '<p><span class="chip soft">' + esc(skillLabel(p.skill)) + "</span></p><p>" + esc(p.text) + "</p>" +
+    (author.id && author.username !== state.me.username
+      ? '<div class="btn-row"><button class="ghost-btn" onclick="openProfile(\'' + author.id + '\')">' + (state.lang === "bn" ? "প্রোফাইল দেখো" : "View profile") + "</button>" +
+        interestButton(author, p) + "</div>" : "") +
+    "</article>";
+}
+function renderFeed() {
+  if (!state.me) return;
+  $("feedAvatar").innerHTML = avatarHtml(state.me);
+  $("feedList").innerHTML = allPosts().map(postCard).join("");
+}
+function refreshFeed() {
+  loadFromCloud(true);
+  renderFeed();
+  toast(state.lang === "bn" ? "ফিড রিফ্রেশ হয়েছে — শেষ পোস্ট সবার উপরে" : "Feed refreshed — newest post on top");
+}
+function submitPost(ev) {
+  ev.preventDefault();
+  var post = {
+    id: "post-" + Date.now(), authorId: state.me.id, authorName: state.me.name,
+    authorUsername: state.me.username, type: $("postType").value,
+    skill: $("postSkill").value, text: $("postText").value.trim(),
+    community: state.postCommunity || "", time: Date.now()
+  };
+  state.myPosts.unshift(post); save();
+  savePostToCloud(post);
+  $("postText").value = ""; state.postCommunity = "";
+  $("postCommunityHint").classList.add("hidden");
+  showPage("feed");
+  toast(state.lang === "bn" ? "পোস্ট হয়েছে, ফিডে চলে গেছে" : "Posted — it is on the Feed now");
+  return false;
+}
+
+/* ---------- Community ---------- */
+function renderCommunity() {
+  var members = allMembers();
+  $("communityGrid").innerHTML = SKILLS.map(function (s) {
+    var count = members.filter(function (m) { return m.skills.indexOf(s.name) !== -1; }).length;
+    return '<button class="comm-card" onclick="openCommunity(\'' + s.name + '\')">' +
+      coverHtml(s) +
+      '<div class="comm-body"><b>' + esc(skillLabel(s.name)) + "</b><div class=\"muted\">" +
+      bnNum(count) + " " + (state.lang === "bn" ? "জন সদস্য" : "members") + "</div></div></button>";
+  }).join("");
+}
+function openCommunity(skill) {
+  var meta = skillMeta(skill);
+  var members = ranked(allMembers().filter(function (m) { return m.skills.indexOf(skill) !== -1; }));
+  var posts = allPosts().filter(function (p) { return p.skill === skill || p.community === skill; });
+  var box = $("communityDetail");
+  box.classList.remove("hidden");
+  box.innerHTML =
+    '<div class="card">' + coverHtml(meta, ";border-radius:12px") +
+    "<h3>" + esc(skillLabel(skill)) + (state.lang === "bn" ? " কমিউনিটি</h3>" : " Community</h3>") +
+    '<button class="primary-btn" onclick="postInCommunity(\'' + skill + '\')">' +
+    (state.lang === "bn" ? "এই কমিউনিটিতে পোস্ট করো" : "Post in this community") + "</button></div>" +
+    "<h3>" + (state.lang === "bn" ? "সদস্য" : "Members") + "</h3>" +
+    (members.length ? members.map(function (m, i) { return memberRow(m, i + 1); }).join("") : '<p class="muted">—</p>') +
+    "<h3>" + (state.lang === "bn" ? "পোস্ট" : "Post") + "</h3>" +
+    (posts.length ? posts.map(postCard).join("") : '<p class="muted">' + (state.lang === "bn" ? "এখনো পোস্ট নেই।" : "No posts yet.") + "</p>");
+  box.scrollIntoView({ behavior: "smooth" });
+}
+function postInCommunity(skill) {
+  state.postCommunity = skill;
+  $("postSkill").value = skill;
+  var hint = $("postCommunityHint");
+  hint.classList.remove("hidden");
+  hint.textContent = (state.lang === "bn" ? "Post-টা " : "This post will go to the ") + skillLabel(skill) +
+    (state.lang === "bn" ? " community আর Feed — দুই জায়গাতেই যাবে।" : " community and the Feed.");
+  showPage("post");
+}
+
+/* ---------- সদস্য / Match / Swap ---------- */
+function renderMembers() {
+  var q = ($("memberSearch").value || "").trim().toLowerCase().replace(/^@/, "");
+  var list = ranked(allMembers()).filter(function (m) { return !state.me || m.id !== state.me.id; });
+  if (q) list = list.filter(function (m) {
+    return m.name.toLowerCase().indexOf(q) !== -1 || m.username.toLowerCase().indexOf(q) !== -1 ||
+      m.skills.join(" ").toLowerCase().indexOf(q) !== -1;
+  });
+  $("memberList").innerHTML = list.map(function (m) { return memberRow(m); }).join("");
+}
+function findMatch() {
+  var skill = $("matchSkill").value;
+  var matches = ranked(allMembers().filter(function (m) {
+    return m.id !== state.me.id && m.skills.indexOf(skill) !== -1;
+  }));
+  if (!matches.length) {
+    $("matchResult").innerHTML = '<p class="muted">' + (state.lang === "bn" ? "এই স্কিলে এখনো কেউ নেই।" : "No match for this skill yet.") + "</p>";
+    return;
+  }
+  var best = matches[0];
+  var twoWay = best.skills.length && state.me.skills.some(function (s) { return best.skills.indexOf(s) === -1; });
+  $("matchResult").innerHTML =
+    '<div class="match-banner">🎉 ' + (state.lang === "bn" ? "ম্যাচ পেয়েছো: " : "Match found: ") + esc(best.name) +
+    (twoWay ? (state.lang === "bn" ? " — দুই দিকের swap হতে পারে!" : " — a two-way swap is possible!") : "") + "</div>" +
+    matches.map(function (m) { return memberRow(m); }).join("");
+}
+function requestSwap(partnerId) {
+  var partner = memberById(partnerId);
+  if (!partner || partner.id === state.me.id) return;
+  var cost = costFor(partner.rating);
+  if (state.me.credits < netFor(cost)) {
+    toast(state.lang === "bn" ? "Credit কম আছে — ওয়ালেট থেকে credit কেনো" : "Not enough credits — buy some in Wallet");
+    closeProfile(); showPage("wallet"); return;
+  }
+  // net অর্ধেক কাটে: শেখার খরচ −দাম, শেখানো আয় +অর্ধেক, platform ৫০%
+  state.me.credits = roundCredit(state.me.credits - netFor(cost));
+  if (partner.sample) {
+    var o = state.overrides[partner.id] || {};
+    o.credits = Math.max(0, roundCredit((o.credits != null ? o.credits : partner.credits) - netFor(cost)));
+    state.overrides[partner.id] = o;
+  }
+  var session = {
+    id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
+    partnerUsername: partner.username, skill: partner.skills[0] || "", cost: cost,
+    status: "active", time: Date.now(), rated: 0
+  };
+  state.sessions.unshift(session);
+  state.ledger.unshift({ text: swapLedgerText(partner.name, cost), amount: -netFor(cost), time: Date.now() });
+  save(); saveProfileToCloud(state.me); saveSwapToCloud(session);
+  closeProfile(); showPage("sessions");
+  toast(state.lang === "bn"
+    ? "Swap নিশ্চিত! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + " — net −" + bnNum(netFor(cost)) + " credit, WhatsApp unlock"
+    : "Swap confirmed! Learning −" + cost + ", teaching +" + netFor(cost) + " — net −" + netFor(cost) + " credits, WhatsApp unlocked");
+}
+
+
+/* ---------- আগ্রহ / Notification / Accept ----------
+   নিয়ম: আগ্রহ পাঠালে credit কাটে না। মালিক profile দেখে accept করলেই
+   দুই পক্ষের net অর্ধেক credit কাটে (platform ৫০% রাখে), WhatsApp unlock হয়। */
+function allInterests() {
+  var seen = {}, out = [];
+  state.interests.concat(state.remoteInterests).forEach(function (x) {
+    if (!x || !x.id) return;
+    if (seen[x.id]) { // cloud-এর অবস্থাটাই শেষ কথা
+      for (var i = 0; i < out.length; i++) if (out[i].id === x.id) out[i] = x;
+    } else { seen[x.id] = true; out.push(x); }
+  });
+  return out.sort(function (a, b) { return b.time - a.time; });
+}
+function mySentInterest(toUsername, postId) {
+  // শুধু pending আগ্রহ duplicate আটকায়; আগের swap শেষ হলে আবার আগ্রহ পাঠানো যায়
+  if (!state.me) return null;
+  return allInterests().filter(function (x) {
+    return x.fromUsername === state.me.username && x.toUsername === toUsername &&
+      (postId ? x.postId === postId : true) && x.status === "pending";
+  })[0] || null;
+}
+function activeSessionWith(username) {
+  // একই মানুষের সর্বশেষ session-টাই আসল অবস্থা: সেটা শেষ (done) হলে
+  // পুরনো duplicate active record থাকলেও আবার Interested দেওয়া যাবে
+  var mine = state.sessions.filter(function (s) { return s.partnerUsername === username; })
+    .sort(function (a, b) { return b.time - a.time; });
+  if (!mine.length || mine[0].status !== "active") return null;
+  return mine[0];
+}
+function interestButton(author, post, wide) {
+  var bn = state.lang === "bn";
+  var sent = mySentInterest(author.username, post ? post.id : "");
+  var style = wide ? ' style="width:100%"' : "";
+  if (!sent && activeSessionWith(author.username))
+    return '<button class="ghost-btn" disabled' + style + '>' + (bn ? "✓ Swap চলছে" : "✓ Swap in progress") + "</button>";
+  if (sent)
+    return '<button class="ghost-btn" disabled' + style + '>' + (bn ? "⏳ আগ্রহ পাঠানো হয়েছে" : "⏳ Interest sent") + "</button>";
+  var postArg = post ? "'" + post.id + "'" : "''";
+  return '<button class="primary-btn" onclick="sendInterest(\'' + author.id + '\',' + postArg + ')"' + style + '>' +
+    (bn ? "🙋 আগ্রহী" : "🙋 Interested") + "</button>";
+}
+function sendInterest(partnerId, postId) {
+  var partner = memberById(partnerId);
+  if (!partner || !state.me || partner.username === state.me.username) return;
+  var post = postId ? allPosts().filter(function (x) { return x.id === postId; })[0] : null;
+  if (mySentInterest(partner.username, postId) || activeSessionWith(partner.username)) return;
+  var it = {
+    id: "interest-" + Date.now(), type: "interest",
+    fromUsername: state.me.username, fromName: state.me.name,
+    toUsername: partner.username, toName: partner.name,
+    postId: postId || "", skill: post ? post.skill : (partner.skills[0] || ""),
+    status: "pending", time: Date.now(), sample: !!partner.sample
+  };
+  state.interests.unshift(it); save(); saveInterestToCloud(it);
+  closeProfile(); renderAll();
+  toast(state.lang === "bn"
+    ? "আগ্রহ পাঠানো হয়েছে — " + partner.name + " accept করলেই credit কাটবে, তার আগে নয়"
+    : "Interest sent — credits are deducted only if " + partner.name + " accepts");
+  if (partner.sample) setTimeout(function () { sampleAccept(it.id); }, 3000); // নমুনা demo: নমুনা সদস্য নিজে accept করে
+}
+function sampleAccept(id) {
+  var it = state.interests.filter(function (x) { return x.id === id; })[0];
+  if (!it || it.status !== "pending") return;
+  var partner = memberByUsername(it.toUsername);
+  if (!partner) return;
+  var cost = costFor(partner.rating);
+  if (state.me.credits < netFor(cost)) {
+    it.status = "declined"; save(); saveInterestToCloud(it); renderAll();
+    toast(state.lang === "bn" ? "Credit কম — নমুনা swap গ্রহণ করা গেলো না, ওয়ালেট থেকে credit কেনো"
+      : "Not enough credits — sample swap could not be accepted, buy credits in Wallet");
+    return;
+  }
+  it.status = "accepted"; it.cost = cost;
+  if (state.appliedInterests.indexOf(it.id) === -1) state.appliedInterests.push(it.id);
+  state.me.credits = roundCredit(state.me.credits - netFor(cost));
+  var o = state.overrides[partner.id] || {};
+  o.credits = Math.max(0, roundCredit((o.credits != null ? o.credits : partner.credits) - netFor(cost)));
+  state.overrides[partner.id] = o;
+  state.sessions.unshift({
+    id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
+    partnerUsername: partner.username, skill: it.skill, cost: cost, interestId: it.id,
+    status: "active", time: Date.now(), rated: 0
+  });
+  state.ledger.unshift({ text: swapLedgerText(partner.name, cost), amount: -netFor(cost), time: Date.now() });
+  save(); saveProfileToCloud(state.me); saveInterestToCloud(it); renderAll();
+  toast(state.lang === "bn"
+    ? "🔔 " + partner.name + " (নমুনা) accept করেছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", WhatsApp unlock"
+    : "🔔 " + partner.name + " (Sample) accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", WhatsApp unlocked");
+}
+function acceptInterest(id) {
+  var it = allInterests().filter(function (x) { return x.id === id; })[0];
+  if (!it || it.status !== "pending" || it.toUsername !== state.me.username) return;
+  var partner = memberByUsername(it.fromUsername) ||
+    { id: "r-" + it.fromUsername, name: it.fromName, username: it.fromUsername, rating: 4, credits: 0, skills: [], photo: "" };
+  var cost = costFor(partner.rating || 4);
+  if (state.me.credits < netFor(cost)) {
+    toast(state.lang === "bn" ? "Credit কম আছে — গ্রহণ করা যাবে না, ওয়ালেট থেকে credit কেনো"
+      : "Not enough credits — cannot accept, buy credits in Wallet");
+    showPage("wallet"); return;
+  }
+  it.status = "accepted"; it.cost = cost;
+  if (state.appliedInterests.indexOf(it.id) === -1) state.appliedInterests.push(it.id);
+  state.me.credits = roundCredit(state.me.credits - netFor(cost));
+  if (partner.sample) {
+    var o = state.overrides[partner.id] || {};
+    o.credits = Math.max(0, roundCredit((o.credits != null ? o.credits : partner.credits) - netFor(cost)));
+    state.overrides[partner.id] = o;
+  }
+  var local = state.interests.filter(function (x) { return x.id === id; })[0];
+  if (local) { local.status = "accepted"; local.cost = cost; } else state.interests.unshift(it);
+  state.sessions.unshift({
+    id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
+    partnerUsername: partner.username, skill: it.skill, cost: cost, interestId: it.id,
+    status: "active", time: Date.now(), rated: 0
+  });
+  state.ledger.unshift({ text: swapLedgerText(partner.name, cost), amount: -netFor(cost), time: Date.now() });
+  save(); saveProfileToCloud(state.me); saveInterestToCloud(it); renderAll();
+  showPage("sessions");
+  toast(state.lang === "bn"
+    ? "Swap accept হয়েছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", WhatsApp unlock"
+    : "Swap accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", WhatsApp unlocked");
+}
+function declineInterest(id) {
+  var it = allInterests().filter(function (x) { return x.id === id; })[0];
+  if (!it || it.status !== "pending") return;
+  it.status = "declined";
+  var local = state.interests.filter(function (x) { return x.id === id; })[0];
+  if (local) local.status = "declined"; else state.interests.unshift(it);
+  save(); saveInterestToCloud(it); renderAll();
+  toast(state.lang === "bn" ? "বাদ দেওয়া হয়েছে — কোনো credit কাটেনি" : "Declined — no credits deducted");
+}
+/* আমি আগ্রহ পাঠিয়েছিলাম, ওপাশ accept করেছে — আমার দিকের credit/session এখানে বসে */
+function applyAcceptedInterests() {
+  if (!state.me) return;
+  var changed = false;
+  allInterests().forEach(function (it) {
+    if (it.fromUsername !== state.me.username || it.status !== "accepted") return;
+    if (state.appliedInterests.indexOf(it.id) !== -1) return;
+    var already = state.sessions.some(function (x) { return x.interestId === it.id; }) ||
+      state.sessions.some(function (x) {
+        return x.partnerUsername === it.toUsername && x.status === "done" && x.time >= it.time;
+      });
+    if (already) { state.appliedInterests.push(it.id); changed = true; return; }
+    var cost = it.cost || 3;
+    if (state.me.credits < netFor(cost)) return; // credit এলে পরের load-এ বসবে
+    var partner = memberByUsername(it.toUsername) ||
+      { id: "r-" + it.toUsername, name: it.toName, username: it.toUsername, skills: [], photo: "" };
+    state.me.credits = roundCredit(state.me.credits - netFor(cost));
+    state.sessions.unshift({
+      id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
+      partnerUsername: partner.username, skill: it.skill, cost: cost,
+      status: "active", time: Date.now(), rated: 0
+    });
+    state.ledger.unshift({ text: swapLedgerText(partner.name, cost), amount: -netFor(cost), time: Date.now() });
+    state.appliedInterests.push(it.id); changed = true;
+    toast(state.lang === "bn"
+      ? "🔔 " + partner.name + " accept করেছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", WhatsApp unlock"
+      : "🔔 " + partner.name + " accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", WhatsApp unlocked");
+  });
+  if (changed) { save(); saveProfileToCloud(state.me); if (state.me) renderAll(); }
+}
+function renderNotifications() {
+  var badge = $("bellBadge");
+  if (!state.me) { if (badge) badge.classList.add("hidden"); return; }
+  var bn = state.lang === "bn";
+  var incoming = allInterests().filter(function (x) { return x.toUsername === state.me.username && x.status === "pending"; });
+  var sent = allInterests().filter(function (x) { return x.fromUsername === state.me.username; });
+  if (badge) {
+    badge.textContent = bnNum(incoming.length);
+    badge.classList.toggle("hidden", !incoming.length);
+  }
+  var list = $("notifList"), sentBox = $("sentList");
+  if (!list || !sentBox) return;
+  list.innerHTML = incoming.length ? incoming.map(function (it) {
+    var from = memberByUsername(it.fromUsername) ||
+      { id: "r-" + it.fromUsername, name: it.fromName, username: it.fromUsername, rating: 4, skills: [], photo: "" };
+    var cost = costFor(from.rating || 4);
+    return '<div class="card"><div class="post-head">' + avatarHtml(from) +
+      '<div><div class="name-line">' + esc(from.name) + ' <span class="username">@' + esc(from.username) + "</span>" +
+      (it.sample ? ' <span class="badge sample">' + (bn ? "নমুনা" : "Sample") + "</span>" : "") + "</div>" +
+      '<div class="muted">' + (bn ? "তোমার পোস্টে আগ্রহী" : "Interested in your post") + " · " + esc(skillLabel(it.skill)) + "</div></div></div>" +
+      '<p class="hint">' + (bn
+        ? "প্রোফাইল দেখে ভালো লাগলে গ্রহণ করো। গ্রহণ করলে শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + " (platform ৫০% রাখে), net −" + bnNum(netFor(cost)) + " — তার আগে কিছু কাটবে না।"
+        : "View the profile first. On accept: learning −" + cost + ", teaching +" + netFor(cost) + " (platform keeps 50%), net −" + netFor(cost) + " — nothing before that.") + "</p>" +
+      '<div class="btn-row"><button class="ghost-btn" onclick="openProfile(\'' + from.id + '\')">' + (bn ? "প্রোফাইল দেখো" : "View profile") + "</button>" +
+      '<button class="primary-btn" onclick="acceptInterest(\'' + it.id + '\')">' + (bn ? "✓ Swap গ্রহণ করো" : "✓ Accept swap") + "</button>" +
+      '<button class="ghost-btn" onclick="declineInterest(\'' + it.id + '\')">' + (bn ? "বাদ দাও" : "Decline") + "</button></div></div>";
+  }).join("") : '<p class="muted">' + (bn ? "কোনো নোটিফিকেশন নেই। কেউ তোমার পোস্টে আগ্রহী হলে এখানে আসবে।"
+    : "No notifications. When someone is interested in your post, it will appear here.") + "</p>";
+  var statusLabel = { pending: bn ? "⏳ অপেক্ষায়" : "⏳ Pending", accepted: bn ? "✓ Accept হয়েছে" : "✓ Accepted", declined: bn ? "বাদ দেওয়া হয়েছে" : "Declined" };
+  sentBox.innerHTML = sent.length ? sent.map(function (it) {
+    return '<div class="card"><div class="name-line">' + esc(it.toName) + ' <span class="username">@' + esc(it.toUsername) + "</span>" +
+      (it.sample ? ' <span class="badge sample">' + (bn ? "নমুনা" : "Sample") + "</span>" : "") + "</div>" +
+      '<div class="muted">' + esc(skillLabel(it.skill)) + " · " + (statusLabel[it.status] || it.status) + "</div></div>";
+  }).join("") : '<p class="muted">' + (bn ? "এখনো কাউকে আগ্রহ পাঠাওনি। ফিডের পোস্টে \"আগ্রহী\" চাপ দাও।"
+    : "You have not sent any interest yet. Tap \"Interested\" on a Feed post.") + "</p>";
+}
+
+/* ---------- Session ও গোপন rating ---------- */
+function renderSessions() {
+  if (!state.sessions.length) {
+    $("sessionList").innerHTML = '<p class="muted">' + (state.lang === "bn" ? "এখনো কোনো সেশন নেই। সদস্য পর্দা থেকে swap করো।" : "No sessions yet. Swap from the Members page.") + "</p>";
+    return;
+  }
+  $("sessionList").innerHTML = state.sessions.map(function (s) {
+    var partner = memberById(s.partnerId) || memberByUsername(s.partnerUsername) ||
+      { name: s.partnerName, username: s.partnerUsername, whatsapp: "", skills: [], photo: "" };
+    var wa = partner.whatsapp
+      ? '<a class="ghost-btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/88' + esc(partner.whatsapp) + '">💬 WhatsApp: ' + esc(partner.whatsapp) + "</a>"
+      : "";
+    var action = "";
+    if (s.status === "active") {
+      action = '<button class="primary-btn" onclick="finishSession(\'' + s.id + '\')">' +
+        (state.lang === "bn" ? "সেশন শেষ করো" : "Finish session") + "</button>";
+    } else if (!s.rated) {
+      action = "<div>" + (state.lang === "bn" ? "রেটিং দাও (গোপন থাকবে, শুধু গড় বদলাবে):" : "Give a rating (kept secret, only the average changes):") +
+        '<div class="rate-row">' + [1, 2, 3, 4, 5].map(function (n) {
+          return '<button onclick="rateSession(\'' + s.id + '\',' + n + ')">★</button>';
+        }).join("") + "</div></div>";
+    } else {
+      action = '<span class="badge">★ ' + bnNum(s.rated) + " " + (state.lang === "bn" ? "দিয়েছো (গোপন)" : "given (secret)") + "</span>";
+    }
+    return '<div class="card"><div class="post-head">' + avatarHtml(partner) +
+      '<div><div class="name-line">' + esc(partner.name) + ' <span class="username">@' + esc(partner.username) + "</span></div>" +
+      '<div class="muted">' + esc(skillLabel(s.skill)) + " · " + bnNum(s.cost) + " credit · " +
+      (s.status === "active" ? (state.lang === "bn" ? "চলছে" : "Active") : (state.lang === "bn" ? "শেষ" : "Done")) + "</div></div></div>" +
+      '<p>' + wa + "</p>" + action + "</div>";
+  }).join("");
+}
+function finishSession(id) {
+  var s = state.sessions.filter(function (x) { return x.id === id; })[0];
+  if (!s || s.status !== "active") return;
+  s.status = "done";
+  state.me.swaps += 1; // credit ফেরত/আয় নেই — accept-এ কাটাটাই শেষ
+  var partner = memberById(s.partnerId);
+  if (partner && partner.sample) {
+    var o = state.overrides[partner.id] || {};
+    o.swaps = (o.swaps != null ? o.swaps : partner.swaps) + 1;
+    state.overrides[partner.id] = o;
+  }
+  save(); saveProfileToCloud(state.me); saveSwapToCloud(s);
+  renderAll();
+  toast(state.lang === "bn" ? "সেশন শেষ! এখন রেটিং দিতে পারো" : "Session done! You can give a rating now");
+}
+function rateSession(id, stars) {
+  var s = state.sessions.filter(function (x) { return x.id === id; })[0];
+  if (!s || s.rated) return;
+  s.rated = stars;
+  var partner = memberById(s.partnerId);
+  if (partner && partner.sample) { // গোপন rating: শুধু গড় বদলায়, কে দিলো দেখা যায় না
+    var o = state.overrides[partner.id] || {};
+    var curRating = o.rating != null ? o.rating : partner.rating;
+    var curReviews = o.reviews != null ? o.reviews : partner.reviews;
+    o.rating = Math.round(((curRating * curReviews + stars) / (curReviews + 1)) * 10) / 10;
+    o.reviews = curReviews + 1;
+    state.overrides[partner.id] = o;
+  } else if (s.partnerUsername) { // আসল user: গোপন rating event cloud-এ (কে দিলো লেখা থাকে না)
+    var ev = { id: "rating-" + s.id, type: "rating", toUsername: s.partnerUsername, stars: stars, time: Date.now() };
+    state.myRatings.unshift(ev);
+    saveSwapToCloud(ev);
+  }
+  save(); saveSwapToCloud(s); renderAll();
+  toast(state.lang === "bn" ? "ধন্যবাদ! রেটিং গোপন থাকবে, শুধু গড়টা বদলেছে" : "Thanks! Your rating stays secret, only the average changed");
+}
+
+/* ---------- Profile modal ---------- */
+function openProfile(id) {
+  var m = memberById(id);
+  if (!m) return;
+  var list = ranked(allMembers());
+  var rank = list.findIndex(function (x) { return x.id === id; }) + 1;
+  var unlocked = unlockedIds()[id] || (state.me && id === state.me.id);
+  var history = state.sessions.filter(function (s) { return s.partnerId === id; });
+  var cost = costFor(m.rating);
+  $("profileModalBody").innerHTML =
+    '<div style="text-align:center">' + avatarHtml(m, "big-avatar") +
+    "<h3>" + esc(m.name) + (m.sample ? ' <span class="badge sample">' + (state.lang === "bn" ? "নমুনা" : "Sample") + "</span>" : "") + "</h3>" +
+    '<div class="muted">@' + esc(m.username) + " · " + (m.type === "general" ? (state.lang === "bn" ? "সাধারণ" : "General") : (state.lang === "bn" ? "শিক্ষার্থী" : "Student")) + "</div>" +
+    '<div class="muted">' + memberMeta(m) + "</div></div>" +
+    '<div class="stat-row">' +
+    '<div class="stat"><b>' + ratingLabel(m) + "</b>" + (state.lang === "bn" ? "গড় রেটিং" : "Avg rating") + "</div>" +
+    '<div class="stat"><b>#' + bnNum(rank) + "</b>Ranking</div>" +
+    '<div class="stat"><b>' + bnNum(m.swaps) + "</b>" + (state.lang === "bn" ? "মোট সোয়াপ" : "Total swaps") + "</div></div>" +
+    "<h4>" + (state.lang === "bn" ? "স্কিল" : "Skill") + "</h4><div class=\"chips\">" + m.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div>" +
+    "<h4>" + (state.lang === "bn" ? "আমার সাথে swap-এর ইতিহাস" : "Swap history with me") + "</h4>" +
+    (history.length
+      ? history.map(function (s) { return '<div class="ledger-item"><span>' + esc(skillLabel(s.skill)) + "</span><span>" + bnNum(s.cost) + " credit</span></div>"; }).join("")
+      : '<p class="muted">' + (state.lang === "bn" ? "এখনো swap হয়নি।" : "No swaps yet.") + "</p>") +
+    (unlocked && m.whatsapp
+      ? '<p><a class="ghost-btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/88' + esc(m.whatsapp) + '">💬 WhatsApp: ' + esc(m.whatsapp) + "</a></p>"
+      : '<p class="locked">🔒 ' + (state.lang === "bn" ? "WhatsApp নম্বর swap নিশ্চিত হওয়ার পরেই দেখা যাবে" : "WhatsApp number unlocks after a confirmed swap") + "</p>") +
+    (state.me && id !== state.me.id
+      ? '<div class="btn-row">' + interestButton(m, null, true) + "</div>" +
+        '<p class="hint">' + (state.lang === "bn"
+          ? "আগ্রহ পাঠালে নোটিফিকেশন যাবে। ও গ্রহণ করলে শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + " (platform ৫০% রাখে), net −" + bnNum(netFor(cost)) + " — তার আগে নয়।"
+          : "Sending interest notifies them. On accept: learning −" + cost + ", teaching +" + netFor(cost) + " (platform keeps 50%), net −" + netFor(cost) + " — not before.") + "</p>"
+      : "");
+  $("profileModal").classList.remove("hidden");
+}
+function closeProfile() { $("profileModal").classList.add("hidden"); }
+
+/* ---------- Wallet: credit কেনা (নমুনা payment) ---------- */
+var PACKS = [
+  { credits: 10, price: 90 }, { credits: 25, price: 199 }, { credits: 60, price: 399 }
+];
+var walletSel = { pack: 0, method: "bkash" };
+/* শিক্ষার্থীদের জন্য credit কেনায় ২০% ছাড়, সাধারণ profile-এ normal দাম */
+function isStudent() { return !!(state.me && state.me.type !== "general"); }
+function packPrice(pack) { return isStudent() ? Math.round(pack.price * 0.8) : pack.price; }
+function renderWallet() {
+  if (!state.me) return;
+  var keep = {};
+  ["payMobile", "payTrx", "payCard", "payExp", "payCvv"].forEach(function (id) {
+    var el = $(id); if (el) keep[id] = el.value;
+  });
+  var bn = state.lang === "bn";
+  var student = isStudent();
+  var packs = PACKS.map(function (p, i) {
+    var price = packPrice(p);
+    return '<button class="pack' + (walletSel.pack === i ? " active" : "") + '" onclick="selectPack(' + i + ')">' +
+      "<b>" + bnNum(p.credits) + "</b> credit<br>" +
+      (student ? '<span class="old-price">' + bnNum(p.price) + "৳</span> " : "") +
+      '<span class="pack-price">' + bnNum(price) + "৳</span></button>";
+  }).join("");
+  var methodFields = "";
+  if (walletSel.method === "card") {
+    methodFields =
+      '<label>' + (bn ? "কার্ড নম্বর" : "Card number") + '<input id="payCard" inputmode="numeric" placeholder="1234 5678 9012 3456"></label>' +
+      '<div class="two-col"><label>' + (bn ? "মেয়াদ" : "Expiry") + '<input id="payExp" placeholder="MM/YY"></label>' +
+      '<label>CVV<input id="payCvv" inputmode="numeric" placeholder="123"></label></div>';
+  } else {
+    var appName = walletSel.method === "bkash" ? (bn ? "বিকাশ" : "bKash") : (bn ? "নগদ" : "Nagad");
+    methodFields =
+      '<ol class="bullets"><li>' + appName + " app " + (bn ? "খোলো" : "open") + "</li>" +
+      "<li>Send Money " + (bn ? "বাছো" : "choose") + "</li>" +
+      "<li>" + bnNum(packPrice(PACKS[walletSel.pack])) + "৳ " + (bn ? "পাঠাও এই নম্বরে: 01700000000 (নমুনা নম্বর)" : "send to: 01700000000 (sample number)") + "</li></ol>" +
+      '<label>' + (bn ? "তোমার " + appName + " নম্বর" : "Your " + appName + " number") + '<input id="payMobile" inputmode="numeric" placeholder="01XXXXXXXXX"></label>' +
+      '<label>TrxID<input id="payTrx" placeholder="যেমন: 9HX7K2LMNP"></label>';
+  }
+  $("walletBox").innerHTML =
+    '<div class="card"><div class="stat-row">' +
+    '<div class="stat"><b>' + bnNum(state.me.credits) + "</b>" + (bn ? "আমার Credit" : "My Credits") + "</div>" +
+    '<div class="stat"><b>' + bnNum(state.ledger.filter(function (l) { return l.amount > 0; }).reduce(function (a, l) { return a + l.amount; }, 0)) + "</b>" + (bn ? "মোট আয়" : "Total earned") + "</div>" +
+    '<div class="stat"><b>' + bnNum(state.sessions.length) + "</b>Swap</div></div>" +
+    "<h4>" + (bn ? "Credit প্যাক বাছো" : "Choose a credit pack") + "</h4>" +
+    (student ? '<p class="student-price">🎓 ' + (bn ? "শিক্ষার্থীদের জন্য বিশেষ দাম — ২০% ছাড়" : "Special student price — 20% off") + "</p>" : "") +
+    '<div class="pack-row">' + packs + "</div>" +
+    "<h4>" + (bn ? "পেমেন্ট মাধ্যম" : "Payment method") + '</h4><div class="seg">' +
+    '<button class="seg-btn' + (walletSel.method === "bkash" ? " active" : "") + '" onclick="selectMethod(\'bkash\')">' + (bn ? "বিকাশ" : "bKash") + "</button>" +
+    '<button class="seg-btn' + (walletSel.method === "nagad" ? " active" : "") + '" onclick="selectMethod(\'nagad\')">' + (bn ? "নগদ" : "Nagad") + "</button>" +
+    '<button class="seg-btn' + (walletSel.method === "card" ? " active" : "") + '" onclick="selectMethod(\'card\')">' + (bn ? "কার্ড" : "Card") + "</button></div>" +
+    '<form class="form" onsubmit="return confirmPayment(event)">' + methodFields +
+    '<p class="hint">⚠ ' + (bn ? "নমুনা payment — আসল টাকা লেনদেন হবে না।" : "Sample payment — no real money moves.") + "</p>" +
+    '<button class="primary-btn" type="submit">' + (bn ? "পেমেন্ট নিশ্চিত করো" : "Confirm payment") + "</button></form></div>" +
+    '<div class="card"><h4>' + (bn ? "হিসাবের খাতা" : "Ledger") + "</h4>" +
+    (state.ledger.length ? state.ledger.map(function (l) {
+      return '<div class="ledger-item"><span>' + esc(l.text) + '<br><span class="muted">' +
+        new Date(l.time).toLocaleString(bn ? "bn-BD" : "en-GB") + '</span></span>' +
+        '<span class="' + (l.amount >= 0 ? "plus" : "minus") + '">' + (l.amount >= 0 ? "+" : "") + bnNum(l.amount) + "</span></div>";
+    }).join("") : '<p class="muted">—</p>') + "</div>";
+  Object.keys(keep).forEach(function (id) { var el = $(id); if (el) el.value = keep[id]; });
+}
+function selectPack(i) { walletSel.pack = i; renderWallet(); }
+function selectMethod(m) { walletSel.method = m; renderWallet(); }
+function confirmPayment(ev) {
+  ev.preventDefault();
+  var bn = state.lang === "bn";
+  var pack = PACKS[walletSel.pack];
+  var methodName = walletSel.method === "bkash" ? (bn ? "বিকাশ" : "bKash")
+    : walletSel.method === "nagad" ? (bn ? "নগদ" : "Nagad") : (bn ? "কার্ড" : "Card");
+  var detail = "";
+  if (walletSel.method === "card") {
+    if (($("payCard").value || "").replace(/\s/g, "").length < 12) { toast(bn ? "কার্ড নম্বর ঠিকমতো দাও" : "Enter a valid card number"); return false; }
+    detail = "Card Payment";
+  } else {
+    if (!/^01\d{9}$/.test($("payMobile").value.trim())) { toast(bn ? "সঠিক mobile নম্বর দাও" : "Enter a valid mobile number"); return false; }
+    if (!$("payTrx").value.trim()) { toast(bn ? "TrxID দাও" : "Enter the TrxID"); return false; }
+    detail = methodName + " Send Money · TrxID " + $("payTrx").value.trim();
+  }
+  state.me.credits += pack.credits;
+  state.ledger.unshift({
+    text: detail + " · " + pack.credits + " credit " + (bn ? "কেনা" : "bought") + " (" + packPrice(pack) + "৳" +
+      (isStudent() ? (bn ? ", শিক্ষার্থী ছাড় ২০%" : ", student discount 20%") : "") + ") · " + (bn ? "নমুনা payment" : "Sample payment"),
+    amount: pack.credits, time: Date.now()
+  });
+  save(); saveProfileToCloud(state.me); renderAll();
+  toast(bn ? "Payment হয়েছে! +" + bnNum(pack.credits) + " credit যোগ হয়েছে" : "Payment done! +" + pack.credits + " credits added");
+  return false;
+}
+
+/* ---------- আমার Profile ---------- */
+function renderMyProfile() {
+  if (!state.me) return;
+  var me = memberByUsername(state.me.username) || state.me, bn = state.lang === "bn";
+  $("myProfileBox").innerHTML =
+    '<div class="card"><div style="text-align:center">' + avatarHtml(me, "big-avatar") +
+    "<h3>" + esc(me.name) + (me.sample ? ' <span class="badge sample">' + (bn ? "নমুনা" : "Sample") + "</span>" : "") + '</h3><div class="muted">@' + esc(me.username) + " · " + (me.type === "general" ? (bn ? "সাধারণ" : "General") : (bn ? "শিক্ষার্থী" : "Student")) + "</div>" +
+    '<div class="muted">' + memberMeta(me) + "</div></div>" +
+    '<div class="stat-row">' +
+    '<div class="stat"><b>' + ratingLabel(me) + "</b>" + (bn ? "আমার রেটিং" : "My Rating") + "</div>" +
+    '<div class="stat"><b>#' + bnNum(myRank()) + "</b>" + (bn ? "আমার র‍্যাঙ্কিং" : "My Ranking") + "</div>" +
+    '<div class="stat"><b>' + bnNum(me.credits) + "</b>Credit</div></div>" +
+    "<h4>" + (state.lang === "bn" ? "স্কিল" : "Skill") + "</h4><div class=\"chips\">" + me.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div>" +
+    "<h4>" + (bn ? "আমার রেফারেল কোড" : "My referral code") + "</h4>" +
+    '<div class="toolbar"><input id="myReferral" readonly value="' + esc(me.referral) + '">' +
+    '<button class="ghost-btn" onclick="copyReferral()">' + (bn ? "কপি করো" : "Copy") + "</button></div>" +
+    '<p class="hint">' + (bn ? "বন্ধু এই কোড দিয়ে অ্যাকাউন্ট খুললে দুজনেই +৫ credit পাবে।" : "When a friend joins with this code, you both get +5 credits.") + "</p>" +
+    '<p class="muted">WhatsApp: ' + esc(me.whatsapp) + " 🔒 " + (bn ? "(swap-এর পরেই অন্যরা দেখবে)" : "(others see it only after a swap)") + "</p>" +
+    '<div class="toolbar"><button class="primary-btn" onclick="editProfile()">' + (bn ? "প্রোফাইল বদলাও" : "Edit Profile") + '</button>' +
+    '<button class="ghost-btn" onclick="logout()">' + t("logout") + "</button></div></div>";
+}
+function copyReferral() {
+  var input = $("myReferral");
+  input.select();
+  var done = function () { toast(state.lang === "bn" ? "রেফারেল কোড কপি হয়েছে" : "Referral code copied"); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(input.value).then(done, done);
+  else { try { document.execCommand("copy"); } catch (e) {} done(); }
+}
+
+/* ---------- Settings (নিজস্ব design) ---------- */
+var THEMES = [
+  { id: "green", name: ["SkillSwap", "SkillSwap"], accent: "#00796b", dark: "#04564e" },
+  { id: "blue", name: ["নীল", "Blue"], accent: "#2563eb", dark: "#1d4ed8" },
+  { id: "teal", name: ["পান্না", "Teal"], accent: "#0d9488", dark: "#0f766e" },
+  { id: "rose", name: ["গোলাপি", "Rose"], accent: "#e11d63", dark: "#be185d" },
+  { id: "purple", name: ["বেগুনি", "Purple"], accent: "#7c3aed", dark: "#6d28d9" },
+  { id: "amber", name: ["হলুদ", "Amber"], accent: "#d97706", dark: "#b45309" }
+];
+function applySettings() {
+  var s = state.settings;
+  var theme = THEMES.filter(function (x) { return x.id === s.theme; })[0] || THEMES[0];
+  document.documentElement.style.setProperty("--accent", theme.accent);
+  document.documentElement.style.setProperty("--accent-dark", theme.dark);
+  var scheme = s.scheme;
+  if (scheme === "auto") scheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.setAttribute("data-scheme", scheme);
+  document.documentElement.setAttribute("data-layout", "normal"); // layout সবসময় normal, সবার জন্য balanced
+}
+function renderSettings() {
+  var bn = state.lang === "bn";
+  $("themeRow").innerHTML = THEMES.map(function (th) {
+    return '<button class="swatch' + (state.settings.theme === th.id ? " active" : "") +
+      '" style="background:linear-gradient(135deg,' + th.accent + "," + th.dark + ')" onclick="setTheme(\'' + th.id + '\')">' +
+      th.name[bn ? 0 : 1] + "</button>";
+  }).join("");
+  document.querySelectorAll("#schemeSeg .seg-btn").forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-scheme") === state.settings.scheme);
+  });
+  $("setLangBn").classList.toggle("active", state.lang === "bn");
+  $("setLangEn").classList.toggle("active", state.lang === "en");
+}
+function openSettings() { renderSettings(); $("settingsModal").classList.remove("hidden"); }
+function closeSettings() { $("settingsModal").classList.add("hidden"); }
+function setTheme(id) { state.settings.theme = id; save(); applySettings(); renderSettings(); }
+function setScheme(s) { state.settings.scheme = s; save(); applySettings(); renderSettings(); }
+
+/* ---------- শুরু ---------- */
+load();
+applySettings();
+applyI18n();
+fillSkillSelects();
+updateLoginForms();
+setAuthMode("login");
+if (state.me) { showScreen("app"); enterApp(); }
+else showScreen("langScreen");
+restoreCloudCache();
+loadFromCloud();
+
+wireDeptOther("liDept", "liDeptOther");
+wireDeptOther("cpDept", "cpDeptOther");
