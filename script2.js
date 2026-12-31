@@ -481,35 +481,58 @@ function interestButton(author, post, wide) {
     (bn ? "🙋 আগ্রহী" : "🙋 Interested") + "</button>";
 }
 /* Profile থেকে Interested: পাঠানোর সময়ই select — আমি শিখতে চাই /
-   আমি শেখাতে চাই / দুজনেই exchange — তারপর interest যাবে। */
+   আমি শেখাতে চাই / দুজনেই exchange — আর দুটো skill-এর ঘর:
+   কোন skill শেখাবো, কোন skill শিখবো — দুটোই লিখে বা বেছে নেওয়া যাবে।
+   তারপর interest যাবে। */
 function chooseInterestMode(id, mode) {
   var prev = state._interestChoice && state._interestChoice.id === id ? state._interestChoice : {};
-  var skillEl = $("interestSkill"), reasonEl = $("interestReason");
+  var teachEl = $("interestTeachSkill"), learnEl = $("interestLearnSkill"), reasonEl = $("interestReason");
   state._interestChoice = { id: id, mode: mode,
-    skill: skillEl ? skillEl.value : prev.skill || "",
+    teachSkill: teachEl ? teachEl.value : prev.teachSkill || "",
+    learnSkill: learnEl ? learnEl.value : prev.learnSkill || "",
     reason: reasonEl ? reasonEl.value : prev.reason || "" };
   openProfile(id);
 }
 function sendProfileInterest(id) {
+  var bn = state.lang === "bn";
   var saved = state._interestChoice && state._interestChoice.id === id ? state._interestChoice : {};
   var choice = saved.mode || "";
-  var skill = ($("interestSkill") || {}).value || saved.skill || "";
+  var teachSkill = ((($("interestTeachSkill") || {}).value || saved.teachSkill || "")).trim();
+  var learnSkill = ((($("interestLearnSkill") || {}).value || saved.learnSkill || "")).trim();
   var reason = (($("interestReason") || {}).value || saved.reason || "").trim();
   if (!choice) {
-    toast(state.lang === "bn" ? "আগে select করো: আমি শিখতে চাই / আমি শেখাতে চাই / দুজনেই exchange"
+    toast(bn ? "আগে select করো: আমি শিখতে চাই / আমি শেখাতে চাই / দুজনেই exchange"
       : "Select first: I want to learn / I want to teach / We both exchange");
     return;
   }
-  if (!skill || !reason) {
-    toast(state.lang === "bn" ? "কোন skill আর কেন চাও — পুরো details লিখে পাঠাও, যাতে ও বুঝে accept করতে পারে"
-      : "Write which skill and why — full details, so they can understand before accepting");
+  /* যেদিকে exchange, সেদিকের skill লাগবেই: শিখতে চাইলে শিখবো-র skill,
+     শেখাতে চাইলে শেখাবো-র skill, দুজনেই exchange হলে দুটোই। */
+  if ((choice === "me" && !learnSkill) || (choice === "partner" && !teachSkill) ||
+      (choice === "both" && (!teachSkill || !learnSkill))) {
+    toast(bn ? "কোন skill শেখাবো আর কোন skill শিখবো — লিখে বা বেছে নাও"
+      : "Type or select which skill you will teach and which you will learn");
     return;
   }
-  sendInterest(id, "", choice, skill, reason);
+  if (!reason) {
+    toast(bn ? "কেন চাও — পুরো details লিখে পাঠাও, যাতে ও বুঝে accept করতে পারে"
+      : "Write why — full details, so they can understand before accepting");
+    return;
+  }
+  var skill = choice === "partner" ? teachSkill : learnSkill;
+  sendInterest(id, "", choice, skill, reason, teachSkill, learnSkill);
+}
+/* দুটো skill এক লাইনে: কে শেখাবে, কে শিখবে — notification/session-এ দেখানোর জন্য।
+   fromMe হলে আমি পাঠিয়েছি, না হলে ও পাঠিয়েছে। */
+function skillPairText(teachSkill, learnSkill, fromMe) {
+  var bn = state.lang === "bn";
+  var parts = [];
+  if (teachSkill) parts.push((fromMe ? (bn ? "আমি শেখাবো: " : "I will teach: ") : (bn ? "ও শেখাবে: " : "They will teach: ")) + skillLabel(teachSkill));
+  if (learnSkill) parts.push((fromMe ? (bn ? "আমি শিখবো: " : "I will learn: ") : (bn ? "ও শিখবে: " : "They will learn: ")) + skillLabel(learnSkill));
+  return parts.join(" · ");
 }
 /* আগ্রহ পাঠানো — credit কাটে না; accept-এর পর chat শুরু হলেই কাটবে।
    Post হলে choice post থেকেই auto, profile হলে পাঠানোর সময় select করা। */
-function sendInterest(partnerId, postId, choice, skill, reason) {
+function sendInterest(partnerId, postId, choice, skill, reason, teachSkill, learnSkill) {
   var partner = memberById(partnerId);
   if (!partner || !state.me || partner.username === state.me.username) return;
   var post = postId ? allPosts().filter(function (x) { return x.id === postId; })[0] : null;
@@ -519,6 +542,10 @@ function sendInterest(partnerId, postId, choice, skill, reason) {
   }
   var autoChoice = post ? (post.type === "teach" ? "me" : post.type === "learn" ? "partner" : "both") : choice;
   var finalSkill = post ? post.skill : (skill || partner.skills[0] || "");
+  /* দুটো skill-ই interest-এর সঙ্গে যাবে: কোনটা শেখাবো, কোনটা শিখবো।
+     Post হলে post থেকেই auto — শেখাতে চাই post মানে আমি শিখবো, উল্টোটাও। */
+  var finalTeach = post ? (post.type === "learn" || post.type === "swap" ? post.skill : "") : (teachSkill || "");
+  var finalLearn = post ? (post.type === "teach" || post.type === "swap" ? post.skill : "") : (learnSkill || "");
   /* Interest-এর সঙ্গে পুরো details যাবে: কি কারণে, কি শেখাবে/শিখবে —
      ওপাশ বুঝে তারপর accept করবে। */
   var finalReason = post
@@ -532,7 +559,8 @@ function sendInterest(partnerId, postId, choice, skill, reason) {
     id: "interest-" + Date.now(), type: "interest",
     fromUsername: state.me.username, fromName: state.me.name,
     toUsername: partner.username, toName: partner.name,
-    postId: postId || "", postType: post ? post.type : "", choice: autoChoice, skill: finalSkill, reason: finalReason, postText: post ? post.text : "",
+    postId: postId || "", postType: post ? post.type : "", choice: autoChoice, skill: finalSkill,
+    teachSkill: finalTeach, learnSkill: finalLearn, reason: finalReason, postText: post ? post.text : "",
     status: "pending", time: Date.now(), sample: !!partner.sample
   };
   state.interests.unshift(it); save(); saveInterestToCloud(it);
@@ -552,7 +580,7 @@ function sampleAccept(id) {
   if (state.appliedInterests.indexOf(it.id) === -1) state.appliedInterests.push(it.id);
   state.sessions.unshift({
     id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
-    partnerUsername: partner.username, skill: it.skill, cost: 3, interestId: it.id, postType: it.postType || "",
+    partnerUsername: partner.username, skill: it.skill, teachSkill: it.teachSkill || "", learnSkill: it.learnSkill || "", interestFrom: it.fromUsername, cost: 3, interestId: it.id, postType: it.postType || "",
     status: "active", time: Date.now(), rated: 0
   });
   if (typeof presetChatFromPost === "function") presetChatFromPost(partner.username, it.postType, false, it.choice);
@@ -574,7 +602,7 @@ function acceptInterest(id) {
   if (local) { local.status = "accepted"; local.cost = 3; } else state.interests.unshift(it);
   state.sessions.unshift({
     id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
-    partnerUsername: partner.username, skill: it.skill, cost: 3, interestId: it.id, postType: it.postType || "",
+    partnerUsername: partner.username, skill: it.skill, teachSkill: it.teachSkill || "", learnSkill: it.learnSkill || "", interestFrom: it.fromUsername, cost: 3, interestId: it.id, postType: it.postType || "",
     status: "active", time: Date.now(), rated: 0
   });
   if (typeof presetChatFromPost === "function") presetChatFromPost(partner.username, it.postType, true, it.choice);
@@ -610,7 +638,7 @@ function applyAcceptedInterests() {
       { id: "r-" + it.toUsername, name: it.toName, username: it.toUsername, skills: [], photo: "" };
     state.sessions.unshift({
       id: "swap-" + Date.now(), partnerId: partner.id, partnerName: partner.name,
-      partnerUsername: partner.username, skill: it.skill, cost: 3, interestId: it.id, postType: it.postType || "",
+      partnerUsername: partner.username, skill: it.skill, teachSkill: it.teachSkill || "", learnSkill: it.learnSkill || "", interestFrom: it.fromUsername, cost: 3, interestId: it.id, postType: it.postType || "",
       status: "active", time: Date.now(), rated: 0
     });
     if (typeof presetChatFromPost === "function") presetChatFromPost(partner.username, it.postType, false, it.choice);
@@ -649,6 +677,7 @@ function renderNotifications() {
       (it.choice === "me" ? (bn ? "তোমার কাছে " + esc(skillLabel(it.skill)) + " শিখতে চায়" : "Learn " + esc(skillLabel(it.skill)) + " from you")
         : it.choice === "partner" ? (bn ? "তোমাকে " + esc(skillLabel(it.skill)) + " শেখাতে চায়" : "Teach you " + esc(skillLabel(it.skill)))
         : (bn ? "দুজনেই exchange — " + esc(skillLabel(it.skill)) + " শিখবে/শেখাবে" : "Exchange both ways — learn/teach " + esc(skillLabel(it.skill)))) +
+      ((it.teachSkill || it.learnSkill) ? "<br><b>" + esc(skillPairText(it.teachSkill, it.learnSkill, false)) + "</b>" : "") +
       (it.reason ? "<br><b>" + (bn ? "কারণ/details: " : "Reason/details: ") + "</b>" + esc(it.reason) : "") +
       "<br>" + (bn
         ? "বুঝে ভালো লাগলে accept করো — accept হলেই direct chat box খুলবে। Accept-এ credit কাটবে না; chat session শুরু হলেই ঘণ্টা হিসেবে যে শিখবে তার ৩ credit কাটবে, শেখাবে সে ১.৫ পাবে, platform ১.৫।"
@@ -662,7 +691,9 @@ function renderNotifications() {
   sentBox.innerHTML = sent.length ? sent.map(function (it) {
     return '<div class="card"><div class="name-line">' + esc(it.toName) + ' <span class="username">@' + esc(it.toUsername) + "</span>" +
       (it.sample ? ' <span class="badge sample">' + (bn ? "নমুনা" : "Sample") + "</span>" : "") + "</div>" +
-      '<div class="muted">' + esc(skillLabel(it.skill)) + " · " + (statusLabel[it.status] || it.status) + "</div>" +
+      '<div class="muted">' + esc((it.teachSkill || it.learnSkill)
+        ? skillPairText(it.teachSkill, it.learnSkill, true) : skillLabel(it.skill)) +
+      " · " + (statusLabel[it.status] || it.status) + "</div>" +
       (it.reason ? '<p class="hint">' + esc(it.reason) + "</p>" : "") + "</div>";
   }).join("") : '<p class="muted">' + (bn ? "এখনো কাউকে আগ্রহ পাঠাওনি। ফিডের পোস্টে \"আগ্রহী\" চাপ দাও।"
     : "You have not sent any interest yet. Tap \"Interested\" on a Feed post.") + "</p>";
@@ -693,7 +724,9 @@ function renderSessions() {
     }
     return '<div class="card"><div class="post-head">' + avatarHtml(partner) +
       '<div><div class="name-line">' + esc(partner.name) + ' <span class="username">@' + esc(partner.username) + "</span></div>" +
-      '<div class="muted">' + esc(skillLabel(s.skill)) + " · " + bnNum(s.cost || 3) + " credit · " +
+      '<div class="muted">' + esc((s.teachSkill || s.learnSkill)
+        ? skillPairText(s.teachSkill, s.learnSkill, s.interestFrom === state.me.username) : skillLabel(s.skill)) +
+      " · " + bnNum(s.cost || 3) + " credit · " +
       (s.status === "active" ? (state.lang === "bn" ? "চলছে" : "Active") : (state.lang === "bn" ? "শেষ" : "Done")) + "</div></div></div>" +
       '<p>' + wa + "</p>" + action + "</div>";
   }).join("");
@@ -750,9 +783,18 @@ function profileInterestHtml(m) {
       (bn ? "⏳ আগ্রহ পাঠানো হয়েছে" : "⏳ Interest sent") + "</button></div>";
   var saved = state._interestChoice && state._interestChoice.id === m.id ? state._interestChoice : {};
   var mode = saved.mode || "";
-  var skillOptions = (m.skills.length ? m.skills : [""]).map(function (sk) {
-    return '<option value="' + esc(sk) + '"' + (saved.skill === sk ? " selected" : "") + '>' + esc(skillLabel(sk)) + "</option>";
-  }).join("");
+  /* দুটো skill-এর ঘরেই লিখে বা বেছে নেওয়া যাবে (datalist suggestion):
+     শেখাবো-র ঘরে নিজের skill আগে, শিখবো-র ঘরে ওর skill আগে,
+     তারপর সব পরিচিত skill — নিজের মতো লিখলেও চলবে। */
+  var teachValue = saved.teachSkill != null ? saved.teachSkill : ((state.me.skills || [])[0] || "");
+  var learnValue = saved.learnSkill != null ? saved.learnSkill : ((m.skills || [])[0] || "");
+  var skillList = function (first) {
+    var seen = {}, out = [];
+    (first || []).concat(SKILLS.map(function (s) { return s.name; })).forEach(function (sk) {
+      if (sk && !seen[sk]) { seen[sk] = true; out.push('<option value="' + esc(sk) + '">' + esc(skillLabel(sk)) + "</option>"); }
+    });
+    return out.join("");
+  };
   var btn = function (value, label) {
     return '<button class="seg-btn' + (mode === value ? " active" : "") +
       '" onclick="chooseInterestMode(\'' + m.id + '\',\'' + value + '\')">' + label + "</button>";
@@ -762,8 +804,14 @@ function profileInterestHtml(m) {
     btn("me", bn ? "আমি শিখতে চাই" : "I want to learn") +
     btn("partner", bn ? "আমি শেখাতে চাই" : "I want to teach") +
     btn("both", bn ? "দুজনেই exchange" : "We both exchange") + "</div>" +
-    '<label>' + (bn ? "কোন skill শিখবে/শেখাবে?" : "Which skill will you learn/teach?") +
-    '<select id="interestSkill">' + skillOptions + "</select></label>" +
+    '<label>' + (bn ? "কোন skill শেখাবো?" : "Which skill will I teach?") +
+    '<input id="interestTeachSkill" list="interestTeachList" value="' + esc(teachValue) +
+    '" placeholder="' + (bn ? "লিখো বা বেছে নাও" : "Type or select") + '">' +
+    '<datalist id="interestTeachList">' + skillList(state.me.skills) + "</datalist></label>" +
+    '<label>' + (bn ? "কোন skill শিখবো?" : "Which skill will I learn?") +
+    '<input id="interestLearnSkill" list="interestLearnList" value="' + esc(learnValue) +
+    '" placeholder="' + (bn ? "লিখো বা বেছে নাও" : "Type or select") + '">' +
+    '<datalist id="interestLearnList">' + skillList(m.skills) + "</datalist></label>" +
     '<label>' + (bn ? "কেন চাও? পুরো details লেখো" : "Why? Write the full details") +
     '<textarea id="interestReason" rows="3" placeholder="' +
     (bn ? "যেমন: পরীক্ষার আগে English speaking practice দরকার, সন্ধ্যায় ১ ঘণ্টা করে…" : "e.g. I need English speaking practice before my exam, 1 hour in the evening…") +

@@ -1011,3 +1011,9 @@ body{font-size:15.5px;line-height:1.55}
   html[data-layout] .topnav button{font-size:.68rem;padding:8px 0}
   .topnav button svg{width:19px;height:19px}
 }
+/* Mobile-এ menu-র লেখা এক লাইনেই থাকবে — Community/Dashboard নিচে নামবে না।
+   পর্দা যত ছোট, লেখা তত ছোট, যাতে ৬টা button-এর ভিতরে সব লেখা ধরে। */
+.topnav button span{white-space:nowrap;line-height:1.1}
+@media(max-width:560px){
+  html[data-layout] .topnav button{font-size:clamp(.58rem,2.75vw,.68rem);letter-spacing:-.02em;min-width:0;overflow:hidden}
+}
