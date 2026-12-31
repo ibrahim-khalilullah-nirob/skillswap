@@ -33,8 +33,8 @@ function renderChat() {
   var members = allMembers().filter(function (m) { return m.username !== state.me.username; })
     .sort(function (a, b) { return (partners[b.username] ? 1 : 0) - (partners[a.username] ? 1 : 0); });
   list.innerHTML = '<p class="hint">' + (bn
-    ? "Profile-এ click করলেই direct chat box খুলবে। Session: ৬০ মিনিট, ৩ credit — ২০ মিনিট কথা = ১ credit, বিরতিতে কাটবে না। (নমুনা গতি: ১ সেকেন্ড = ১ মিনিট)"
-    : "Tap a profile to open its chat box directly. Session: 60 minutes, 3 credits — 20 minutes of talking = 1 credit, breaks are free. (Sample speed: 1 second = 1 minute)") + "</p>" +
+    ? "Profile-এ click করলেই direct chat box খুলবে। Session নেওয়ার সময় ৩ credit কাটে, ১ ঘণ্টা কথা; extra ১ ঘণ্টা চাইলে Use credit-এ আবার ৩ কাটে। প্রতিবার ledger-এ কখন, কত, কেন — সব দেখা যাবে। বিরতিতে কাটবে না। (নমুনা গতি: ১ সেকেন্ড = ১ মিনিট)"
+    : "Tap a profile to open its chat box directly. Taking a session deducts 3 credits for 1 hour of talking; Use credit deducts 3 again for 1 extra hour. Every deduction shows in the ledger with when, how much and why. Breaks are free. (Sample speed: 1 second = 1 minute)") + "</p>" +
     members.map(function (m) {
       var meta = state.chatMeta && state.chatMeta[m.username];
       var last = chatMsgs(m.username).slice(-1)[0];
@@ -70,13 +70,13 @@ function renderChat() {
   } else if (meta.status === "ended") {
     controls = '<div class="chat-end"><b>' + (bn ? "সময় শেষ! এখন বাছো:" : "Time is up! Choose:") + "</b>" +
       '<div class="btn-row">' +
-      '<button class="primary-btn" onclick="chatUseCredit(\'' + partner.username + '\')">🪙 ' + (bn ? "Use credit — ৩ credit, আবার ৬০ মিনিট" : "Use credit — 3 credits, 60 more minutes") + "</button>" +
+      '<button class="primary-btn" onclick="chatUseCredit(\'' + partner.username + '\')">🪙 ' + (bn ? "Use credit — আবার ৩ credit, extra ১ ঘণ্টা" : "Use credit — 3 credits again, 1 extra hour") + "</button>" +
       '<button class="ghost-btn" onclick="chatWait(\'' + partner.username + '\')">⏳ ' + (bn ? "Wait 48 hours — তারপর ৩০ মিনিট" : "Wait 48 hours — then 30 minutes") + "</button>" +
       '<button class="ghost-btn" onclick="chatPremium(\'' + partner.username + '\')">⭐ ' + (bn ? "Premium (নমুনা) — credit কাটবে না" : "Premium (sample) — no credit deducted") + "</button>" +
       "</div></div>";
   } else {
     controls = '<button class="primary-btn" onclick="chatStart(\'' + partner.username + '\')">▶ ' +
-      (bn ? "Session শুরু করো (৬০ মিনিট · ৩ credit)" : "Start session (60 minutes · 3 credits)") + "</button>";
+      (bn ? "Session নাও (১ ঘণ্টা · এখনই ৩ credit কাটবে)" : "Take session (1 hour · 3 credits deducted now)") + "</button>";
   }
   box.innerHTML =
     '<div class="chat-head">' + avatarHtml(partner) +
@@ -103,22 +103,43 @@ function renderChat() {
   var msgsEl = $("chatMsgs"); if (msgsEl) msgsEl.scrollTop = msgsEl.scrollHeight;
 }
 function setChatLearn(username, mode) { chatMetaFor(username).learn = mode; save(); renderChat(); }
-function chatStart(username) {
+function chatLedger(username, amount, whyBn, whyEn) {
+  var partner = memberByUsername(username);
+  state.ledger.unshift({ text: (state.lang === "bn" ? "Chat session — " : "Chat session — ") +
+    (partner ? partner.name : username) + " · " + (state.lang === "bn" ? whyBn : whyEn),
+    amount: amount, time: Date.now() });
+}
+function payChatSession(username, meta, credits, whyBn, whyEn) {
+  var partner = memberByUsername(username);
+  if (meta.learn === "me" || meta.learn === "both") {
+    state.me.credits = Math.max(0, roundCredit(state.me.credits - credits));
+    chatLedger(username, -credits, whyBn, whyEn);
+  }
+  if ((meta.learn === "partner" || meta.learn === "both") && partner && partner.sample) {
+    var o = state.overrides[partner.id] || {};
+    o.credits = Math.max(0, roundCredit((o.credits != null ? o.credits : partner.credits) - credits));
+    state.overrides[partner.id] = o;
+  }
+}
+function chatStart(username, extra) {
   var meta = chatMetaFor(username);
+  if ((meta.learn === "me" || meta.learn === "both") && state.me.credits < 3) {
+    toast(state.lang === "bn" ? "Credit কম — ওয়ালেট থেকে credit কেনো" : "Not enough credits — buy some in Wallet");
+    showPage("wallet"); return;
+  }
+  // Session নেওয়ার সময়ই ৩ credit কাটে; extra ১ ঘণ্টা চাইলে Use credit-এ আবার ৩ কাটে
+  payChatSession(username, meta, 3,
+    extra ? "extra ১ ঘণ্টা session, Use credit" : "১ ঘণ্টা session নেওয়া",
+    extra ? "extra 1-hour session, Use credit" : "1-hour session taken");
   meta.minsLeft = 60; meta.creditLeft = 3; meta.talked = 0; meta.premium = false; meta.status = "running";
-  save(); renderChat(); ensureChatTimer();
-  toast(state.lang === "bn" ? "Session শুরু — কথা বললেই credit কাটবে, বিরতিতে নয়" : "Session started — credit deducts only while talking, not on a break");
+  save(); saveProfileToCloud(state.me); renderAll(); ensureChatTimer();
+  toast(state.lang === "bn" ? "Session শুরু — ৩ credit কেটেছে, ledger-এ হিসাব আছে। বিরতিতে আর কাটবে না"
+    : "Session started — 3 credits deducted, see the ledger. Breaks deduct nothing more");
 }
 function chatBreak(username) { chatMetaFor(username).status = "break"; save(); renderChat(); }
 function chatResume(username) { chatMetaFor(username).status = "running"; save(); renderChat(); ensureChatTimer(); }
 function chatOff(username) { chatMetaFor(username).status = "idle"; save(); renderChat(); }
-function chatUseCredit(username) {
-  if (state.me.credits < 3) {
-    toast(state.lang === "bn" ? "Credit কম — ওয়ালেট থেকে credit কেনো" : "Not enough credits — buy some in Wallet");
-    showPage("wallet"); return;
-  }
-  chatStart(username);
-}
+function chatUseCredit(username) { chatStart(username, true); } // extra ১ ঘণ্টা: আবার ৩ credit কাটবে
 function chatWait(username) {
   var meta = chatMetaFor(username);
   meta.status = "wait"; meta.waitUntil = Date.now() + 48 * 3600000;
@@ -128,25 +149,15 @@ function chatWait(username) {
 function chatSkipWait(username) { // নমুনা: demo-তে ৪৮ ঘণ্টা পার করে দেখানো
   var meta = chatMetaFor(username);
   meta.minsLeft = 30; meta.creditLeft = 2; meta.talked = 0; meta.premium = false; meta.status = "running";
+  chatLedger(username, 0, "৪৮ ঘণ্টা অপেক্ষার পর ৩০ মিনিট, credit কাটেনি", "30 minutes after waiting 48 hours, no credit deducted");
   save(); renderChat(); ensureChatTimer();
 }
 function chatPremium(username) {
   var meta = chatMetaFor(username);
   meta.minsLeft = 60; meta.talked = 0; meta.premium = true; meta.status = "running";
+  chatLedger(username, 0, "Premium session (নমুনা), credit কাটেনি", "Premium session (sample), no credit deducted");
   save(); renderChat(); ensureChatTimer();
   toast(state.lang === "bn" ? "Premium (নমুনা) — এই session-এ credit কাটবে না" : "Premium (sample) — no credit deducted in this session");
-}
-function deductChatCredit(username, meta) {
-  var partner = memberByUsername(username);
-  if (meta.learn === "me" || meta.learn === "both") {
-    state.me.credits = Math.max(0, roundCredit(state.me.credits - 1));
-    state.ledger.unshift({ text: (state.lang === "bn" ? "Chat session — " : "Chat session — ") + (partner ? partner.name : username) + (state.lang === "bn" ? " · ২০ মিনিট কথা" : " · 20 minutes talking"), amount: -1, time: Date.now() });
-  }
-  if ((meta.learn === "partner" || meta.learn === "both") && partner && partner.sample) {
-    var o = state.overrides[partner.id] || {};
-    o.credits = Math.max(0, roundCredit((o.credits != null ? o.credits : partner.credits) - 1));
-    state.overrides[partner.id] = o;
-  }
 }
 function ensureChatTimer() {
   if (state.chatTimer) return;
@@ -157,10 +168,8 @@ function ensureChatTimer() {
       var meta = state.chatMeta[username];
       if (meta.status !== "running") return;
       meta.minsLeft -= 1; meta.talked += 1; changed = true;
-      if (!meta.premium && meta.talked % 20 === 0 && meta.creditLeft > 0) {
-        meta.creditLeft -= 1;
-        deductChatCredit(username, meta);
-      }
+      if (!meta.premium && meta.talked % 20 === 0 && meta.creditLeft > 0)
+        meta.creditLeft -= 1; // session নেওয়ার সময় কাটা ৩ credit থেকে হিসাব কমে, balance থেকে আর নয়
       if (meta.minsLeft <= 0 || (!meta.premium && meta.creditLeft <= 0)) {
         meta.minsLeft = Math.max(0, meta.minsLeft);
         meta.status = "ended"; ended = true;
