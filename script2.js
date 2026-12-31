@@ -234,7 +234,7 @@ function renderDashboard() {
     '<div class="stat"><b>' + bnNum(SKILLS.length) + "</b>" + (state.lang === "bn" ? "কমিউনিটি" : "Community") + "</div>" +
     '<div class="stat"><b>' + bnNum(totalSwaps) + "</b>" + (state.lang === "bn" ? "সোয়াপ" : "Swap") + "</div>" +
     '<div class="stat"><b>' + bnNum(avgR) + "★</b>" + (state.lang === "bn" ? "গড় রেটিং" : "Average rating") + "</div>";
-  $("dashSearch").placeholder = state.lang === "bn" ? "নাম / @username / skill দিয়ে খুঁজো" : "Search by name / @username / skill";
+  $("dashSearch").placeholder = state.lang === "bn" ? "নাম / @ইউজারনেম / স্কিল দিয়ে খুঁজো" : "Search by name / @username / skill";
   $("dashRanking").innerHTML = ranked(allMembers()).slice(0, 5).map(function (m, i) { return memberRow(m, i + 1); }).join("");
   var skill = $("dashSkill").value || SKILLS[0].name;
   var bySkill = ranked(allMembers().filter(function (m) { return m.skills.indexOf(skill) !== -1; }));
@@ -275,7 +275,7 @@ function allPosts() {
 }
 /* Post-এর ধরন ভাষা অনুযায়ী: swap চাই/শিখতে চাই/শেখাতে চাই। */
 function postTypeLabel(type) {
-  var map = { swap: ["Swap চাই", "Want to swap"], learn: ["শিখতে চাই", "Want to learn"], teach: ["শেখাতে চাই", "Want to teach"] };
+  var map = { swap: ["বিনিময় চাই", "Want to swap"], learn: ["শিখতে চাই", "Want to learn"], teach: ["শেখাতে চাই", "Want to teach"] };
   return map[type] ? map[type][state.lang === "bn" ? 0 : 1] : type;
 }
 /* তারিখ-সময় ভাষা অনুযায়ী: বাংলায় AM/PM নয়, ২৪ ঘণ্টার হিসাব। */
@@ -297,14 +297,14 @@ function postCard(p) {
     '<span class="badge post-type">' + postTypeLabel(p.type) + "</span></div>" +
     '<p><span class="chip soft">' + esc(skillLabel(p.skill)) + "</span>" +
     (author.skills || []).map(function (sk) { return ' <span class="chip soft">' + esc(skillLabel(sk)) + "</span>"; }).join("") + "</p>" +
-    '<p><b>' + (state.lang === "bn" ? "পুরো details: " : "Full details: ") + "</b>" + esc(p.text) + "</p>" +
+    '<p><b>' + (state.lang === "bn" ? "পুরো বিস্তারিত: " : "Full details: ") + "</b>" + esc(state.lang === "en" && p.textEn ? p.textEn : p.text) + "</p>" +
     '<p class="hint">' + (p.type === "teach"
-      ? (state.lang === "bn" ? "Post অনুযায়ী auto: ও শেখাবে, তুমি শিখবে — select লাগবে না।" : "Automatic from the post: they teach, you learn — no selecting needed.")
+      ? (state.lang === "bn" ? "পোস্ট অনুযায়ী নিজে থেকে: ও শেখাবে, তুমি শিখবে — বেছে নাও লাগবে না।" : "Automatic from the post: they teach, you learn — no selecting needed.")
       : p.type === "learn"
-      ? (state.lang === "bn" ? "Post অনুযায়ী auto: ও শিখবে, তুমি শেখাবে — select লাগবে না।" : "Automatic from the post: they learn, you teach — no selecting needed.")
-      : (state.lang === "bn" ? "Post অনুযায়ী auto: দুজনেই exchange করে শিখবে/শেখাবে — select লাগবে না।" : "Automatic from the post: both exchange, learning and teaching — no selecting needed.")) +
+      ? (state.lang === "bn" ? "পোস্ট অনুযায়ী নিজে থেকে: ও শিখবে, তুমি শেখাবে — বেছে নাও লাগবে না।" : "Automatic from the post: they learn, you teach — no selecting needed.")
+      : (state.lang === "bn" ? "পোস্ট অনুযায়ী নিজে থেকে: দুজনেই বিনিময় করে শিখবে/শেখাবে — বেছে নাও লাগবে না।" : "Automatic from the post: both exchange, learning and teaching — no selecting needed.")) +
     "<br>" + (state.lang === "bn"
-      ? "Scroll করে সব details দেখে পছন্দের post select করে Interested পাঠাও। Interest-এর সঙ্গে এই details যাবে; ও বুঝে accept করলে direct chat box। Match/accept-এ credit কাটবে না, chat session শুরু হলেই ঘণ্টা হিসেবে যে শিখবে তার ৩, শেখাবে সে ১.৫, platform ১.৫।"
+      ? "নিচে নামো করে সব বিস্তারিত দেখে পছন্দের পোস্ট বেছে নাও করে আগ্রহী পাঠাও। আগ্রহ-এর সঙ্গে এই বিস্তারিত যাবে; ও বুঝে গ্রহণ করলে সরাসরি চ্যাট বাক্স। ম্যাচ/গ্রহণ-এ ক্রেডিট কাটবে না, চ্যাট সেশন শুরু হলেই ঘণ্টা হিসেবে যে শিখবে তার ৩, শেখাবে সে ১.৫, প্ল্যাটফর্ম ১.৫।"
       : "Scroll, read the full details, select the post you like and send interest. These details go with the interest; if they understand and accept, the chat box opens directly. Match/accept deducts nothing; at chat start the learner pays 3 per hour, teacher earns 1.5, platform 1.5.") + "</p>" +
     (author.id && author.username !== state.me.username
       ? '<div class="btn-row"><button class="ghost-btn" onclick="openProfile(\'' + author.id + '\')">' + (state.lang === "bn" ? "প্রোফাইল দেখো" : "View profile") + "</button>" +
@@ -363,7 +363,7 @@ function openCommunity(skill) {
     '<div class="card">' + coverHtml(meta, ";border-radius:12px") +
     "<h3>" + esc(skillLabel(skill)) + (state.lang === "bn" ? " কমিউনিটি</h3>" : " Community</h3>") +
     '<p class="hint">' + (state.lang === "bn"
-      ? "Community থেকে সদস্যের profile দেখে detailsসহ interest পাঠানো যাবে, আবার post দেখেও interest পাঠানো যাবে।"
+      ? "কমিউনিটি থেকে সদস্যের প্রোফাইল দেখে detailsসহ আগ্রহ পাঠানো যাবে, আবার পোস্ট দেখেও আগ্রহ পাঠানো যাবে।"
       : "From the community, send interest with full details from a member profile or from a post.") + "</p>" +
     '<button class="primary-btn" onclick="postInCommunity(\'' + skill + '\')">' +
     (state.lang === "bn" ? "এই কমিউনিটিতে পোস্ট করো" : "Post in this community") + "</button></div>" +
@@ -379,8 +379,8 @@ function postInCommunity(skill) {
   $("postSkill").value = skill;
   var hint = $("postCommunityHint");
   hint.classList.remove("hidden");
-  hint.textContent = (state.lang === "bn" ? "Post-টা " : "This post will go to the ") + skillLabel(skill) +
-    (state.lang === "bn" ? " community আর Feed — দুই জায়গাতেই যাবে।" : " community and the Feed.");
+  hint.textContent = (state.lang === "bn" ? "পোস্ট-টা " : "This post will go to the ") + skillLabel(skill) +
+    (state.lang === "bn" ? " কমিউনিটি আর ফিড — দুই জায়গাতেই যাবে।" : " community and the Feed.");
   showPage("post");
 }
 
@@ -408,7 +408,7 @@ function findMatch() {
   var twoWay = best.skills.length && state.me.skills.some(function (s) { return best.skills.indexOf(s) === -1; });
   $("matchResult").innerHTML =
     '<div class="match-banner">🎉 ' + (state.lang === "bn" ? "ম্যাচ পেয়েছো: " : "Match found: ") + esc(best.name) +
-    (twoWay ? (state.lang === "bn" ? " — দুই দিকের swap হতে পারে!" : " — a two-way swap is possible!") : "") + "</div>" +
+    (twoWay ? (state.lang === "bn" ? " — দুই দিকের বিনিময় হতে পারে!" : " — a two-way swap is possible!") : "") + "</div>" +
     matches.map(function (m) { return memberRow(m); }).join("");
 }
 /* সরাসরি match: তখনই credit কাটে না — chat শুরু হলেই যে শিখবে তার কাটবে। */
@@ -425,7 +425,7 @@ function requestSwap(partnerId) {
   save(); saveSwapToCloud(session);
   closeProfile(); showPage("sessions");
   toast(state.lang === "bn"
-    ? "Match হয়েছে! এখনো credit কাটেনি — chat শুরু করলেই যে শিখবে তার ৩ credit কাটবে"
+    ? "ম্যাচ হয়েছে! এখনো ক্রেডিট কাটেনি — চ্যাট শুরু করলেই যে শিখবে তার ৩ ক্রেডিট কাটবে"
     : "Matched! No credit deducted yet — when the chat starts, the learner pays 3 credits");
 }
 
@@ -469,7 +469,7 @@ function interestButton(author, post, wide) {
   var sent = mySentInterest(author.username, post ? post.id : "");
   var style = wide ? ' style="width:100%"' : "";
   if (!sent && activeSessionWith(author.username))
-    return '<button class="ghost-btn" disabled' + style + '>' + (bn ? "✓ Swap চলছে" : "✓ Swap in progress") + "</button>";
+    return '<button class="ghost-btn" disabled' + style + '>' + (bn ? "✓ বিনিময় চলছে" : "✓ Swap in progress") + "</button>";
   if (sent)
     return '<button class="ghost-btn" disabled' + style + '>' + (bn ? "⏳ আগ্রহ পাঠানো হয়েছে" : "⏳ Interest sent") + "</button>";
   if (post) {
@@ -501,7 +501,7 @@ function sendProfileInterest(id) {
   var learnSkill = ((($("interestLearnSkill") || {}).value || saved.learnSkill || "")).trim();
   var reason = (($("interestReason") || {}).value || saved.reason || "").trim();
   if (!choice) {
-    toast(bn ? "আগে select করো: আমি শিখতে চাই / আমি শেখাতে চাই / দুজনেই exchange"
+    toast(bn ? "আগে বেছে নাও করো: আমি শিখতে চাই / আমি শেখাতে চাই / দুজনেই বিনিময়"
       : "Select first: I want to learn / I want to teach / We both exchange");
     return;
   }
@@ -509,12 +509,12 @@ function sendProfileInterest(id) {
      শেখাতে চাইলে শেখাবো-র skill, দুজনেই exchange হলে দুটোই। */
   if ((choice === "me" && !learnSkill) || (choice === "partner" && !teachSkill) ||
       (choice === "both" && (!teachSkill || !learnSkill))) {
-    toast(bn ? "কোন skill শেখাবো আর কোন skill শিখবো — লিখে বা বেছে নাও"
+    toast(bn ? "কোন স্কিল শেখাবো আর কোন স্কিল শিখবো — লিখে বা বেছে নাও"
       : "Type or select which skill you will teach and which you will learn");
     return;
   }
   if (!reason) {
-    toast(bn ? "কেন চাও — পুরো details লিখে পাঠাও, যাতে ও বুঝে accept করতে পারে"
+    toast(bn ? "কেন চাও — পুরো বিস্তারিত লিখে পাঠাও, যাতে ও বুঝে গ্রহণ করতে পারে"
       : "Write why — full details, so they can understand before accepting");
     return;
   }
@@ -550,10 +550,10 @@ function sendInterest(partnerId, postId, choice, skill, reason, teachSkill, lear
      ওপাশ বুঝে তারপর accept করবে। */
   var finalReason = post
     ? (post.type === "teach"
-      ? "তোমার “শেখাতে চাই” post দেখে আগ্রহী — " + finalSkill + " শিখতে চাই। Post: " + post.text
+      ? "তোমার “শেখাতে চাই” পোস্ট দেখে আগ্রহী — " + finalSkill + " শিখতে চাই। পোস্ট: " + post.text
       : post.type === "learn"
-      ? "তোমার “শিখতে চাই” post দেখে আগ্রহী — " + finalSkill + " শেখাতে চাই। Post: " + post.text
-      : "তোমার “Swap চাই” post দেখে আগ্রহী — দুজনেই exchange করে " + finalSkill + " শিখবো/শেখাবো। Post: " + post.text)
+      ? "তোমার “শিখতে চাই” পোস্ট দেখে আগ্রহী — " + finalSkill + " শেখাতে চাই। পোস্ট: " + post.text
+      : "তোমার “বিনিময় চাই” পোস্ট দেখে আগ্রহী — দুজনেই বিনিময় করে " + finalSkill + " শিখবো/শেখাবো। পোস্ট: " + post.text)
     : reason;
   var it = {
     id: "interest-" + Date.now(), type: "interest",
@@ -566,7 +566,7 @@ function sendInterest(partnerId, postId, choice, skill, reason, teachSkill, lear
   state.interests.unshift(it); save(); saveInterestToCloud(it);
   closeProfile(); renderAll();
   toast(state.lang === "bn"
-    ? "আগ্রহ পাঠানো হয়েছে — " + partner.name + " profile দেখে accept করলে chat খুলবে, credit কাটবে chat শুরুতে"
+    ? "আগ্রহ পাঠানো হয়েছে — " + partner.name + " প্রোফাইল দেখে গ্রহণ করলে চ্যাট খুলবে, ক্রেডিট কাটবে চ্যাট শুরুতে"
     : "Interest sent — if " + partner.name + " accepts after viewing your profile, the chat opens; credit is deducted when the chat starts");
   if (partner.sample) setTimeout(function () { sampleAccept(it.id); }, 3000); // নমুনা demo: নমুনা সদস্য নিজে accept করে
 }
@@ -586,7 +586,7 @@ function sampleAccept(id) {
   if (typeof presetChatFromPost === "function") presetChatFromPost(partner.username, it.postType, false, it.choice);
   save(); saveInterestToCloud(it); renderAll();
   toast(state.lang === "bn"
-    ? "🔔 " + partner.name + " (নমুনা) accept করেছে! Credit এখনো কাটেনি — chat শুরু করলেই ঘণ্টা হিসেবে যে শিখবে তার ৩ credit কাটবে"
+    ? "🔔 " + partner.name + " (নমুনা) গ্রহণ করেছে! ক্রেডিট এখনো কাটেনি — চ্যাট শুরু করলেই ঘণ্টা হিসেবে যে শিখবে তার ৩ ক্রেডিট কাটবে"
     : "🔔 " + partner.name + " (Sample) accepted! No credit deducted yet — the learner pays 3 credits per hour when the chat starts");
   openChat(partner.username); // accept হলেই direct chat box
 }
@@ -608,7 +608,7 @@ function acceptInterest(id) {
   if (typeof presetChatFromPost === "function") presetChatFromPost(partner.username, it.postType, true, it.choice);
   save(); saveInterestToCloud(it); renderAll();
   toast(state.lang === "bn"
-    ? "Swap accept হয়েছে! Credit এখনো কাটেনি — chat শুরু করলেই ঘণ্টা হিসেবে যে শিখবে তার ৩ credit কাটবে"
+    ? "বিনিময় গ্রহণ হয়েছে! ক্রেডিট এখনো কাটেনি — চ্যাট শুরু করলেই ঘণ্টা হিসেবে যে শিখবে তার ৩ ক্রেডিট কাটবে"
     : "Swap accepted! No credit deducted yet — the learner pays 3 credits per hour when the chat starts");
   openChat(partner.username); // accept হলেই direct chat box
 }
@@ -620,7 +620,7 @@ function declineInterest(id) {
   var local = state.interests.filter(function (x) { return x.id === id; })[0];
   if (local) local.status = "declined"; else state.interests.unshift(it);
   save(); saveInterestToCloud(it); renderAll();
-  toast(state.lang === "bn" ? "বাদ দেওয়া হয়েছে — কোনো credit কাটেনি" : "Declined — no credits deducted");
+  toast(state.lang === "bn" ? "বাদ দেওয়া হয়েছে — কোনো ক্রেডিট কাটেনি" : "Declined — no credits deducted");
 }
 /* আমি আগ্রহ পাঠিয়েছিলাম, ওপাশ accept করেছে — session বসে, credit কাটে না */
 function applyAcceptedInterests() {
@@ -644,7 +644,7 @@ function applyAcceptedInterests() {
     if (typeof presetChatFromPost === "function") presetChatFromPost(partner.username, it.postType, false, it.choice);
     state.appliedInterests.push(it.id); changed = true;
     toast(state.lang === "bn"
-      ? "🔔 " + partner.name + " accept করেছে! Credit এখনো কাটেনি — chat শুরু করলেই যে শিখবে তার ৩ credit কাটবে"
+      ? "🔔 " + partner.name + " গ্রহণ করেছে! ক্রেডিট এখনো কাটেনি — চ্যাট শুরু করলেই যে শিখবে তার ৩ ক্রেডিট কাটবে"
       : "🔔 " + partner.name + " accepted! No credit deducted yet — the learner pays 3 credits when the chat starts");
   });
   if (changed) { save(); if (state.me) renderAll(); }
@@ -671,23 +671,23 @@ function renderNotifications() {
       '<div class="muted">' + (it.postId ? (bn ? "তোমার পোস্টে আগ্রহী" : "Interested in your post")
         : it.choice === "me" ? (bn ? "তোমার কাছে শিখতে চায়" : "Wants to learn from you")
         : it.choice === "partner" ? (bn ? "তোমাকে শেখাতে চায়" : "Wants to teach you")
-        : (bn ? "দুজনেই exchange করতে চায়" : "Wants to exchange both ways")) +
+        : (bn ? "দুজনেই বিনিময় করতে চায়" : "Wants to exchange both ways")) +
       " · " + esc(skillLabel(it.skill)) + "</div></div></div>" +
       '<p class="hint"><b>' + (bn ? "কী চায়: " : "What they want: ") + "</b>" +
       (it.choice === "me" ? (bn ? "তোমার কাছে " + esc(skillLabel(it.skill)) + " শিখতে চায়" : "Learn " + esc(skillLabel(it.skill)) + " from you")
         : it.choice === "partner" ? (bn ? "তোমাকে " + esc(skillLabel(it.skill)) + " শেখাতে চায়" : "Teach you " + esc(skillLabel(it.skill)))
-        : (bn ? "দুজনেই exchange — " + esc(skillLabel(it.skill)) + " শিখবে/শেখাবে" : "Exchange both ways — learn/teach " + esc(skillLabel(it.skill)))) +
+        : (bn ? "দুজনেই বিনিময় — " + esc(skillLabel(it.skill)) + " শিখবে/শেখাবে" : "Exchange both ways — learn/teach " + esc(skillLabel(it.skill)))) +
       ((it.teachSkill || it.learnSkill) ? "<br><b>" + esc(skillPairText(it.teachSkill, it.learnSkill, false)) + "</b>" : "") +
-      (it.reason ? "<br><b>" + (bn ? "কারণ/details: " : "Reason/details: ") + "</b>" + esc(it.reason) : "") +
+      (it.reason ? "<br><b>" + (bn ? "কারণ/বিস্তারিত: " : "Reason/details: ") + "</b>" + esc(it.reason) : "") +
       "<br>" + (bn
-        ? "বুঝে ভালো লাগলে accept করো — accept হলেই direct chat box খুলবে। Accept-এ credit কাটবে না; chat session শুরু হলেই ঘণ্টা হিসেবে যে শিখবে তার ৩ credit কাটবে, শেখাবে সে ১.৫ পাবে, platform ১.৫।"
+        ? "বুঝে ভালো লাগলে গ্রহণ করো — গ্রহণ হলেই সরাসরি চ্যাট বাক্স খুলবে। গ্রহণ-এ ক্রেডিট কাটবে না; চ্যাট সেশন শুরু হলেই ঘণ্টা হিসেবে যে শিখবে তার ৩ ক্রেডিট কাটবে, শেখাবে সে ১.৫ পাবে, প্ল্যাটফর্ম ১.৫।"
         : "Accept only if it makes sense — accepting opens the chat box directly. Accepting deducts nothing; when the chat session starts, the learner pays 3 credits per hour, the teacher earns 1.5, platform 1.5.") + "</p>" +
       '<div class="btn-row"><button class="ghost-btn" onclick="openProfile(\'' + from.id + '\')">' + (bn ? "প্রোফাইল দেখো" : "View profile") + "</button>" +
-      '<button class="primary-btn" onclick="acceptInterest(\'' + it.id + '\')">' + (bn ? "✓ Swap গ্রহণ করো" : "✓ Accept swap") + "</button>" +
+      '<button class="primary-btn" onclick="acceptInterest(\'' + it.id + '\')">' + (bn ? "✓ বিনিময় গ্রহণ করো" : "✓ Accept swap") + "</button>" +
       '<button class="ghost-btn" onclick="declineInterest(\'' + it.id + '\')">' + (bn ? "বাদ দাও" : "Decline") + "</button></div></div>";
   }).join("") : '<p class="muted">' + (bn ? "কোনো নোটিফিকেশন নেই। কেউ তোমার পোস্টে আগ্রহী হলে এখানে আসবে।"
     : "No notifications. When someone is interested in your post, it will appear here.") + "</p>";
-  var statusLabel = { pending: bn ? "⏳ অপেক্ষায়" : "⏳ Pending", accepted: bn ? "✓ Accept হয়েছে" : "✓ Accepted", declined: bn ? "বাদ দেওয়া হয়েছে" : "Declined" };
+  var statusLabel = { pending: bn ? "⏳ অপেক্ষায়" : "⏳ Pending", accepted: bn ? "✓ গ্রহণ হয়েছে" : "✓ Accepted", declined: bn ? "বাদ দেওয়া হয়েছে" : "Declined" };
   sentBox.innerHTML = sent.length ? sent.map(function (it) {
     return '<div class="card"><div class="name-line">' + esc(it.toName) + ' <span class="username">@' + esc(it.toUsername) + "</span>" +
       (it.sample ? ' <span class="badge sample">' + (bn ? "নমুনা" : "Sample") + "</span>" : "") + "</div>" +
@@ -702,14 +702,14 @@ function renderNotifications() {
 /* ---------- Session ও গোপন rating ---------- */
 function renderSessions() {
   if (!state.sessions.length) {
-    $("sessionList").innerHTML = '<p class="muted">' + (state.lang === "bn" ? "এখনো কোনো সেশন নেই। সদস্য পর্দা থেকে swap করো।" : "No sessions yet. Swap from the Members page.") + "</p>";
+    $("sessionList").innerHTML = '<p class="muted">' + (state.lang === "bn" ? "এখনো কোনো সেশন নেই। সদস্য পর্দা থেকে বিনিময় করো।" : "No sessions yet. Swap from the Members page.") + "</p>";
     return;
   }
   $("sessionList").innerHTML = state.sessions.map(function (s) {
     var partner = memberById(s.partnerId) || memberByUsername(s.partnerUsername) ||
       { name: s.partnerName, username: s.partnerUsername, whatsapp: "", skills: [], photo: "" };
     var wa = '<button class="ghost-btn" onclick="openChat(\'' + esc(partner.username) + '\')">💬 ' +
-      (state.lang === "bn" ? "Chat box খোলো" : "Open chat box") + "</button>";
+      (state.lang === "bn" ? "চ্যাট বাক্স খোলো" : "Open chat box") + "</button>";
     var action = "";
     if (s.status === "active") {
       action = '<button class="primary-btn" onclick="finishSession(\'' + s.id + '\')">' +
@@ -777,7 +777,7 @@ function profileInterestHtml(m) {
   var sent = mySentInterest(m.username, "");
   if (!sent && activeSessionWith(m.username))
     return '<div class="btn-row"><button class="ghost-btn" disabled style="width:100%">' +
-      (bn ? "✓ Swap চলছে" : "✓ Swap in progress") + "</button></div>";
+      (bn ? "✓ বিনিময় চলছে" : "✓ Swap in progress") + "</button></div>";
   if (sent)
     return '<div class="btn-row"><button class="ghost-btn" disabled style="width:100%">' +
       (bn ? "⏳ আগ্রহ পাঠানো হয়েছে" : "⏳ Interest sent") + "</button></div>";
@@ -799,27 +799,27 @@ function profileInterestHtml(m) {
     return '<button class="seg-btn' + (mode === value ? " active" : "") +
       '" onclick="chooseInterestMode(\'' + m.id + '\',\'' + value + '\')">' + label + "</button>";
   };
-  return '<h4>' + (bn ? "কীভাবে exchange করতে চাও?" : "How do you want to exchange?") + "</h4>" +
+  return '<h4>' + (bn ? "কীভাবে বিনিময় করতে চাও?" : "How do you want to exchange?") + "</h4>" +
     '<div class="seg small-seg">' +
     btn("me", bn ? "আমি শিখতে চাই" : "I want to learn") +
     btn("partner", bn ? "আমি শেখাতে চাই" : "I want to teach") +
-    btn("both", bn ? "দুজনেই exchange" : "We both exchange") + "</div>" +
-    '<label>' + (bn ? "কোন skill শেখাবো?" : "Which skill will I teach?") +
+    btn("both", bn ? "দুজনেই বিনিময়" : "We both exchange") + "</div>" +
+    '<label>' + (bn ? "কোন স্কিল শেখাবো?" : "Which skill will I teach?") +
     '<input id="interestTeachSkill" list="interestTeachList" value="' + esc(teachValue) +
     '" placeholder="' + (bn ? "লিখো বা বেছে নাও" : "Type or select") + '">' +
     '<datalist id="interestTeachList">' + skillList(state.me.skills) + "</datalist></label>" +
-    '<label>' + (bn ? "কোন skill শিখবো?" : "Which skill will I learn?") +
+    '<label>' + (bn ? "কোন স্কিল শিখবো?" : "Which skill will I learn?") +
     '<input id="interestLearnSkill" list="interestLearnList" value="' + esc(learnValue) +
     '" placeholder="' + (bn ? "লিখো বা বেছে নাও" : "Type or select") + '">' +
     '<datalist id="interestLearnList">' + skillList(m.skills) + "</datalist></label>" +
-    '<label>' + (bn ? "কেন চাও? পুরো details লেখো" : "Why? Write the full details") +
+    '<label>' + (bn ? "কেন চাও? পুরো বিস্তারিত লেখো" : "Why? Write the full details") +
     '<textarea id="interestReason" rows="3" placeholder="' +
     (bn ? "যেমন: পরীক্ষার আগে English speaking practice দরকার, সন্ধ্যায় ১ ঘণ্টা করে…" : "e.g. I need English speaking practice before my exam, 1 hour in the evening…") +
     '">' + esc(saved.reason || "") + "</textarea></label>" +
     '<div class="btn-row"><button class="primary-btn" style="width:100%" onclick="sendProfileInterest(\'' + m.id + '\')">' +
     (bn ? "🙋 আগ্রহ পাঠাও" : "🙋 Send interest") + "</button></div>" +
     '<p class="hint">' + (bn
-      ? "Select আর detailsসহ interest যাবে — ও বুঝে accept করলে direct chat box খুলবে। Match/accept-এ credit কাটবে না; chat session শুরু হলেই ঘণ্টা হিসেবে যে শিখবে তার ৩ credit, শেখাবে সে ১.৫ পাবে, platform ১.৫।"
+      ? "বেছে নাও আর detailsসহ আগ্রহ যাবে — ও বুঝে গ্রহণ করলে সরাসরি চ্যাট বাক্স খুলবে। ম্যাচ/গ্রহণ-এ ক্রেডিট কাটবে না; চ্যাট সেশন শুরু হলেই ঘণ্টা হিসেবে যে শিখবে তার ৩ ক্রেডিট, শেখাবে সে ১.৫ পাবে, প্ল্যাটফর্ম ১.৫।"
       : "Your selection and full details go with the interest — if they understand and accept, the chat box opens directly. Match/accept deducts nothing; when the chat session starts, the learner pays 3 credits per hour, the teacher earns 1.5, platform 1.5.") + "</p>";
 }
 function openProfile(id) {
@@ -839,13 +839,13 @@ function openProfile(id) {
     '<div class="stat"><b>#' + bnNum(rank) + "</b>Ranking</div>" +
     '<div class="stat"><b>' + bnNum(m.swaps) + "</b>" + (state.lang === "bn" ? "মোট সোয়াপ" : "Total swaps") + "</div></div>" +
     "<h4>" + (state.lang === "bn" ? "স্কিল" : "Skill") + "</h4><div class=\"chips\">" + m.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div>" +
-    "<h4>" + (state.lang === "bn" ? "আমার সাথে swap-এর ইতিহাস" : "Swap history with me") + "</h4>" +
+    "<h4>" + (state.lang === "bn" ? "আমার সাথে বিনিময়-এর ইতিহাস" : "Swap history with me") + "</h4>" +
     (history.length
       ? history.map(function (s) { return '<div class="ledger-item"><span>' + esc(skillLabel(s.skill)) + "</span><span>" + bnNum(s.cost || 3) + " credit</span></div>"; }).join("")
-      : '<p class="muted">' + (state.lang === "bn" ? "এখনো swap হয়নি।" : "No swaps yet.") + "</p>") +
+      : '<p class="muted">' + (state.lang === "bn" ? "এখনো বিনিময় হয়নি।" : "No swaps yet.") + "</p>") +
     (state.me && id !== state.me.id && history.length
       ? '<p><button class="ghost-btn" onclick="openChat(\'' + esc(m.username) + '\')">💬 ' +
-        (state.lang === "bn" ? "Chat box খোলো" : "Open chat box") + "</button></p>"
+        (state.lang === "bn" ? "চ্যাট বাক্স খোলো" : "Open chat box") + "</button></p>"
       : "") +
     (state.me && id !== state.me.id ? profileInterestHtml(m) : "");
   $("profileModal").classList.remove("hidden");
@@ -891,14 +891,14 @@ function renderWallet() {
       "<li>Send Money " + (bn ? "বাছো" : "choose") + "</li>" +
       "<li>" + bnNum(packPrice(PACKS[walletSel.pack])) + "৳ " + (bn ? "পাঠাও এই নম্বরে: 01700000000 (নমুনা নম্বর)" : "send to: 01700000000 (sample number)") + "</li></ol>" +
       '<label>' + (bn ? "তোমার " + appName + " নম্বর" : "Your " + appName + " number") + '<input id="payMobile" inputmode="numeric" placeholder="01XXXXXXXXX"></label>' +
-      '<label>TrxID<input id="payTrx" placeholder="যেমন: 9HX7K2LMNP"></label>';
+      '<label>TrxID<input id="payTrx" placeholder="' + (bn ? "যেমন: 9HX7K2LMNP" : "e.g. 9HX7K2LMNP") + '"></label>';
   }
   $("walletBox").innerHTML =
     '<div class="card"><div class="stat-row">' +
-    '<div class="stat"><b>' + bnNum(state.me.credits) + "</b>" + (bn ? "আমার Credit" : "My Credits") + "</div>" +
+    '<div class="stat"><b>' + bnNum(state.me.credits) + "</b>" + (bn ? "আমার ক্রেডিট" : "My Credits") + "</div>" +
     '<div class="stat"><b>' + bnNum(state.ledger.filter(function (l) { return l.amount > 0; }).reduce(function (a, l) { return a + l.amount; }, 0)) + "</b>" + (bn ? "মোট আয়" : "Total earned") + "</div>" +
-    '<div class="stat"><b>' + bnNum(state.sessions.length) + "</b>Swap</div></div>" +
-    "<h4>" + (bn ? "Credit প্যাক বাছো" : "Choose a credit pack") + "</h4>" +
+    '<div class="stat"><b>' + bnNum(state.sessions.length) + "</b>" + (bn ? "বিনিময়" : "Swaps") + "</div></div>" +
+    "<h4>" + (bn ? "ক্রেডিট প্যাক বেছে নাও" : "Choose a credit pack") + "</h4>" +
     (student ? '<p class="student-price">🎓 ' + (bn ? "শিক্ষার্থীদের জন্য বিশেষ দাম — ২০% ছাড়" : "Special student price — 20% off") + "</p>" : "") +
     '<div class="pack-row">' + packs + "</div>" +
     "<h4>" + (bn ? "পেমেন্ট মাধ্যম" : "Payment method") + '</h4><div class="seg">' +
@@ -906,7 +906,7 @@ function renderWallet() {
     '<button class="seg-btn' + (walletSel.method === "nagad" ? " active" : "") + '" onclick="selectMethod(\'nagad\')">' + (bn ? "নগদ" : "Nagad") + "</button>" +
     '<button class="seg-btn' + (walletSel.method === "card" ? " active" : "") + '" onclick="selectMethod(\'card\')">' + (bn ? "কার্ড" : "Card") + "</button></div>" +
     '<form class="form" onsubmit="return confirmPayment(event)">' + methodFields +
-    '<p class="hint">⚠ ' + (bn ? "নমুনা payment — আসল টাকা লেনদেন হবে না।" : "Sample payment — no real money moves.") + "</p>" +
+    '<p class="hint">⚠ ' + (bn ? "নমুনা পেমেন্ট — আসল টাকা লেনদেন হবে না।" : "Sample payment — no real money moves.") + "</p>" +
     '<button class="primary-btn" type="submit">' + (bn ? "পেমেন্ট নিশ্চিত করো" : "Confirm payment") + "</button></form></div>" +
     '<div class="card"><h4>' + (bn ? "হিসাবের খাতা" : "Ledger") + "</h4>" +
     (state.ledger.length ? state.ledger.map(function (l) {
@@ -932,18 +932,18 @@ function confirmPayment(ev) {
     if (($("payCard").value || "").replace(/\s/g, "").length < 12) { toast(bn ? "কার্ড নম্বর ঠিকমতো দাও" : "Enter a valid card number"); return false; }
     detail = "Card Payment";
   } else {
-    if (!/^01\d{9}$/.test($("payMobile").value.trim())) { toast(bn ? "সঠিক mobile নম্বর দাও" : "Enter a valid mobile number"); return false; }
+    if (!/^01\d{9}$/.test($("payMobile").value.trim())) { toast(bn ? "সঠিক মোবাইল নম্বর দাও" : "Enter a valid mobile number"); return false; }
     if (!$("payTrx").value.trim()) { toast(bn ? "TrxID দাও" : "Enter the TrxID"); return false; }
     detail = methodName + " Send Money · TrxID " + $("payTrx").value.trim();
   }
   state.me.credits += pack.credits;
   state.ledger.unshift({
     text: detail + " · " + pack.credits + " credit " + (bn ? "কেনা" : "bought") + " (" + packPrice(pack) + "৳" +
-      (isStudent() ? (bn ? ", শিক্ষার্থী ছাড় ২০%" : ", student discount 20%") : "") + ") · " + (bn ? "নমুনা payment" : "Sample payment"),
+      (isStudent() ? (bn ? ", শিক্ষার্থী ছাড় ২০%" : ", student discount 20%") : "") + ") · " + (bn ? "নমুনা পেমেন্ট" : "Sample payment"),
     amount: pack.credits, time: Date.now()
   });
   save(); saveProfileToCloud(state.me); renderAll();
-  toast(bn ? "Payment হয়েছে! +" + bnNum(pack.credits) + " credit যোগ হয়েছে" : "Payment done! +" + pack.credits + " credits added");
+  toast(bn ? "পেমেন্ট হয়েছে! +" + bnNum(pack.credits) + " ক্রেডিট যোগ হয়েছে" : "Payment done! +" + pack.credits + " credits added");
   return false;
 }
 
@@ -963,7 +963,7 @@ function renderMyProfile() {
     "<h4>" + (bn ? "আমার রেফারেল কোড" : "My referral code") + "</h4>" +
     '<div class="toolbar"><input id="myReferral" readonly value="' + esc(me.referral) + '">' +
     '<button class="ghost-btn" onclick="copyReferral()">' + (bn ? "কপি করো" : "Copy") + "</button></div>" +
-    '<p class="hint">' + (bn ? "বন্ধু এই কোড দিয়ে অ্যাকাউন্ট খুললে দুজনেই +৫ credit পাবে।" : "When a friend joins with this code, you both get +5 credits.") + "</p>" +
+    '<p class="hint">' + (bn ? "বন্ধু এই কোড দিয়ে অ্যাকাউন্ট খুললে দুজনেই +৫ ক্রেডিট পাবে।" : "When a friend joins with this code, you both get +5 credits.") + "</p>" +
     '<p class="muted">' + (bn ? "মোবাইল: " : "Mobile: ") + esc(me.mobile || me.whatsapp || "") + "</p>" +
     '<div class="toolbar"><button class="primary-btn" onclick="editProfile()">' + (bn ? "প্রোফাইল বদলাও" : "Edit Profile") + '</button>' +
     '<button class="ghost-btn" onclick="logout()">' + t("logout") + "</button></div></div>";

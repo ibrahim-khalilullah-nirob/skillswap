@@ -123,14 +123,14 @@ var SAMPLE_REFERRALS = ["SS-7K2PX9", "SS-4M8QRT", "SS-9BX3KD", "SS-2F6WZN", "SS-
 SAMPLES.forEach(function (m, i) { m.referral = SAMPLE_REFERRALS[i]; m.photo = ""; });
 
 var SAMPLE_POSTS = [
-  { id: "p1", authorId: "s2", type: "teach", skill: "English Speaking", text: "প্রতিদিন সন্ধ্যায় ১ ঘণ্টা English speaking practice করাতে পারি।", time: Date.now() - 3600e3 * 5, sample: true },
-  { id: "p4", authorId: "s4", type: "teach", skill: "C Programming", text: "C programming-এর basic থেকে loop, array পর্যন্ত শেখাতে পারি।", time: Date.now() - 3600e3 * 50, sample: true }
+  { id: "p1", authorId: "s2", type: "teach", skill: "English Speaking", text: "প্রতিদিন সন্ধ্যায় ১ ঘণ্টা ইংরেজি বলা অনুশীলন করাতে পারি।", textEn: "I can run 1 hour of English speaking practice every evening.", time: Date.now() - 3600e3 * 5, sample: true },
+  { id: "p4", authorId: "s4", type: "teach", skill: "C Programming", text: "সি প্রোগ্রামিংয়ের শুরু থেকে লুপ, অ্যারে পর্যন্ত শেখাতে পারি।", textEn: "I can teach C programming from the basics up to loops and arrays.", time: Date.now() - 3600e3 * 50, sample: true }
 ];
 
 /* ---------- ভাষা (বাংলা / English) ---------- */
 var I18N = {
-  bn: { heroTag: "সময়ের বদলে সময়।", hero1: "শেখাও, শেখো", hero2: "শেখো → credit খরচ", hero3: "গোপন রেটিং", dashPoint1: "র‍্যাঙ্কিং — গড় রেটিং অনুযায়ী", dashPoint2: "ফিড — পছন্দের স্কিল বেছে নাও", dashPoint3: "কমিউনিটি — প্রতিটা স্কিলের জন্য একটা", dashPoint4: "Match/accept-এ credit কাটে না · chat শুরুতে যে শিখবে তার credit", dashPoint5: "গোপন রেটিং · app-এর ভিতরেই chat box", loginSub: "স্বাগতম", signup: "সাইন আপ", username: "ইউজারনেম", usernameOrMobile: "ইউজারনেম / মোবাইল নম্বর", password: "পাসওয়ার্ড", name: "নাম", institution: "প্রতিষ্ঠান", dept: "বিভাগ", batch: "ব্যাচ", mobile: "মোবাইল নম্বর", login: "লগইন", sendOtp: "OTP পাঠাও", demoHint: "আগে অ্যাকাউন্ট থাকলে লগইন করো, নতুন হলে সাইন আপ।", demoEnter: "▶ অতিথি হিসেবে ঢুকো — login লাগবে না", demoNote: "এক চাপেই সব feature দেখা যাবে (নমুনা profile, ২০ credit)।", orAccount: "অথবা নিজের account", createProfile: "প্রোফাইল তৈরি করো", updateProfile: "প্রোফাইল আপডেট করো", cp1: "নতুন অ্যাকাউন্টে ৫ credit ফ্রি", cp2: "রেফারেল কোড দিলে দুজনেই +৫ credit", cp3: "কথা হবে app-এর ভিতরের chat box-এ, নম্বর লাগবে না", addPhoto: "প্রোফাইল ছবি দাও", profession: "পেশা", district: "জেলা", mySkills: "আমার স্কিল", writeSkill: "নিজের স্কিল লেখো", addSkill: "+ স্কিল যোগ করো", referral: "রেফারেল কোড (থাকলে)", dashboard: "ড্যাশবোর্ড", profile: "প্রোফাইল", creditsWord: "ক্রেডিট", loggedIn: "লগইন:", you: "তুমি", swapCaption: "Chat শুরুতে <b>যে শিখবে সে Credit দেয়</b>", ranking: "র‍্যাঙ্কিং", post: "পোস্ট", feed: "ফিড", community: "কমিউনিটি", skillCommunity: "স্কিল কমিউনিটি", wallet: "ওয়ালেট", docs: "ডকস", settings: "সেটিংস", match: "ম্যাচ", skill: "স্কিল", studentProfile: "শিক্ষার্থী প্রোফাইল", generalProfile: "সাধারণ প্রোফাইল", mobileOtp: "মোবাইল OTP", otpCode: "OTP কোড", members: "সদস্য / ম্যাচ", sessions: "আমার সেশন", chat: "চ্যাট", myProfile: "আমার প্রোফাইল", logout: "লগআউট", overallRanking: "সার্বিক র‍্যাঙ্কিং", skillRanking: "স্কিল অনুযায়ী র‍্যাঙ্কিং", chooseSkill: "স্কিল বাছো", all: "সব", refresh: "রিফ্রেশ", postPlaceholder: "কী শেখাতে / শিখতে চাও, পোস্ট করো…", createPost: "পোস্ট তৈরি করো", postType: "পোস্টের ধরন", details: "বিস্তারিত", postBtn: "পোস্ট করো", wantLearn: "কোন স্কিল শিখতে চাও?", findMatch: "ম্যাচ খুঁজো", back: "পেছনে", notifications: "নোটিফিকেশন", myInterests: "আমার পাঠানো আগ্রহ", language: "ভাষা", themeColor: "রঙ", scheme: "আলো", editProfile: "প্রোফাইল বদলাও", forgot: "পাসওয়ার্ড ভুলে গেছো?", forgotTitle: "পাসওয়ার্ড বদলাও", newPassword: "নতুন পাসওয়ার্ড", newPasswordAgain: "আবার নতুন পাসওয়ার্ড", resetPassword: "পাসওয়ার্ড বদলাও", sampleBadge: "নমুনা", forgotNote: "এটা নমুনা পদ্ধতি, আসল OTP পরে আসবে।", backToLogin: "← লগইনে ফিরে যাও" },
-  en: { heroTag: "Time for time.", hero1: "Teach and learn", hero2: "Learn → spend Credit", hero3: "Secret rating", loginSub: "Welcome", signup: "Sign up", username: "Username", usernameOrMobile: "Username / Mobile number", password: "Password", name: "Name", institution: "Institution", dept: "Department", batch: "Batch", mobile: "Mobile number", login: "Log in", sendOtp: "Send OTP", demoHint: "Already have an account? Log in. New here? Sign up.", demoEnter: "▶ Continue as Guest — no login needed", demoNote: "One tap to see every feature (sample profile, 20 credits).", orAccount: "or your own account", createProfile: "Create Profile", updateProfile: "Update Profile", cp1: "5 free credits with a new account", cp2: "Use a referral code — both of you get +5 credits", cp3: "You talk in the in-app chat box — no number needed", addPhoto: "Add Profile Photo", profession: "Profession", district: "District", mySkills: "My skills", writeSkill: "Write your skill", addSkill: "+ Add skill", referral: "Referral code (if any)", dashboard: "Dashboard", profile: "Profile", creditsWord: "credits", loggedIn: "Logged in:", you: "You", swapCaption: "When chat starts, <b>the learner pays Credit</b>", ranking: "Ranking", post: "Post", members: "Members / Match", sessions: "My Sessions", chat: "Chat", myProfile: "My Profile", logout: "Logout", overallRanking: "Overall Ranking", skillRanking: "Ranking by Skill", chooseSkill: "Choose a skill", all: "All", refresh: "Refresh", postPlaceholder: "Post what you can teach or want to learn…", createPost: "Create Post", postType: "Post type", details: "Details", postBtn: "Post", wantLearn: "Which skill do you want to learn?", findMatch: "Find match", back: "Back", notifications: "Notifications", myInterests: "Interests I sent", language: "ভাষা · Language", themeColor: "Colour", scheme: "Appearance", dashPoint1: "Ranking — by average rating", dashPoint2: "Feed — pick a skill you like", dashPoint3: "Community — one for every skill", dashPoint4: "No credit on match/accept · learner pays when chat starts", dashPoint5: "Secret rating · chat box inside the app", feed: "Feed", community: "Community", skillCommunity: "Skill Community", wallet: "Wallet", docs: "Docs", settings: "Settings", match: "Match", skill: "Skill", studentProfile: "Student Profile", generalProfile: "General Profile", mobileOtp: "Mobile OTP", otpCode: "OTP code", editProfile: "Edit Profile", forgot: "Forgot password?", forgotTitle: "Reset password", newPassword: "New password", newPasswordAgain: "New password again", resetPassword: "Change password", sampleBadge: "Sample", forgotNote: "This is a sample method; real OTP will come later.", backToLogin: "← Back to log in" }
+  bn: { heroTag: "সময়ের বদলে সময়।", hero1: "শেখাও, শেখো", hero2: "শেখো → ক্রেডিট খরচ", hero3: "গোপন রেটিং", dashPoint1: "র‍্যাঙ্কিং — গড় রেটিং অনুযায়ী", dashPoint2: "ফিড — পছন্দের স্কিল বেছে নাও", dashPoint3: "কমিউনিটি — প্রতিটা স্কিলের জন্য একটা", dashPoint4: "ম্যাচ/গ্রহণ-এ ক্রেডিট কাটে না · চ্যাট শুরুতে যে শিখবে তার ক্রেডিট", dashPoint5: "গোপন রেটিং · অ্যাপ-এর ভিতরেই চ্যাট বাক্স", loginSub: "স্বাগতম", signup: "সাইন আপ", username: "ইউজারনেম", usernameOrMobile: "ইউজারনেম / মোবাইল নম্বর", password: "পাসওয়ার্ড", name: "নাম", institution: "প্রতিষ্ঠান", dept: "বিভাগ", batch: "ব্যাচ", mobile: "মোবাইল নম্বর", login: "লগইন", sendOtp: "OTP পাঠাও", demoHint: "আগে অ্যাকাউন্ট থাকলে লগইন করো, নতুন হলে সাইন আপ।", demoEnter: "▶ অতিথি হিসেবে ঢুকো — লগইন লাগবে না", demoNote: "এক চাপেই সব সুবিধা দেখা যাবে (নমুনা প্রোফাইল, ২০ ক্রেডিট)।", orAccount: "অথবা নিজের অ্যাকাউন্ট", createProfile: "প্রোফাইল তৈরি করো", updateProfile: "প্রোফাইল আপডেট করো", cp1: "নতুন অ্যাকাউন্টে ৫ ক্রেডিট ফ্রি", cp2: "রেফারেল কোড দিলে দুজনেই +৫ ক্রেডিট", cp3: "কথা হবে অ্যাপ-এর ভিতরের চ্যাট বাক্স-এ, নম্বর লাগবে না", addPhoto: "প্রোফাইল ছবি দাও", profession: "পেশা", district: "জেলা", mySkills: "আমার স্কিল", writeSkill: "নিজের স্কিল লেখো", addSkill: "+ স্কিল যোগ করো", referral: "রেফারেল কোড (থাকলে)", dashboard: "ড্যাশবোর্ড", profile: "প্রোফাইল", creditsWord: "ক্রেডিট", loggedIn: "লগইন:", you: "তুমি", swapCaption: "চ্যাট শুরুতে <b>যে শিখবে সে ক্রেডিট দেয়</b>", ranking: "র‍্যাঙ্কিং", post: "পোস্ট", feed: "ফিড", community: "কমিউনিটি", skillCommunity: "স্কিল কমিউনিটি", wallet: "ওয়ালেট", docs: "ডকস", settings: "সেটিংস", match: "ম্যাচ", skill: "স্কিল", studentProfile: "শিক্ষার্থী প্রোফাইল", generalProfile: "সাধারণ প্রোফাইল", mobileOtp: "মোবাইল OTP", otpCode: "OTP কোড", members: "সদস্য / ম্যাচ", sessions: "আমার সেশন", chat: "চ্যাট", myProfile: "আমার প্রোফাইল", logout: "লগআউট", overallRanking: "সার্বিক র‍্যাঙ্কিং", skillRanking: "স্কিল অনুযায়ী র‍্যাঙ্কিং", chooseSkill: "স্কিল বাছো", all: "সব", refresh: "রিফ্রেশ", postPlaceholder: "কী শেখাতে / শিখতে চাও, পোস্ট করো…", createPost: "পোস্ট তৈরি করো", postType: "পোস্টের ধরন", details: "বিস্তারিত", postBtn: "পোস্ট করো", wantLearn: "কোন স্কিল শিখতে চাও?", findMatch: "ম্যাচ খুঁজো", back: "পেছনে", notifications: "নোটিফিকেশন", myInterests: "আমার পাঠানো আগ্রহ", language: "ভাষা", themeColor: "রঙ", scheme: "আলো", editProfile: "প্রোফাইল বদলাও", forgot: "পাসওয়ার্ড ভুলে গেছো?", forgotTitle: "পাসওয়ার্ড বদলাও", newPassword: "নতুন পাসওয়ার্ড", newPasswordAgain: "আবার নতুন পাসওয়ার্ড", resetPassword: "পাসওয়ার্ড বদলাও", sampleBadge: "নমুনা", forgotNote: "এটা নমুনা পদ্ধতি, আসল OTP পরে আসবে।", backToLogin: "← লগইনে ফিরে যাও", membersHint: "খুঁজে প্রোফাইল দেখে বিস্তারিতসহ আগ্রহ পাঠাও — আমি শিখতে চাই / শেখাতে চাই / দুজনেই বিনিময় বেছে নাও।" },
+  en: { heroTag: "Time for time.", hero1: "Teach and learn", hero2: "Learn → spend Credit", hero3: "Secret rating", loginSub: "Welcome", signup: "Sign up", username: "Username", usernameOrMobile: "Username / Mobile number", password: "Password", name: "Name", institution: "Institution", dept: "Department", batch: "Batch", mobile: "Mobile number", login: "Log in", sendOtp: "Send OTP", demoHint: "Already have an account? Log in. New here? Sign up.", demoEnter: "▶ Continue as Guest — no login needed", demoNote: "One tap to see every feature (sample profile, 20 credits).", orAccount: "or your own account", createProfile: "Create Profile", updateProfile: "Update Profile", cp1: "5 free credits with a new account", cp2: "Use a referral code — both of you get +5 credits", cp3: "You talk in the in-app chat box — no number needed", addPhoto: "Add Profile Photo", profession: "Profession", district: "District", mySkills: "My skills", writeSkill: "Write your skill", addSkill: "+ Add skill", referral: "Referral code (if any)", dashboard: "Dashboard", profile: "Profile", creditsWord: "credits", loggedIn: "Logged in:", you: "You", swapCaption: "When chat starts, <b>the learner pays Credit</b>", ranking: "Ranking", post: "Post", members: "Members / Match", sessions: "My Sessions", chat: "Chat", myProfile: "My Profile", logout: "Logout", overallRanking: "Overall Ranking", skillRanking: "Ranking by Skill", chooseSkill: "Choose a skill", all: "All", refresh: "Refresh", postPlaceholder: "Post what you can teach or want to learn…", createPost: "Create Post", postType: "Post type", details: "Details", postBtn: "Post", wantLearn: "Which skill do you want to learn?", findMatch: "Find match", back: "Back", notifications: "Notifications", myInterests: "Interests I sent", language: "Language", themeColor: "Colour", scheme: "Appearance", dashPoint1: "Ranking — by average rating", dashPoint2: "Feed — pick a skill you like", dashPoint3: "Community — one for every skill", dashPoint4: "No credit on match/accept · learner pays when chat starts", dashPoint5: "Secret rating · chat box inside the app", feed: "Feed", community: "Community", skillCommunity: "Skill Community", wallet: "Wallet", docs: "Docs", settings: "Settings", match: "Match", skill: "Skill", studentProfile: "Student Profile", generalProfile: "General Profile", mobileOtp: "Mobile OTP", otpCode: "OTP code", editProfile: "Edit Profile", forgot: "Forgot password?", forgotTitle: "Reset password", newPassword: "New password", newPasswordAgain: "New password again", resetPassword: "Change password", sampleBadge: "Sample", forgotNote: "This is a sample method; real OTP will come later.", backToLogin: "← Back to log in", membersHint: "Search, view a profile and send interest with details — choose I want to learn / I want to teach / exchange both ways." }
 };
 /* ছোট অনুবাদ-সাহায্যকারী: key দিলে চলতি ভাষার লেখা দেয়। */
 function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || key; }
@@ -365,7 +365,7 @@ function doForgotPassword(ev) {
   var ident = $("forgotIdent").value.trim();
   var pass1 = $("forgotPass").value, pass2 = $("forgotPass2").value;
   if (pass1 !== pass2) {
-    toast(bn ? "দুইটা password মেলেনি, আবার দেখো" : "The two passwords do not match");
+    toast(bn ? "দুইটা পাসওয়ার্ড মেলেনি, আবার দেখো" : "The two passwords do not match");
     return false;
   }
   var mobile = normMobile(ident);
@@ -380,10 +380,10 @@ function doForgotPassword(ev) {
     $("forgotPass").value = ""; $("forgotPass2").value = "";
     setAuthMode("login");
     $("loginUsername").value = ident;
-    toast(bn ? "Password বদলে গেছে, এখন log in করো" : "Password changed, now log in");
+    toast(bn ? "পাসওয়ার্ড বদলে গেছে, এখন লগইন করো" : "Password changed, now log in");
   }
   function notFound() {
-    toast(bn ? "এই username / mobile নম্বরে account নেই — নতুন হলে সাইন আপ করো"
+    toast(bn ? "এই ইউজারনেম / মোবাইল নম্বরে অ্যাকাউন্ট নেই — নতুন হলে সাইন আপ করো"
              : "No account with this username / mobile number — sign up if you are new");
   }
   function reset(profile) {
@@ -391,7 +391,7 @@ function doForgotPassword(ev) {
     db.collection("profiles").doc(profile.username)
       .update({ passHash: hashPass(profile.username, pass1) })
       .then(function () { done(profile.username); })
-      .catch(function () { toast(bn ? "Internet পাওয়া যাচ্ছে না, আবার চেষ্টা করো" : "No connection, try again"); });
+      .catch(function () { toast(bn ? "ইন্টারনেট পাওয়া যাচ্ছে না, আবার চেষ্টা করো" : "No connection, try again"); });
   }
   if (!db) { // cloud না থাকলে এই phone-এর save করা profile-এই বদলাও
     var local = state.lastProfile;
@@ -409,12 +409,12 @@ function doForgotPassword(ev) {
         if (!found && (normMobile(pr.whatsapp) === mobile || normMobile(pr.mobile) === mobile)) found = pr;
       });
       if (found) reset(found); else notFound();
-    }).catch(function () { toast(bn ? "Internet পাওয়া যাচ্ছে না, আবার চেষ্টা করো" : "No connection, try again"); });
+    }).catch(function () { toast(bn ? "ইন্টারনেট পাওয়া যাচ্ছে না, আবার চেষ্টা করো" : "No connection, try again"); });
     return false;
   }
   db.collection("profiles").doc(username).get().then(function (doc) {
     if (doc.exists) reset(doc.data()); else notFound();
-  }).catch(function () { toast(bn ? "Internet পাওয়া যাচ্ছে না, আবার চেষ্টা করো" : "No connection, try again"); });
+  }).catch(function () { toast(bn ? "ইন্টারনেট পাওয়া যাচ্ছে না, আবার চেষ্টা করো" : "No connection, try again"); });
   return false;
 }
 /* Login শেষে নিজের profile নিয়ে app-এ ঢোকা। */
@@ -462,11 +462,11 @@ function doAccountLogin(ev) {
   }
   function verify(profile, localPhoto) {
     if (!profile.passHash) {
-      toast(bn ? "এই account-এ password save নেই — সাইন আপ tab থেকে নতুন account খোলো" : "This account has no saved password — create a new one from Sign up");
+      toast(bn ? "এই অ্যাকাউন্ট-এ পাসওয়ার্ড জমা নেই — সাইন আপ ট্যাব থেকে নতুন অ্যাকাউন্ট খোলো" : "This account has no saved password — create a new one from Sign up");
       return;
     }
     if (profile.passHash !== hashPass(profile.username, pass)) {
-      toast(bn ? "Password মেলেনি, আবার দেখো" : "Wrong password, check again");
+      toast(bn ? "পাসওয়ার্ড মেলেনি, আবার দেখো" : "Wrong password, check again");
       return;
     }
     finishAccountLogin(profile, localPhoto || "");
@@ -479,13 +479,13 @@ function doAccountLogin(ev) {
   }
   function notFound() {
     if (!tryLocal()) toast(bn
-      ? "এই username / mobile নম্বরে account নেই — নতুন হলে সাইন আপ করো"
+      ? "এই ইউজারনেম / মোবাইল নম্বরে অ্যাকাউন্ট নেই — নতুন হলে সাইন আপ করো"
       : "No account with this username / mobile number — sign up if you are new");
   }
   if (!db) {
     if (!tryLocal()) toast(local
-      ? (bn ? "Password মেলেনি, আবার দেখো" : "Wrong password, check again")
-      : (bn ? "এই username / mobile নম্বরে account নেই — নতুন হলে সাইন আপ করো" : "No account with this username / mobile number — sign up if you are new"));
+      ? (bn ? "পাসওয়ার্ড মেলেনি, আবার দেখো" : "Wrong password, check again")
+      : (bn ? "এই ইউজারনেম / মোবাইল নম্বরে অ্যাকাউন্ট নেই — নতুন হলে সাইন আপ করো" : "No account with this username / mobile number — sign up if you are new"));
     return false;
   }
   if (byMobile) {
@@ -499,7 +499,7 @@ function doAccountLogin(ev) {
       if (!found) { notFound(); return; }
       verify(found, local && local.username === found.username ? local.photo : "");
     }).catch(function () {
-      if (!tryLocal()) toast(bn ? "Internet পাওয়া যাচ্ছে না, আবার চেষ্টা করো" : "No connection, try again");
+      if (!tryLocal()) toast(bn ? "ইন্টারনেট পাওয়া যাচ্ছে না, আবার চেষ্টা করো" : "No connection, try again");
     });
     return false;
   }
@@ -507,7 +507,7 @@ function doAccountLogin(ev) {
     if (!doc.exists) { notFound(); return; }
     verify(doc.data(), local ? local.photo : "");
   }).catch(function () {
-    if (!tryLocal()) toast(bn ? "Internet পাওয়া যাচ্ছে না, আবার চেষ্টা করো" : "No connection, try again");
+    if (!tryLocal()) toast(bn ? "ইন্টারনেট পাওয়া যাচ্ছে না, আবার চেষ্টা করো" : "No connection, try again");
   });
   return false;
 }
@@ -538,7 +538,7 @@ function doLogin(ev) {
     state.loginInfo = { type: "student", name: $("liName").value.trim(), inst: $("liInst").value, dept: deptValue("liDept","liDeptOther"), batch: $("liBatch").value, studentId: $("liId").value.trim(), pass: $("liPass").value };
   } else {
     var mob = normMobile($("lgMobile").value);
-    if (!/^01\d{9}$/.test(mob)) { toast(state.lang === "bn" ? "সঠিক ১১ সংখ্যার mobile নম্বর দাও" : "Enter a valid 11-digit mobile number"); return false; }
+    if (!/^01\d{9}$/.test(mob)) { toast(state.lang === "bn" ? "সঠিক ১১ সংখ্যার মোবাইল নম্বর দাও" : "Enter a valid 11-digit mobile number"); return false; }
     state.loginInfo = { type: "general", name: "", mobile: mob, pass: $("lgPass").value };
   }
   gotoCreateProfile();
@@ -547,17 +547,17 @@ function doLogin(ev) {
 /* OTP পাঠানো (নমুনা: code পর্দাতেই দেখায়)। */
 function sendOtp() {
   var mob = normMobile($("otpMobile").value);
-  if (!/^01\d{9}$/.test(mob)) { toast(state.lang === "bn" ? "আগে সঠিক mobile নম্বর দাও" : "Enter a valid mobile number first"); return; }
+  if (!/^01\d{9}$/.test(mob)) { toast(state.lang === "bn" ? "আগে সঠিক মোবাইল নম্বর দাও" : "Enter a valid mobile number first"); return; }
   state.otp = String(Math.floor(100000 + Math.random() * 900000));
   var hint = $("otpHint");
   hint.classList.remove("hidden");
-  hint.textContent = (state.lang === "bn" ? "নমুনা OTP · Demo — আসল SMS পাঠানো হয়নি। Code: " : "Sample OTP · Demo — no real SMS sent. Code: ") + state.otp;
+  hint.textContent = (state.lang === "bn" ? "নমুনা OTP · নমুনা — আসল SMS পাঠানো হয়নি। কোড: " : "Sample OTP · Demo — no real SMS sent. Code: ") + state.otp;
 }
 /* OTP মিললে login সম্পূর্ণ। */
 function verifyOtp(ev) {
   ev.preventDefault();
   if (!state.otp) { toast(state.lang === "bn" ? "আগে OTP পাঠাও" : "Send the OTP first"); return false; }
-  if ($("otpCode").value.trim() !== state.otp) { toast(state.lang === "bn" ? "ভুল code, আবার দেখো" : "Wrong code, check again"); return false; }
+  if ($("otpCode").value.trim() !== state.otp) { toast(state.lang === "bn" ? "ভুল কোড, আবার দেখো" : "Wrong code, check again"); return false; }
   state.loginInfo = { type: state.loginType, name: "", mobile: normMobile($("otpMobile").value), pass: "" };
   gotoCreateProfile();
   return false;
@@ -677,15 +677,15 @@ function createProfile(ev) {
     if (state.photoData) me.photo = state.photoData;
     state.editing = false; setProfileFormMode(false); $("cpUsername").readOnly = false;
     save(); saveProfileToCloud(me); showScreen("app"); enterApp(); showPage("profile");
-    toast(state.lang === "bn" ? "Profile বদলে গেছে ✓" : "Profile updated ✓");
+    toast(state.lang === "bn" ? "প্রোফাইল বদলে গেছে ✓" : "Profile updated ✓");
     return false;
   }
   var username = $("cpUsername").value.trim().toLowerCase();
   var taken = allMembers().some(function (m) { return m.username === username; });
-  if (taken) { toast(state.lang === "bn" ? "এই username আগেই আছে — তোমার account হলে লগইন করো" : "Username taken — log in if it is your account"); return false; }
+  if (taken) { toast(state.lang === "bn" ? "এই ইউজারনেম আগেই আছে — তোমার অ্যাকাউন্ট হলে লগইন করো" : "Username taken — log in if it is your account"); return false; }
   if (db) { // cloud-এও দেখো, অন্য phone থেকে খোলা account যেন ধরা পড়ে
     db.collection("profiles").doc(username).get().then(function (doc) {
-      if (doc.exists) toast(state.lang === "bn" ? "এই username আগেই আছে — তোমার account হলে লগইন করো" : "Username taken — log in if it is your account");
+      if (doc.exists) toast(state.lang === "bn" ? "এই ইউজারনেম আগেই আছে — তোমার অ্যাকাউন্ট হলে লগইন করো" : "Username taken — log in if it is your account");
       else finishCreateProfile(username);
     }).catch(function () { finishCreateProfile(username); });
     return false;
@@ -719,7 +719,7 @@ function finishCreateProfile(username) {
   if (refCode) {
     var referrer = allMembers().filter(function (m) { return (m.referral || "").toUpperCase() === refCode; })[0];
     if (!referrer) {
-      toast(state.lang === "bn" ? "Referral code মেলেনি — ঠিক করে লেখো, নয়তো খালি রাখো" : "Referral code not found — fix it or leave it empty");
+      toast(state.lang === "bn" ? "রেফারেল কোড মেলেনি — ঠিক করে লেখো, নয়তো খালি রাখো" : "Referral code not found — fix it or leave it empty");
       return false;
     }
     if (referrer) {
@@ -729,16 +729,16 @@ function finishCreateProfile(username) {
         o.credits = (o.credits != null ? o.credits : referrer.credits) + 5;
         state.overrides[referrer.id] = o;
       }
-      state.ledger.unshift({ text: state.lang === "bn" ? "Referral bonus" : "Referral bonus", amount: 5, time: Date.now() });
+      state.ledger.unshift({ text: state.lang === "bn" ? "রেফারেল বোনাস" : "Referral bonus", amount: 5, time: Date.now() });
     }
   }
-  state.ledger.unshift({ text: state.lang === "bn" ? "নতুন account — free credit" : "New account — free credits", amount: 5, time: Date.now() });
+  state.ledger.unshift({ text: state.lang === "bn" ? "নতুন অ্যাকাউন্ট — ফ্রি ক্রেডিট" : "New account — free credits", amount: 5, time: Date.now() });
   state.me = me; save();
   saveProfileToCloud(me);
   enterApp();
   toast(refBonus
-    ? (state.lang === "bn" ? "স্বাগতম! Referral-এ দুজনেই +৫ credit পেয়েছো 🎉" : "Welcome! You both got +5 referral credits 🎉")
-    : (state.lang === "bn" ? "স্বাগতম! ৫ credit free পেয়েছো 🎉" : "Welcome! You got 5 free credits 🎉"));
+    ? (state.lang === "bn" ? "স্বাগতম! রেফারেল-এ দুজনেই +৫ ক্রেডিট পেয়েছো 🎉" : "Welcome! You both got +5 referral credits 🎉")
+    : (state.lang === "bn" ? "স্বাগতম! ৫ ক্রেডিট ফ্রি পেয়েছো 🎉" : "Welcome! You got 5 free credits 🎉"));
   return false;
 }
 /* Password দেখা/লুকানো চোখের button। */
@@ -758,7 +758,7 @@ function enterDemo() {
   };
   state.myPosts = []; state.sessions = []; state.overrides = {}; state.chats = {}; state.chatMeta = {};
   state.interests = []; state.appliedInterests = []; state.myRatings = []; state.appliedChatPays = [];
-  state.ledger = [{ text: state.lang === "bn" ? "অতিথি profile — নমুনা credit" : "Guest profile — sample credits", amount: 20, time: Date.now() }];
+  state.ledger = [{ text: state.lang === "bn" ? "অতিথি প্রোফাইল — নমুনা ক্রেডিট" : "Guest profile — sample credits", amount: 20, time: Date.now() }];
   var suffix = Math.random().toString(36).slice(2, 6);
   state.me = {
     id: "demo-" + suffix, name: "Guest User", username: "demo.judge." + suffix,
@@ -770,7 +770,7 @@ function enterDemo() {
   };
   save(); enterApp();
   toast(state.lang === "bn"
-    ? "অতিথি হিসেবে ঢুকেছো (নমুনা profile, ২০ credit) — login ছাড়াই সব feature ব্যবহার করো"
+    ? "অতিথি হিসেবে ঢুকেছো (নমুনা প্রোফাইল, ২০ ক্রেডিট) — লগইন ছাড়াই সব সুবিধা ব্যবহার করো"
     : "You are in as Guest (sample profile, 20 credits) — use every feature without logging in");
 }
 /* Logout করে login পর্দায় ফেরা। */
