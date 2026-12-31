@@ -123,6 +123,9 @@ var SAMPLE_REFERRALS = ["SS-7K2PX9", "SS-4M8QRT", "SS-9BX3KD", "SS-2F6WZN", "SS-
 SAMPLES.forEach(function (m, i) { m.referral = SAMPLE_REFERRALS[i]; m.photo = ""; });
 /* নমুনা সদস্যদের Active status-ও নমুনা: কয়েকজন সক্রিয়, বাকিরা নয়। */
 SAMPLES[0].lastSeen = Date.now(); SAMPLES[1].lastSeen = Date.now();
+SAMPLES[2].lastSeen = Date.now() - 12 * 60 * 1000;      // ১২ মিনিট আগে (নমুনা)
+SAMPLES[3].lastSeen = Date.now() - 2 * 60 * 60 * 1000;  // ২ ঘণ্টা আগে (নমুনা)
+SAMPLES[4].lastSeen = Date.now() - 26 * 60 * 60 * 1000; // ১ দিন আগে (নমুনা)
 
 var SAMPLE_POSTS = [
   { id: "p1", authorId: "s2", type: "teach", skill: "English Speaking", text: "প্রতিদিন সন্ধ্যায় ১ ঘণ্টা ইংরেজি বলা অনুশীলন করাতে পারি।", textEn: "I can run 1 hour of English speaking practice every evening.", time: Date.now() - 3600e3 * 5, sample: true },
@@ -235,13 +238,25 @@ var ACTIVE_WINDOW = 5 * 60 * 1000;
 function isActive(m) {
   if (!m) return false;
   if (state.me && m.username === state.me.username) return !document.hidden;
+  if (m.presenceOff) return false; // logout করলে সঙ্গে সঙ্গে সক্রিয় নাই
   return !!(m.lastSeen && Date.now() - m.lastSeen < ACTIVE_WINDOW);
 }
-/* সক্রিয় আছে / সক্রিয় নাই লেখা, ভাষা অনুযায়ী। */
+/* সক্রিয় লেখা ভাষা অনুযায়ী; সক্রিয় না থাকলে কত আগে ছিল তাও দেখায়
+   (Messenger-এর মতো: ১২ মিনিট আগে / ২ ঘণ্টা আগে / ১ দিন আগে)। */
+function presenceText(m) {
+  var bn = state.lang === "bn";
+  if (isActive(m)) return bn ? "সক্রিয় আছে" : "Active";
+  if (!m || !m.lastSeen) return bn ? "সক্রিয় নাই" : "Not active";
+  var mins = Math.max(1, Math.floor((Date.now() - m.lastSeen) / 60000));
+  if (mins < 60) return bn ? bnNum(mins) + " মিনিট আগে সক্রিয় ছিল" : "Active " + mins + " min ago";
+  var hrs = Math.floor(mins / 60);
+  if (hrs < 24) return bn ? bnNum(hrs) + " ঘণ্টা আগে সক্রিয় ছিল" : "Active " + hrs + (hrs === 1 ? " hour ago" : " hours ago");
+  var days = Math.floor(hrs / 24);
+  return bn ? bnNum(days) + " দিন আগে সক্রিয় ছিল" : "Active " + days + (days === 1 ? " day ago" : " days ago");
+}
 function presenceLabel(m) {
   var on = isActive(m);
-  return '<span class="presence-txt' + (on ? " on" : "") + '">' +
-    (state.lang === "bn" ? (on ? "সক্রিয় আছে" : "সক্রিয় নাই") : (on ? "Active" : "Not active")) + "</span>";
+  return '<span class="presence-txt' + (on ? " on" : "") + '">' + presenceText(m) + "</span>";
 }
 /* Profile ছবি, না থাকলে নামের প্রথম অক্ষর। ছবির কোণে Active dot। */
 function avatarHtml(m, cls) {
@@ -249,8 +264,7 @@ function avatarHtml(m, cls) {
     ? '<img class="avatar ' + (cls || "") + '" src="' + esc(m.photo) + '" alt="">'
     : '<span class="avatar ' + (cls || "") + '" style="display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-weight:800;font-size:1.2rem">' + esc((m.name || "?").trim().charAt(0)) + "</span>";
   return '<span class="avatar-wrap">' + inner +
-    '<span class="presence-dot' + (isActive(m) ? " on" : "") + '" title="' +
-    (state.lang === "bn" ? (isActive(m) ? "সক্রিয় আছে" : "সক্রিয় নাই") : (isActive(m) ? "Active" : "Not active")) +
+    '<span class="presence-dot' + (isActive(m) ? " on" : "") + '" title="' + presenceText(m) +
     '"></span></span>';
 }
 /* Credit নিয়ম (দলের সিদ্ধান্ত): match/accept-এ credit কাটে না।

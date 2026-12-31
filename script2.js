@@ -100,15 +100,16 @@ function loadFromCloud(force) {
    Guest/নমুনা profile cloud-এ যায় না। */
 function pingPresence() {
   if (!db || !state.me || state.me.demo || document.hidden) return;
-  state.me.lastSeen = Date.now();
+  state.me.lastSeen = Date.now(); state.me.presenceOff = false;
   db.collection("profiles").doc(state.me.username)
-    .set({ lastSeen: state.me.lastSeen }, { merge: true }).catch(function () {});
+    .set({ lastSeen: state.me.lastSeen, presenceOff: false }, { merge: true }).catch(function () {});
 }
-/* Logout-এর সময় সঙ্গে সঙ্গে Active নাই করে দেওয়া। */
+/* Logout-এর সময় সঙ্গে সঙ্গে সক্রিয় নাই; lastSeen থাকে যাতে
+   "এত মিনিট আগে সক্রিয় ছিল" হিসাবটা ঠিক থাকে। */
 function markOffline() {
   if (!db || !state.me || state.me.demo) return;
   db.collection("profiles").doc(state.me.username)
-    .set({ lastSeen: 0 }, { merge: true }).catch(function () {});
+    .set({ lastSeen: Date.now(), presenceOff: true }, { merge: true }).catch(function () {});
 }
 document.addEventListener("visibilitychange", function () {
   if (!document.hidden && state.me) { pingPresence(); renderAll(); }
