@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
 
@@ -43,6 +43,11 @@
     <div class="logo small">⇄</div>
     <h2>SkillSwap</h2>
     <p class="muted" data-i18n="loginSub">Login করো</p>
+
+    <!-- Judges / অতিথি: sign up ছাড়াই demo profile দিয়ে সরাসরি ঢোকা -->
+    <button type="button" class="demo-btn" onclick="enterDemo()" data-i18n="demoEnter">▶ অতিথি হিসেবে ঢুকো — login লাগবে না</button>
+    <p class="hint demo-note" data-i18n="demoNote">এক চাপেই সব feature দেখা যাবে (নমুনা profile, ২০ credit)।</p>
+    <div class="auth-divider"><span data-i18n="orAccount">অথবা নিজের account</span></div>
 
     <div class="seg auth-seg" role="tablist">
       <button id="tabLogin" class="seg-btn active" onclick="setAuthMode('login')" data-i18n="login">লগইন</button>
@@ -384,6 +389,6 @@
 <!-- Firebase (compat SDK — plain script-এ চলে) -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="script.js?v=17"></script>
+<script src="script.js?v=19"></script>
 <datalist id="instList"><option value="Southeast University"><option value="Dhaka University"><option value="University of Rajshahi"><option value="University of Chittagong"><option value="Jahangirnagar University"><option value="Khulna University"><option value="Shahjalal University of Science and Technology (SUST)"><option value="BUET"><option value="RUET"><option value="CUET"><option value="KUET"><option value="DUET"><option value="Bangladesh Agricultural University (BAU)"><option value="Hajee Mohammad Danesh Science and Technology University (HSTU)"><option value="Mawlana Bhashani Science and Technology University (MBSTU)"><option value="Islamic University"><option value="Jagannath University"><option value="Comilla University"><option value="University of Barisal"><option value="Pabna University of Science and Technology (PUST)"><option value="Begum Rokeya University Rangpur (BRUR)"><option value="Noakhali Science and Technology University (NSTU)"><option value="Jashore University of Science and Technology (JUST)"><option value="Bangabandhu Sheikh Mujibur Rahman Science and Technology University (BSMRSTU)"><option value="Rangamati Science and Technology University (RMSTU)"><option value="Sher-e-Bangla Agricultural University"><option value="Chittagong Veterinary and Animal Sciences University"><option value="Sylhet Agricultural University"><option value="Bangladesh University of Professionals (BUP)"><option value="MIST"><option value="IUT"><option value="National University"><option value="Bangladesh Open University"><option value="NSU (North South University)"><option value="BRAC University"><option value="AIUB"><option value="Daffodil International University (DIU)"><option value="IUB"><option value="East West University (EWU)"><option value="UIU"><option value="AUST"><option value="ULAB"><option value="BUBT"><option value="Stamford University"><option value="Green University"><option value="City University"><option value="Eastern University"><option value="Primeasia University"><option value="ASA University"><option value="BUFT"><option value="IUBAT"><option value="UITS"><option value="Northern University Bangladesh"><option value="Presidency University"><option value="Canadian University of Bangladesh"><option value="German University Bangladesh"><option value="Fareast International University"><option value="World University of Bangladesh"><option value="Royal University of Dhaka"><option value="Sonargaon University"><option value="Uttara University"><option value="Manarat International University"><option value="Shanto-Mariam University"><option value="Bangladesh University"><option value="Prime University"><option value="People's University of Bangladesh"><option value="Atish Dipankar University"><option value="IBAIS University"><option value="Victoria University of Bangladesh"><option value="European University of Bangladesh"><option value="First Capital University"><option value="Khwaja Yunus Ali University"><option value="North East University Bangladesh"><option value="Leading University"><option value="Sylhet International University"><option value="Metropolitan University"><option value="Premier University"><option value="Port City International University"><option value="University of Creative Technology Chittagong"><option value="East Delta University"><option value="Feni University"><option value="Cox's Bazar International University"><option value="Notre Dame College"><option value="Dhaka College"><option value="Viqarunnisa Noon School and College"><option value="Ideal School and College"><option value="Dhaka City College"><option value="Rajshahi College"><option value="Chittagong College"><option value="Comilla Victoria College"><option value="Carmichael College"><option value="Government Azizul Haque College"><option value="Holy Cross College"><option value="Adamjee Cantonment College"><option value="Milestone College"><option value="Udayan Higher Secondary School"><option value="Monipur High School and College"><option value="Motijheel Ideal School and College"></datalist></body>
 </html>
