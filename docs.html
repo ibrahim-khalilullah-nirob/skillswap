@@ -75,6 +75,7 @@ a{color:#00796b;font-weight:700}
     <h2>Features — যা যা আছে</h2>
     <ul>
       <li><b>ভাষা:</b> প্রথমে বাংলা/English বাছাই, Settings থেকে বদল। বাংলা mode-এ সব বাংলা, English-এ সব English — skill আর profession-ও অনুবাদ হয় (রং করা → Painting, ব্যবসায়ী → Businessman)।</li>
+      <li><b>Guest mode (login ছাড়া):</b> Log in পর্দায় বড় হলুদ <b>"অতিথি হিসেবে ঢুকো / Continue as Guest"</b> button — normal app-এর মতো login ছাড়াই free use করা যাবে। এক চাপেই নমুনা Student profile (২০ credit) দিয়ে সরাসরি app-এ ঢুকে সব feature ব্যবহার করা যাবে। Judges-দের personal sign-up লাগবে না।</li>
       <li><b>Log in / Sign up:</b> প্রথমবার details দিয়ে Sign up, পরে যেকোনো phone থেকে mobile number বা @username + password দিয়ে Log in। Password-এর চোখের button বাক্সের ভিতরে, Forgot password-ও আছে।</li>
       <li><b>Profile:</b> unique @username, একাধিক skill, profile photo (সবাই দেখতে পায়), গোপন WhatsApp নম্বর। Institute type করলে ৯৮টা university/college suggestion, department-এ Others লিখে নিজেরটা, batch নিজে type।</li>
       <li><b>Dashboard:</b> hero বৃত্তে নিজের আর সেরা সদস্যের rating, সদস্য/কমিউনিটি/সোয়াপ/গড় রেটিং সংখ্যা, ranking, নাম/@username search।</li>
@@ -108,9 +109,10 @@ a{color:#00796b;font-weight:700}
 
   <section class="card">
     <h2>Demo account ও Test steps</h2>
-    <p>প্রথমবার <b>Sign up</b> tab থেকে account খুলতে হয়; পরে <b>Log in</b> tab-এ mobile number বা @username + password দিলেই profile ফিরে আসে। উদাহরণ: Student Profile → নাম <code>Demo User</code>, প্রতিষ্ঠান Southeast University, বিভাগ CSE, ব্যাচ 2024, ID <code>2024001</code>, যেকোনো password → Create Profile-এ username <code>demo.user</code>, skill Photography, WhatsApp <code>01700000000</code>। নমুনা সদস্য ১০ জন, সব জায়গায় নমুনা/Sample লেবেল।</p>
+    <p><b>সবচেয়ে সহজ:</b> ভাষা বেছে Log in পর্দায় <b>"অতিথি হিসেবে ঢুকো / Continue as Guest"</b> button চাপলেই নমুনা Student profile (২০ credit) দিয়ে সরাসরি app-এ ঢোকা যাবে — কোনো sign-up, password বা personal তথ্য লাগবে না। Guest profile শুধু ওই device-এ থাকে, cloud-এ save হয় না।</p>
+    <p>নিজের account চাইলে প্রথমবার <b>Sign up</b> tab থেকে account খুলতে হয়; পরে <b>Log in</b> tab-এ mobile number বা @username + password দিলেই profile ফিরে আসে। উদাহরণ: Student Profile → নাম <code>Demo User</code>, প্রতিষ্ঠান Southeast University, বিভাগ CSE, ব্যাচ 2024, ID <code>2024001</code>, যেকোনো password → Create Profile-এ username <code>demo.user</code>, skill Photography, WhatsApp <code>01700000000</code>। নমুনা সদস্য ১০ জন, সব জায়গায় নমুনা/Sample লেবেল।</p>
     <ol>
-      <li>ভাষা বাছো → Sign up → profile তৈরি (৫ credit free)</li>
+      <li>ভাষা বাছো → <b>অতিথি হিসেবে ঢুকো / Continue as Guest</b> (login ছাড়া, ২০ credit) — অথবা Sign up → profile তৈরি (৫ credit free)</li>
       <li>Logout → mobile number + password দিয়ে Log in</li>
       <li>Dashboard-এ @username search করে ranking অবস্থান দেখো</li>
       <li>Feed-এ post করো, Refresh দিয়ে শেষ post উপরে দেখো</li>
@@ -128,7 +130,7 @@ a{color:#00796b;font-weight:700}
     <h2>Technology ও Setup</h2>
     <div class="grid">
       <div class="mini"><b>Frontend</b><br>Plain HTML, CSS, JavaScript — কোনো framework নয়। ফাইল: index.html, style.css, script.js, docs.html।</div>
-      <div class="mini"><b>Database</b><br>Firebase Firestore — profile/post/swap/notification/rating অন্য phone-এও দেখা যায়, ১৫ সেকেন্ডে auto-refresh।</div>
+      <div class="mini"><b>Database</b><br>Firebase Firestore — profile/post/swap/notification/rating অন্য phone-এও দেখা যায়, ২ মিনিটে auto-refresh।</div>
       <div class="mini"><b>Hosting</b><br>GitHub Pages। কোনো install লাগবে না — live link খুললেই চলবে। নিজে চালাতে repo-র index.html browser-এ খোলো।</div>
     </div>
   </section>
