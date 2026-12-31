@@ -376,8 +376,13 @@ function partnerChatDelta(username, meta, delta, kind, textBn, textEn) {
 function ratingPrice(rating) { var r = Math.round(rating || 3); return r >= 5 ? 4 : r === 4 ? 3 : 2; }
 function chatPrices(username, meta) {
   var partner = memberByUsername(username) || {};
-  return { mine: ratingPrice(partner.rating), partners: ratingPrice(state.me.rating) };
+  /* আমার দামও আসল গড় rating থেকে — পুরনো state.me.rating দিয়ে নয়,
+     নাহলে star অনুযায়ী দাম ভুল হয়ে session আটকে যেতে পারে। */
+  var me = memberByUsername(state.me.username) || state.me;
+  return { mine: ratingPrice(partner.rating), partners: ratingPrice(me.rating) };
 }
+/* Cache save ব্যর্থ হলেও session আটকাবে না। */
+function saveCloudCacheSafe() { try { if (typeof saveCloudCache === "function") saveCloudCache(); } catch (e) {} }
 function payChatSession(username, meta, whyBn, whyEn) {
   var iLearn = meta.learn === "me" || meta.learn === "both";
   var partnerLearns = meta.learn === "partner" || meta.learn === "both";
@@ -413,16 +418,16 @@ function settleTeacherEarn(username) {
   }
   if (iLearn) {
     var earnPartner = (meta.myPrice || 3) / 2; partnerChatDelta(username, meta, earnPartner, "earn",
-      "সেশন শেষ · তুমি শেখিয়েছো, ৫০% হিসেবে ১.৫ ক্রেডিট পেয়েছো (প্ল্যাটফর্ম ১.৫)",
-      "Session ended · you taught, earned 1.5 credits as 50% (platform 1.5)");
+      "সেশন শেষ · তুমি শেখিয়েছো, ৫০% হিসেবে " + earnPartner + " ক্রেডিট পেয়েছো (প্ল্যাটফর্ম " + earnPartner + ")",
+      "Session ended · you taught, earned " + earnPartner + " credits as 50% (platform " + earnPartner + ")");
     if (meta.learn === "me") {
-      chatLedger(username, 0, "সেশন শেষ · ও শেখিয়েছে বলে ও ১.৫ পেয়েছে, প্ল্যাটফর্ম ১.৫ রেখেছে",
-        "Session ended · partner taught and earned 1.5, platform kept 1.5");
+      chatLedger(username, 0, "সেশন শেষ · ও শেখিয়েছে বলে ও " + bnNum(earnPartner) + " পেয়েছে, প্ল্যাটফর্ম " + bnNum(earnPartner) + " রেখেছে",
+        "Session ended · partner taught and earned " + earnPartner + ", platform kept " + earnPartner);
     }
   }
 }
 /* Chat session শুরু: এই মুহূর্তেই credit কাটে, match/accept-এ নয়। */
-function chatStart(username, extra) {
+function chatStart(username, extra, skipPartnerCreditCheck) {
   var meta = chatMetaFor(username);
   if (!chatAccepted(username)) {
     toast(state.lang === "bn" ? "আগে আগ্রহী পাঠাও — ও গ্রহণ করলেই চ্যাট খুলবে"
@@ -458,9 +463,33 @@ function chatStart(username, extra) {
     toast(state.lang === "bn" ? "ক্রেডিট কম — শিখতে " + bnNum(price.mine) + " ক্রেডিট লাগবে, ওয়ালেট থেকে কেনো" : "Not enough credits — learning needs " + price.mine + ", buy some in Wallet");
     showPage("wallet"); return;
   }
-  if (partnerLearns && partner && partner.credits < price.partners) {
-    toast(state.lang === "bn" ? "ওর ক্রেডিট কম — ও শিখলে ওর ৩ ক্রেডিট লাগবে"
-      : "Partner has too few credits — learning costs them 3");
+  /* Partner-এর credit পুরনো cache থেকে পড়ে session আটকানো যাবে না:
+     cache-এ কম দেখালে আগে cloud থেকে ওর আসল balance fresh এনে
+     আবার যাচাই হয়। Fresh আনতে না পারলেও পুরনো সংখ্যা দিয়ে
+     আটকানো হয় না — আসল কাটা ওর নিজের device-এই হিসাব হয়। */
+  if (partnerLearns && partner && !skipPartnerCreditCheck &&
+      Number(partner.credits || 0) < price.partners) {
+    var lowToast = function (have) {
+      toast(state.lang === "bn"
+        ? "ওর ক্রেডিট কম — ওর আছে " + bnNum(have) + ", শিখতে লাগবে " + bnNum(price.partners) + " ক্রেডিট"
+        : "Partner has too few credits — they have " + have + ", learning costs them " + price.partners);
+    };
+    if (partner.sample || state.me.demo || !db) { lowToast(Number(partner.credits || 0)); return; }
+    var fetchFresh;
+    try { fetchFresh = db.collection("profiles").doc(username).get(); }
+    catch (e) { chatStart(username, extra, true); return; }
+    fetchFresh.then(function (snap) {
+      var fresh = snap && snap.exists ? snap.data() : null;
+      if (fresh) {
+        delete fresh.passHash; fresh.id = "r-" + username;
+        var idx = state.remoteProfiles.findIndex(function (x) { return x.username === username; });
+        if (idx >= 0) state.remoteProfiles[idx] = Object.assign({}, state.remoteProfiles[idx], fresh);
+        else state.remoteProfiles.push(fresh);
+        saveCloudCacheSafe();
+        if (Number(fresh.credits || 0) < price.partners) { lowToast(Number(fresh.credits || 0)); return; }
+      }
+      chatStart(username, extra, true); // fresh balance ঠিক আছে — session শুরু
+    }, function () { chatStart(username, extra, true); }); // পুরনো cache দিয়ে আটকানো নয়
     return;
   }
   if (partner && !partner.sample && !state.me.demo && !db) {
@@ -478,12 +507,12 @@ function chatStart(username, extra) {
     meta.waitUntil = 0; meta.status = "running"; meta.updatedAt = Date.now();
     save(); saveProfileToCloud(state.me); publishChatSession(username); renderAll(); ensureChatTimer();
     toast(state.lang === "bn"
-      ? (meta.learn === "partner" ? "চ্যাট শুরু — ওর ৩ ক্রেডিট কেটেছে, তুমি সেশন শেষে ১.৫ পাবে, প্ল্যাটফর্ম ১.৫"
-        : meta.learn === "both" ? "চ্যাট শুরু — দুজনেরই ৩ করে কেটেছে, সেশন শেষে ১.৫ করে ফেরত"
-        : "চ্যাট শুরু — তোমার ৩ ক্রেডিট কেটেছে, ও সেশন শেষে ১.৫ পাবে, প্ল্যাটফর্ম ১.৫")
-      : (meta.learn === "partner" ? "Chat started — partner paid 3, you earn 1.5 at session end, platform 1.5"
-        : meta.learn === "both" ? "Chat started — both paid 3, both get 1.5 back at session end"
-        : "Chat started — you paid 3, partner earns 1.5 at session end, platform 1.5"));
+      ? (meta.learn === "partner" ? "চ্যাট শুরু — ওর " + bnNum(price.partners) + " ক্রেডিট কেটেছে, তুমি সেশন শেষে " + bnNum(price.partners / 2) + " পাবে, প্ল্যাটফর্ম " + bnNum(price.partners / 2)
+        : meta.learn === "both" ? "চ্যাট শুরু — আমার " + bnNum(price.mine) + ", ওর " + bnNum(price.partners) + " ক্রেডিট কেটেছে, সেশন শেষে অর্ধেক করে ফেরত"
+        : "চ্যাট শুরু — তোমার " + bnNum(price.mine) + " ক্রেডিট কেটেছে, ও সেশন শেষে " + bnNum(price.mine / 2) + " পাবে, প্ল্যাটফর্ম " + bnNum(price.mine / 2))
+      : (meta.learn === "partner" ? "Chat started — partner paid " + price.partners + ", you earn " + (price.partners / 2) + " at session end, platform " + (price.partners / 2)
+        : meta.learn === "both" ? "Chat started — I paid " + price.mine + ", partner paid " + price.partners + ", both get half back at session end"
+        : "Chat started — you paid " + price.mine + ", partner earns " + (price.mine / 2) + " at session end, platform " + (price.mine / 2)));
   }
   /* আসল partner: cloud-এ একটাই session দখল করা হয়, যাতে দুই phone থেকে
      একই সঙ্গে দুটো session/দুবার কাটা না হয়। */
