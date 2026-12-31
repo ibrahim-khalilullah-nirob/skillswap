@@ -94,13 +94,34 @@ function loadFromCloud(force) {
   }).catch(function () { restoreCloudCache(); if (state.me) renderAll(); }).then(finish, finish);
 }
 
+/* ---------- Active status: আমি app-এ আছি তা জানানো ----------
+   Quota বাঁচাতে প্রতি ২ মিনিটে মাত্র একটা ছোট write (শুধু lastSeen),
+   tab লুকানো থাকলে লেখা হয় না — ৫ মিনিট পার হলেই Active নাই দেখাবে।
+   Guest/নমুনা profile cloud-এ যায় না। */
+function pingPresence() {
+  if (!db || !state.me || state.me.demo || document.hidden) return;
+  state.me.lastSeen = Date.now();
+  db.collection("profiles").doc(state.me.username)
+    .set({ lastSeen: state.me.lastSeen }, { merge: true }).catch(function () {});
+}
+/* Logout-এর সময় সঙ্গে সঙ্গে Active নাই করে দেওয়া। */
+function markOffline() {
+  if (!db || !state.me || state.me.demo) return;
+  db.collection("profiles").doc(state.me.username)
+    .set({ lastSeen: 0 }, { merge: true }).catch(function () {});
+}
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden && state.me) { pingPresence(); renderAll(); }
+});
+
 /* ---------- App-এ ঢোকা ও page বদলানো ---------- */
 function enterApp() {
   showScreen("app");
   state.history = ["dashboard"]; state.histIdx = 0;
   showPage("dashboard", true);
   loadFromCloud();
-  if (!state.pollTimer) state.pollTimer = setInterval(function () { loadFromCloud(); }, 120000) // ২ মিনিটে একবার;
+  pingPresence(); // ঢুকলেই আমি সক্রিয়
+  if (!state.pollTimer) state.pollTimer = setInterval(function () { loadFromCloud(); pingPresence(); }, 120000) // ২ মিনিটে একবার;
 }
 /* এক page থেকে আরেক page-এ যাওয়া, পেছনে ফেরার ইতিহাসসহ। */
 function showPage(page, skipHistory) {
@@ -149,7 +170,7 @@ function memberRow(m, rank) {
     (rank ? '<div class="rank-num">#' + bnNum(rank) + "</div>" : "") +
     avatarHtml(m) +
     '<div class="grow"><div class="name-line">' + esc(m.name) + ' <span class="username">@' + esc(m.username) + "</span>" + sampleBadge + typeBadge + youBadge + "</div>" +
-    '<div class="muted">' + memberMeta(m) + "</div>" +
+    '<div class="muted">' + memberMeta(m) + " · " + presenceLabel(m) + "</div>" +
     '<div class="chips">' + (m.skills || []).map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div></div>" +
     '<div style="text-align:right"><div class="stars">' + ratingLabel(m) + '</div>' +
     '<div class="muted">' + (state.lang === "bn" ? "গড় রেটিং" : "Avg rating") + "</div>" +
@@ -856,7 +877,7 @@ function openProfile(id) {
     '<div style="text-align:center">' + avatarHtml(m, "big-avatar") +
     "<h3>" + esc(m.name) + (m.sample ? ' <span class="badge sample">' + (state.lang === "bn" ? "নমুনা" : "Sample") + "</span>" : "") + "</h3>" +
     '<div class="muted">@' + esc(m.username) + " · " + (m.type === "general" ? (state.lang === "bn" ? "সাধারণ" : "General") : (state.lang === "bn" ? "শিক্ষার্থী" : "Student")) + "</div>" +
-    '<div class="muted">' + memberMeta(m) + "</div></div>" +
+    '<div class="muted">' + memberMeta(m) + '</div><div>' + presenceLabel(m) + "</div></div>" +
     '<div class="stat-row">' +
     '<div class="stat"><b>' + ratingLabel(m) + "</b>" + (state.lang === "bn" ? "গড় রেটিং" : "Avg rating") + "</div>" +
     '<div class="stat"><b>#' + bnNum(rank) + "</b>Ranking</div>" +

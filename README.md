@@ -19,7 +19,7 @@ SkillSwap is a skill-exchange platform for Bangladesh. Match/accept deducts noth
 - **Guest mode — no login needed:** on the Log in screen, the big yellow "Continue as Guest" button opens the app instantly, free to use without logging in, with a labelled sample Student profile (20 credits), so judges can use every feature without a personal sign-up. The guest profile stays on that device only
 - Sign up once with full details, then log in from any phone with mobile number or @username + password; password eye toggle; forgot password (sample flow)
 - Mobile OTP login option (sample code shown on screen)
-- Unique @username, multiple skills (dropdown + Others), profile photo everyone can see; talking happens in the in-app chat box, no number needed
+- Unique @username, multiple skills (dropdown + Others), profile photo everyone can see; talking happens in the in-app chat box, no number needed; Active status like Messenger — green dot + Active when inside the app, Not active otherwise (presence written once every 2 minutes to save quota)
 - Institute typed with 98 university/college suggestions (or type your own); department dropdown with Others to type your own (SSC/HSC included); batch typed freely
 - Edit Profile from My Profile — the button says Update Profile when editing
 - 5 free credits on sign-up; referral code gives both sides +5

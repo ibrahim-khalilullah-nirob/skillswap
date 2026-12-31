@@ -181,7 +181,8 @@ function renderChat() {
       return '<button class="chat-row" onclick="openChat(\'' + esc(m.username) + '\')">' + avatarHtml(m) +
         '<span class="grow"><span class="name-line">' + esc(m.name) + ' <span class="username">@' + esc(m.username) + "</span>" +
         "</span>" +
-        '<span class="muted">' + esc(last && !containsPersonalContact(last.text) ? last.text : skillLabel((m.skills || [])[0] || "")) + "</span></span>" +
+        '<span class="muted">' + esc(last && !containsPersonalContact(last.text) ? last.text : skillLabel((m.skills || [])[0] || "")) + "</span>" +
+        presenceLabel(m) + "</span>" +
         (meta && meta.status === "running" ? '<span class="badge">● ' + (bn ? "চলছে" : "Live") + "</span>" : "") +
         '<span class="chat-open">' + (bn ? "চ্যাট খোলো" : "Open chat") + " ›</span></button>";
     }).join("");
@@ -261,7 +262,7 @@ function renderChat() {
     (bn ? "সব চ্যাট-এ ফেরো" : "Back to all chats") + '">‹</button>' + avatarHtml(partner) +
     '<div class="grow"><div class="name-line">' + esc(partner.name) + ' <span class="username">@' + esc(partner.username) + "</span>" +
     "</div>" +
-    '<div class="muted">' + esc(skillLabel((partner.skills || [])[0] || "")) + "</div></div></div>" +
+    '<div class="muted">' + esc(skillLabel((partner.skills || [])[0] || "")) + " · " + presenceLabel(partner) + "</div></div></div>" +
     '<div class="chat-meter"><span>⏱ <b id="chatMins">' + bnNum(meta.minsLeft) + "</b> " + (bn ? "মিনিট বাকি" : "minutes left") + "</span>" +
     '<span>🪙 <b id="chatCredit">' + (meta.premium ? "∞" : bnNum(meta.creditLeft)) + "</b> " + (bn ? "ক্রেডিট" : "credit") + " " + (meta.premium ? (bn ? "প্রিমিয়াম (নমুনা)" : "Premium (sample)") : (bn ? "বাকি" : "left")) + "</span>" +
     '<span>' + (bn ? "আমার জমা" : "My balance") + ': <b id="chatBalance">' + bnNum(state.me.credits) + "</b></span></div>" +

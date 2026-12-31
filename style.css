@@ -1017,3 +1017,13 @@ body{font-size:15.5px;line-height:1.55}
 @media(max-width:560px){
   html[data-layout] .topnav button{font-size:clamp(.58rem,2.75vw,.68rem);letter-spacing:-.02em;min-width:0;overflow:hidden}
 }
+
+/* Active status: ছবির কোণে সবুজ dot (সক্রিয়) / ধূসর dot (সক্রিয় নাই) */
+.avatar-wrap{position:relative;display:inline-flex;flex:none;line-height:0}
+.presence-dot{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;
+  background:#b6c2cc;border:2.5px solid var(--card,#fff);box-sizing:border-box}
+.presence-dot.on{background:#22c55e}
+.avatar-wrap:has(.big-avatar) .presence-dot{width:18px;height:18px;right:2px;bottom:2px}
+.presence-txt{font-size:.82rem;font-weight:700;color:var(--muted,#7a8a94)}
+.presence-txt.on{color:#16a34a}
+.chat-row .presence-txt{display:block}

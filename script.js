@@ -121,6 +121,8 @@ function makeReferralCode() {
 }
 var SAMPLE_REFERRALS = ["SS-7K2PX9", "SS-4M8QRT", "SS-9BX3KD", "SS-2F6WZN", "SS-8H5JPL"];
 SAMPLES.forEach(function (m, i) { m.referral = SAMPLE_REFERRALS[i]; m.photo = ""; });
+/* নমুনা সদস্যদের Active status-ও নমুনা: কয়েকজন সক্রিয়, বাকিরা নয়। */
+SAMPLES[0].lastSeen = Date.now(); SAMPLES[1].lastSeen = Date.now();
 
 var SAMPLE_POSTS = [
   { id: "p1", authorId: "s2", type: "teach", skill: "English Speaking", text: "প্রতিদিন সন্ধ্যায় ১ ঘণ্টা ইংরেজি বলা অনুশীলন করাতে পারি।", textEn: "I can run 1 hour of English speaking practice every evening.", time: Date.now() - 3600e3 * 5, sample: true },
@@ -226,11 +228,30 @@ function toast(msg) {
   var el = $("toast"); el.textContent = msg; el.classList.remove("hidden");
   clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.add("hidden"); }, 3200);
 }
-/* Profile ছবি, না থাকলে নামের প্রথম অক্ষর। */
+/* Active status (Messenger-এর মতো): app-এ থাকলে সবুজ dot।
+   হিসাবটা lastSeen দিয়ে — প্রতি ২ মিনিটে একবার cloud-এ সময় লেখা হয়,
+   ৫ মিনিটের ভিতরে থাকলেই সক্রিয় ধরা হয় (quota বাঁচাতে ঘন ঘন নয়)। */
+var ACTIVE_WINDOW = 5 * 60 * 1000;
+function isActive(m) {
+  if (!m) return false;
+  if (state.me && m.username === state.me.username) return !document.hidden;
+  return !!(m.lastSeen && Date.now() - m.lastSeen < ACTIVE_WINDOW);
+}
+/* সক্রিয় আছে / সক্রিয় নাই লেখা, ভাষা অনুযায়ী। */
+function presenceLabel(m) {
+  var on = isActive(m);
+  return '<span class="presence-txt' + (on ? " on" : "") + '">' +
+    (state.lang === "bn" ? (on ? "সক্রিয় আছে" : "সক্রিয় নাই") : (on ? "Active" : "Not active")) + "</span>";
+}
+/* Profile ছবি, না থাকলে নামের প্রথম অক্ষর। ছবির কোণে Active dot। */
 function avatarHtml(m, cls) {
-  if (m.photo) return '<img class="avatar ' + (cls || "") + '" src="' + esc(m.photo) + '" alt="">';
-  var initials = esc((m.name || "?").trim().charAt(0));
-  return '<span class="avatar ' + (cls || "") + '" style="display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-weight:800;font-size:1.2rem">' + initials + "</span>";
+  var inner = m.photo
+    ? '<img class="avatar ' + (cls || "") + '" src="' + esc(m.photo) + '" alt="">'
+    : '<span class="avatar ' + (cls || "") + '" style="display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-weight:800;font-size:1.2rem">' + esc((m.name || "?").trim().charAt(0)) + "</span>";
+  return '<span class="avatar-wrap">' + inner +
+    '<span class="presence-dot' + (isActive(m) ? " on" : "") + '" title="' +
+    (state.lang === "bn" ? (isActive(m) ? "সক্রিয় আছে" : "সক্রিয় নাই") : (isActive(m) ? "Active" : "Not active")) +
+    '"></span></span>';
 }
 /* Credit নিয়ম (দলের সিদ্ধান্ত): match/accept-এ credit কাটে না।
    Chat শুরু হলেই যে শিখবে তার ৩ credit কাটে (১ ঘণ্টা), শেখালে কাটে না,
@@ -788,6 +809,7 @@ function enterDemo() {
 }
 /* Logout করে login পর্দায় ফেরা। */
 function logout() {
+  if (typeof markOffline === "function") markOffline(); // বের হলেই Active নাই দেখাবে
   if (state.me && state.me.demo && state._realData) { // demo শেষে আসল local data ফিরিয়ে দাও
     state.myPosts = state._realData.myPosts; state.sessions = state._realData.sessions; state.chats = state._realData.chats || {}; state.chatMeta = state._realData.chatMeta || {};
     state.ledger = state._realData.ledger; state.overrides = state._realData.overrides;
