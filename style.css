@@ -933,6 +933,8 @@ html[data-scheme="dark"] .student-price{background:#123324;color:#7fe3ab}
 .chat-meter{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .chat-meter span{background:var(--soft,#eef7f4);border-radius:999px;padding:7px 13px;font-weight:700}
 .chat-learn{margin:8px 0}
+.chat-learn .seg-btn:disabled{opacity:.55;cursor:not-allowed}
+.chat-learn .seg-btn.active:disabled{opacity:1}
 .chat-msgs{max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px;
   background:var(--soft,#f4faf8);border:1.5px solid var(--border);border-radius:16px;margin:10px 0}
 .chat-msg{max-width:78%;padding:10px 14px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--border);align-self:flex-start;word-break:break-word}
