@@ -62,6 +62,7 @@ function loadFromCloud(force) {
     var docs = snap.docs.map(function (d) { return d.data(); });
     state.remoteInterests = docs.filter(function (x) { return x.type === "interest"; });
     state.remoteRatings = docs.filter(function (x) { return x.type === "rating"; });
+    mergeRemoteChats(docs);
     applyAcceptedInterests();
     if (state.me) renderAll(); // rating/ranking/profile সব হালনাগাদ
   }).catch(function () { restoreCloudCache(); if (state.me) renderAll(); }).then(finish, finish);
@@ -77,7 +78,7 @@ function enterApp() {
 }
 function showPage(page, skipHistory) {
   state.page = page;
-  ["dashboard", "ranking", "feed", "post", "community", "members", "notifications", "sessions", "wallet", "profile"].forEach(function (p) {
+  ["dashboard", "ranking", "feed", "post", "community", "members", "notifications", "sessions", "chat", "wallet", "profile"].forEach(function (p) {
     $("page-" + p).classList.toggle("hidden", p !== page);
   });
   document.querySelectorAll("[data-nav]").forEach(function (b) {
@@ -100,7 +101,7 @@ function renderAll() {
   $("creditPill").innerHTML = '<span class="mini-coin">' + bnNum(state.me.credits) + '</span><span class="cc-word">' + t("creditsWord") + "</span>";
   $("loggedBadge").textContent = t("loggedIn") + " " + state.me.name + " (@" + state.me.username + ")";
   renderDashboard(); renderRanking(); renderFeed(); renderCommunity();
-  renderMembers(); renderNotifications(); renderSessions(); renderWallet(); renderMyProfile();
+  renderMembers(); renderNotifications(); renderSessions(); renderChat(); renderWallet(); renderMyProfile();
 }
 
 /* ---------- সদস্যের card/সারি ---------- */
@@ -335,14 +336,14 @@ function requestSwap(partnerId) {
   save(); saveProfileToCloud(state.me); saveSwapToCloud(session);
   closeProfile(); showPage("sessions");
   toast(state.lang === "bn"
-    ? "Swap নিশ্চিত! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + " — net −" + bnNum(netFor(cost)) + " credit, WhatsApp unlock"
-    : "Swap confirmed! Learning −" + cost + ", teaching +" + netFor(cost) + " — net −" + netFor(cost) + " credits, WhatsApp unlocked");
+    ? "Swap নিশ্চিত! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + " — net −" + bnNum(netFor(cost)) + " credit, chat box খুলেছে"
+    : "Swap confirmed! Learning −" + cost + ", teaching +" + netFor(cost) + " — net −" + netFor(cost) + " credits, chat box খুলেছেed");
 }
 
 
 /* ---------- আগ্রহ / Notification / Accept ----------
    নিয়ম: আগ্রহ পাঠালে credit কাটে না। মালিক profile দেখে accept করলেই
-   দুই পক্ষের net অর্ধেক credit কাটে (platform ৫০% রাখে), WhatsApp unlock হয়। */
+   দুই পক্ষের net অর্ধেক credit কাটে (platform ৫০% রাখে), chat box খুলেছে হয়। */
 function allInterests() {
   var seen = {}, out = [];
   state.interests.concat(state.remoteInterests).forEach(function (x) {
@@ -426,8 +427,8 @@ function sampleAccept(id) {
   state.ledger.unshift({ text: swapLedgerText(partner.name, cost), amount: -netFor(cost), time: Date.now() });
   save(); saveProfileToCloud(state.me); saveInterestToCloud(it); renderAll();
   toast(state.lang === "bn"
-    ? "🔔 " + partner.name + " (নমুনা) accept করেছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", WhatsApp unlock"
-    : "🔔 " + partner.name + " (Sample) accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", WhatsApp unlocked");
+    ? "🔔 " + partner.name + " (নমুনা) accept করেছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", chat box খুলেছে"
+    : "🔔 " + partner.name + " (Sample) accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", chat box খুলেছেed");
 }
 function acceptInterest(id) {
   var it = allInterests().filter(function (x) { return x.id === id; })[0];
@@ -459,8 +460,8 @@ function acceptInterest(id) {
   save(); saveProfileToCloud(state.me); saveInterestToCloud(it); renderAll();
   showPage("sessions");
   toast(state.lang === "bn"
-    ? "Swap accept হয়েছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", WhatsApp unlock"
-    : "Swap accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", WhatsApp unlocked");
+    ? "Swap accept হয়েছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", chat box খুলেছে"
+    : "Swap accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", chat box খুলেছেed");
 }
 function declineInterest(id) {
   var it = allInterests().filter(function (x) { return x.id === id; })[0];
@@ -496,8 +497,8 @@ function applyAcceptedInterests() {
     state.ledger.unshift({ text: swapLedgerText(partner.name, cost), amount: -netFor(cost), time: Date.now() });
     state.appliedInterests.push(it.id); changed = true;
     toast(state.lang === "bn"
-      ? "🔔 " + partner.name + " accept করেছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", WhatsApp unlock"
-      : "🔔 " + partner.name + " accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", WhatsApp unlocked");
+      ? "🔔 " + partner.name + " accept করেছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", chat box খুলেছে"
+      : "🔔 " + partner.name + " accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", chat box খুলেছেed");
   });
   if (changed) { save(); saveProfileToCloud(state.me); if (state.me) renderAll(); }
 }
@@ -547,9 +548,8 @@ function renderSessions() {
   $("sessionList").innerHTML = state.sessions.map(function (s) {
     var partner = memberById(s.partnerId) || memberByUsername(s.partnerUsername) ||
       { name: s.partnerName, username: s.partnerUsername, whatsapp: "", skills: [], photo: "" };
-    var wa = partner.whatsapp
-      ? '<a class="ghost-btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/88' + esc(partner.whatsapp) + '">💬 WhatsApp: ' + esc(partner.whatsapp) + "</a>"
-      : "";
+    var wa = '<button class="ghost-btn" onclick="openChat(\'' + esc(partner.username) + '\')">💬 ' +
+      (state.lang === "bn" ? "Chat box খোলো" : "Open chat box") + "</button>";
     var action = "";
     if (s.status === "active") {
       action = '<button class="primary-btn" onclick="finishSession(\'' + s.id + '\')">' +
@@ -628,9 +628,10 @@ function openProfile(id) {
     (history.length
       ? history.map(function (s) { return '<div class="ledger-item"><span>' + esc(skillLabel(s.skill)) + "</span><span>" + bnNum(s.cost) + " credit</span></div>"; }).join("")
       : '<p class="muted">' + (state.lang === "bn" ? "এখনো swap হয়নি।" : "No swaps yet.") + "</p>") +
-    (unlocked && m.whatsapp
-      ? '<p><a class="ghost-btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/88' + esc(m.whatsapp) + '">💬 WhatsApp: ' + esc(m.whatsapp) + "</a></p>"
-      : '<p class="locked">🔒 ' + (state.lang === "bn" ? "WhatsApp নম্বর swap নিশ্চিত হওয়ার পরেই দেখা যাবে" : "WhatsApp number unlocks after a confirmed swap") + "</p>") +
+    (state.me && id !== state.me.id
+      ? '<p><button class="ghost-btn" onclick="openChat(\'' + esc(m.username) + '\')">💬 ' +
+        (state.lang === "bn" ? "Chat box খোলো" : "Open chat box") + "</button></p>"
+      : "") +
     (state.me && id !== state.me.id
       ? '<div class="btn-row">' + interestButton(m, null, true) + "</div>" +
         '<p class="hint">' + (state.lang === "bn"
@@ -747,7 +748,7 @@ function renderMyProfile() {
     '<div class="toolbar"><input id="myReferral" readonly value="' + esc(me.referral) + '">' +
     '<button class="ghost-btn" onclick="copyReferral()">' + (bn ? "কপি করো" : "Copy") + "</button></div>" +
     '<p class="hint">' + (bn ? "বন্ধু এই কোড দিয়ে অ্যাকাউন্ট খুললে দুজনেই +৫ credit পাবে।" : "When a friend joins with this code, you both get +5 credits.") + "</p>" +
-    '<p class="muted">WhatsApp: ' + esc(me.whatsapp) + " 🔒 " + (bn ? "(swap-এর পরেই অন্যরা দেখবে)" : "(others see it only after a swap)") + "</p>" +
+    '<p class="muted">' + (bn ? "মোবাইল: " : "Mobile: ") + esc(me.mobile || me.whatsapp || "") + "</p>" +
     '<div class="toolbar"><button class="primary-btn" onclick="editProfile()">' + (bn ? "প্রোফাইল বদলাও" : "Edit Profile") + '</button>' +
     '<button class="ghost-btn" onclick="logout()">' + t("logout") + "</button></div></div>";
 }

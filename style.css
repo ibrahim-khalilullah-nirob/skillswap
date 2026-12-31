@@ -914,3 +914,29 @@ html[data-scheme="dark"] .student-price{background:#123324;color:#7fe3ab}
 .auth-divider{display:flex;align-items:center;gap:12px;margin:14px 0 4px;color:var(--muted);font-size:.86rem}
 .auth-divider::before,.auth-divider::after{content:"";flex:1;border-top:1.5px solid var(--border)}
 @media(max-width:560px){.demo-btn{min-height:56px;font-size:1rem;padding:14px 12px}}
+
+/* Chat box — profile অনুযায়ী তালিকা, direct chat, session meter */
+.chat-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card,#fff);
+  border:1.5px solid var(--border);border-radius:16px;padding:12px 14px;margin:8px 0;cursor:pointer;font:inherit;color:inherit}
+.chat-row:hover{border-color:var(--accent)}
+.chat-row .grow{flex:1;min-width:0;display:flex;flex-direction:column}
+.chat-row .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-open{font-weight:800;color:var(--accent);white-space:nowrap}
+.chat-head{display:flex;align-items:center;gap:12px;margin:18px 0 10px;padding-top:16px;border-top:1.5px solid var(--border)}
+.chat-head .grow{flex:1;min-width:0}
+.chat-meter{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chat-meter span{background:var(--soft,#eef7f4);border-radius:999px;padding:7px 13px;font-weight:700}
+.chat-learn{margin:8px 0}
+.chat-msgs{max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px;
+  background:var(--soft,#f4faf8);border:1.5px solid var(--border);border-radius:16px;margin:10px 0}
+.chat-msg{max-width:78%;padding:10px 14px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--border);align-self:flex-start;word-break:break-word}
+.chat-msg.mine{align-self:flex-end;background:var(--accent);color:#fff;border-color:transparent}
+.chat-form{display:flex;gap:8px}
+.chat-form input{flex:1;min-width:0;padding:13px 15px;border:1.5px solid var(--border);border-radius:14px;font:inherit;font-size:16px;background:var(--card,#fff);color:inherit}
+.chat-controls{margin-top:12px;flex-wrap:wrap}
+.chat-end{background:#fff7dd;border:1.5px solid #ffc531;border-radius:14px;padding:10px 12px;width:100%;font-size:.92rem}
+.chat-end .btn-row{gap:6px}
+.chat-end button{padding:8px 12px;font-size:.88rem;border-radius:10px;min-height:0}
+html[data-scheme="dark"] .chat-end{background:#33300f}
+.chat-end .btn-row{flex-wrap:wrap;margin-top:10px}
+@media(max-width:560px){.chat-msg{max-width:88%}.chat-controls button{width:100%}}

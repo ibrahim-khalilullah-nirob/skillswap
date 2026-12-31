@@ -1,0 +1,209 @@
+/* SkillSwap — তৃতীয় অংশ: Chat box (script2.js-এর পরেই load হয়) */
+/* ---------- Chat box (app-এর ভিতরে, WhatsApp নয়) ----------
+   নিয়ম: session ৬০ মিনিট, বাজেট ৩ credit, ২০ মিনিট কথা = ১ credit।
+   কথা বললেই কাটে; বিরতি (take a break) নিলে কাটে না, যেকোনো সময় off করা যায়।
+   যে শিখবে তার credit, দুজন শিখলে দুজনেরই। সময় শেষ হলে তিন option:
+   Use credit (আবার ৬০ মিনিট) / Wait 48 hours (তারপর ৩০ মিনিট) / Premium (নমুনা)।
+   নমুনা গতি: demo-তে ১ সেকেন্ড = ১ মিনিট, যাতে judges চোখে দেখতে পায়। */
+var CHAT_TICK_MS = 1000;
+function chatMetaFor(username) {
+  if (!state.chatMeta) state.chatMeta = {};
+  if (!state.chatMeta[username])
+    state.chatMeta[username] = { minsLeft: 60, creditLeft: 3, talked: 0, status: "idle", learn: "both", waitUntil: 0, premium: false };
+  return state.chatMeta[username];
+}
+function chatMsgs(username) {
+  if (!state.chats) state.chats = {};
+  if (!state.chats[username]) state.chats[username] = [];
+  return state.chats[username];
+}
+function openChat(username) {
+  closeProfile();
+  state.chatWith = username;
+  showPage("chat");
+  var box = $("chatBox");
+  if (box && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function renderChat() {
+  var list = $("chatList"), box = $("chatBox");
+  if (!list || !box || !state.me) return;
+  var bn = state.lang === "bn";
+  var partners = {};
+  state.sessions.forEach(function (s) { partners[s.partnerUsername] = true; });
+  var members = allMembers().filter(function (m) { return m.username !== state.me.username; })
+    .sort(function (a, b) { return (partners[b.username] ? 1 : 0) - (partners[a.username] ? 1 : 0); });
+  list.innerHTML = '<p class="hint">' + (bn
+    ? "Profile-এ click করলেই direct chat box খুলবে। Session: ৬০ মিনিট, ৩ credit — ২০ মিনিট কথা = ১ credit, বিরতিতে কাটবে না। (নমুনা গতি: ১ সেকেন্ড = ১ মিনিট)"
+    : "Tap a profile to open its chat box directly. Session: 60 minutes, 3 credits — 20 minutes of talking = 1 credit, breaks are free. (Sample speed: 1 second = 1 minute)") + "</p>" +
+    members.map(function (m) {
+      var meta = state.chatMeta && state.chatMeta[m.username];
+      var last = chatMsgs(m.username).slice(-1)[0];
+      return '<button class="chat-row" onclick="openChat(\'' + esc(m.username) + '\')">' + avatarHtml(m) +
+        '<span class="grow"><span class="name-line">' + esc(m.name) + ' <span class="username">@' + esc(m.username) + "</span>" +
+        (m.sample ? ' <span class="badge sample">' + (bn ? "নমুনা" : "Sample") + "</span>" : "") + "</span>" +
+        '<span class="muted">' + esc(last ? last.text : skillLabel((m.skills || [])[0] || "")) + "</span></span>" +
+        (meta && meta.status === "running" ? '<span class="badge">● ' + (bn ? "চলছে" : "Live") + "</span>" : "") +
+        '<span class="chat-open">' + (bn ? "চ্যাট খোলো" : "Open chat") + " ›</span></button>";
+    }).join("");
+  if (!state.chatWith) { box.innerHTML = ""; return; }
+  var partner = memberByUsername(state.chatWith) ||
+    { name: state.chatWith, username: state.chatWith, skills: [], photo: "", sample: false };
+  var meta = chatMetaFor(partner.username);
+  var inputVal = ($("chatInput") || {}).value || "";
+  var msgs = chatMsgs(partner.username);
+  var learnBtn = function (mode, label) {
+    return '<button class="seg-btn' + (meta.learn === mode ? " active" : "") + '" onclick="setChatLearn(\'' + partner.username + '\',\'' + mode + '\')">' + label + "</button>";
+  };
+  var controls = "";
+  if (meta.status === "running") {
+    controls = '<button class="ghost-btn" onclick="chatBreak(\'' + partner.username + '\')">⏸ ' + (bn ? "বিরতি নাও (credit কাটবে না)" : "Take a break (no credit deducted)") + "</button>" +
+      '<button class="ghost-btn" onclick="chatOff(\'' + partner.username + '\')">⏹ ' + (bn ? "বন্ধ করো" : "Turn off") + "</button>";
+  } else if (meta.status === "break") {
+    controls = '<button class="primary-btn" onclick="chatResume(\'' + partner.username + '\')">▶ ' + (bn ? "আবার শুরু করো" : "Resume") + "</button>" +
+      '<button class="ghost-btn" onclick="chatOff(\'' + partner.username + '\')">⏹ ' + (bn ? "বন্ধ করো" : "Turn off") + "</button>" +
+      '<p class="hint">' + (bn ? "বিরতিতে আছো — credit কাটছে না, বাকি credit বেঁচে আছে।" : "On a break — no credit is being deducted, your remaining credit is safe.") + "</p>";
+  } else if (meta.status === "wait") {
+    var hrs = Math.max(0, Math.ceil((meta.waitUntil - Date.now()) / 3600000));
+    controls = '<div class="chat-end"><b>' + (bn ? "অপেক্ষা চলছে" : "Waiting") + "</b>" +
+      '<p class="hint">' + (bn ? "আর " + bnNum(hrs) + " ঘণ্টা পর আবার ৩০ মিনিট কথা বলতে পারবে।" : "In " + hrs + " hours you can talk again for 30 minutes.") + "</p>" +
+      '<button class="ghost-btn" onclick="chatSkipWait(\'' + partner.username + '\')">' + (bn ? "নমুনা: ৪৮ ঘণ্টা পার করো → ৩০ মিনিট শুরু" : "Sample: skip 48 hours → start 30 minutes") + "</button></div>";
+  } else if (meta.status === "ended") {
+    controls = '<div class="chat-end"><b>' + (bn ? "সময় শেষ! এখন বাছো:" : "Time is up! Choose:") + "</b>" +
+      '<div class="btn-row">' +
+      '<button class="primary-btn" onclick="chatUseCredit(\'' + partner.username + '\')">🪙 ' + (bn ? "Use credit — ৩ credit, আবার ৬০ মিনিট" : "Use credit — 3 credits, 60 more minutes") + "</button>" +
+      '<button class="ghost-btn" onclick="chatWait(\'' + partner.username + '\')">⏳ ' + (bn ? "Wait 48 hours — তারপর ৩০ মিনিট" : "Wait 48 hours — then 30 minutes") + "</button>" +
+      '<button class="ghost-btn" onclick="chatPremium(\'' + partner.username + '\')">⭐ ' + (bn ? "Premium (নমুনা) — credit কাটবে না" : "Premium (sample) — no credit deducted") + "</button>" +
+      "</div></div>";
+  } else {
+    controls = '<button class="primary-btn" onclick="chatStart(\'' + partner.username + '\')">▶ ' +
+      (bn ? "Session শুরু করো (৬০ মিনিট · ৩ credit)" : "Start session (60 minutes · 3 credits)") + "</button>";
+  }
+  box.innerHTML =
+    '<div class="chat-head">' + avatarHtml(partner) +
+    '<div class="grow"><div class="name-line">' + esc(partner.name) + ' <span class="username">@' + esc(partner.username) + "</span>" +
+    (partner.sample ? ' <span class="badge sample">' + (bn ? "নমুনা" : "Sample") + "</span>" : "") + "</div>" +
+    '<div class="muted">' + esc(skillLabel((partner.skills || [])[0] || "")) + "</div></div></div>" +
+    '<div class="chat-meter"><span>⏱ <b id="chatMins">' + bnNum(meta.minsLeft) + "</b> " + (bn ? "মিনিট বাকি" : "minutes left") + "</span>" +
+    '<span>🪙 <b id="chatCredit">' + bnNum(meta.creditLeft) + "</b> credit " + (bn ? "বাকি" : "left") + "</span>" +
+    '<span>' + (bn ? "আমার balance" : "My balance") + ': <b id="chatBalance">' + bnNum(state.me.credits) + "</b></span></div>" +
+    '<div class="seg small-seg chat-learn">' +
+    learnBtn("me", bn ? "আমি শিখবো" : "I learn") +
+    learnBtn("both", bn ? "দুজনেই শিখবো" : "We both learn") +
+    learnBtn("partner", bn ? "আমি শেখাবো" : "I teach") + "</div>" +
+    '<p class="hint">' + (bn ? "যে শিখবে তার credit কাটবে, দুজন শিখলে দুজনেরই। ২০ মিনিট কথা = ১ credit।"
+      : "Whoever learns pays; if both learn, both pay. 20 minutes of talking = 1 credit.") + "</p>" +
+    '<div class="chat-msgs" id="chatMsgs">' + (msgs.length ? msgs.map(function (msg) {
+      return '<div class="chat-msg' + (msg.from === state.me.username ? " mine" : "") + '">' + esc(msg.text) + "</div>";
+    }).join("") : '<p class="muted">' + (bn ? "এখনো কোনো message নেই। Session শুরু করে কথা বলো।" : "No messages yet. Start the session and talk.") + "</p>") + "</div>" +
+    '<form class="chat-form" onsubmit="return sendChatMsg(event,\'' + partner.username + '\')">' +
+    '<input id="chatInput" placeholder="' + (bn ? "Message লেখো…" : "Write a message…") + '" autocomplete="off">' +
+    '<button class="primary-btn" type="submit">' + (bn ? "পাঠাও" : "Send") + "</button></form>" +
+    '<div class="btn-row chat-controls">' + controls + "</div>";
+  if (inputVal) $("chatInput").value = inputVal;
+  var msgsEl = $("chatMsgs"); if (msgsEl) msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+function setChatLearn(username, mode) { chatMetaFor(username).learn = mode; save(); renderChat(); }
+function chatStart(username) {
+  var meta = chatMetaFor(username);
+  meta.minsLeft = 60; meta.creditLeft = 3; meta.talked = 0; meta.premium = false; meta.status = "running";
+  save(); renderChat(); ensureChatTimer();
+  toast(state.lang === "bn" ? "Session শুরু — কথা বললেই credit কাটবে, বিরতিতে নয়" : "Session started — credit deducts only while talking, not on a break");
+}
+function chatBreak(username) { chatMetaFor(username).status = "break"; save(); renderChat(); }
+function chatResume(username) { chatMetaFor(username).status = "running"; save(); renderChat(); ensureChatTimer(); }
+function chatOff(username) { chatMetaFor(username).status = "idle"; save(); renderChat(); }
+function chatUseCredit(username) {
+  if (state.me.credits < 3) {
+    toast(state.lang === "bn" ? "Credit কম — ওয়ালেট থেকে credit কেনো" : "Not enough credits — buy some in Wallet");
+    showPage("wallet"); return;
+  }
+  chatStart(username);
+}
+function chatWait(username) {
+  var meta = chatMetaFor(username);
+  meta.status = "wait"; meta.waitUntil = Date.now() + 48 * 3600000;
+  save(); renderChat();
+  toast(state.lang === "bn" ? "৪৮ ঘণ্টা অপেক্ষা — তারপর আবার ৩০ মিনিট কথা বলতে পারবে" : "Wait 48 hours — then you can talk again for 30 minutes");
+}
+function chatSkipWait(username) { // নমুনা: demo-তে ৪৮ ঘণ্টা পার করে দেখানো
+  var meta = chatMetaFor(username);
+  meta.minsLeft = 30; meta.creditLeft = 2; meta.talked = 0; meta.premium = false; meta.status = "running";
+  save(); renderChat(); ensureChatTimer();
+}
+function chatPremium(username) {
+  var meta = chatMetaFor(username);
+  meta.minsLeft = 60; meta.talked = 0; meta.premium = true; meta.status = "running";
+  save(); renderChat(); ensureChatTimer();
+  toast(state.lang === "bn" ? "Premium (নমুনা) — এই session-এ credit কাটবে না" : "Premium (sample) — no credit deducted in this session");
+}
+function deductChatCredit(username, meta) {
+  var partner = memberByUsername(username);
+  if (meta.learn === "me" || meta.learn === "both") {
+    state.me.credits = Math.max(0, roundCredit(state.me.credits - 1));
+    state.ledger.unshift({ text: (state.lang === "bn" ? "Chat session — " : "Chat session — ") + (partner ? partner.name : username) + (state.lang === "bn" ? " · ২০ মিনিট কথা" : " · 20 minutes talking"), amount: -1, time: Date.now() });
+  }
+  if ((meta.learn === "partner" || meta.learn === "both") && partner && partner.sample) {
+    var o = state.overrides[partner.id] || {};
+    o.credits = Math.max(0, roundCredit((o.credits != null ? o.credits : partner.credits) - 1));
+    state.overrides[partner.id] = o;
+  }
+}
+function ensureChatTimer() {
+  if (state.chatTimer) return;
+  state.chatTimer = setInterval(function () {
+    if (!state.me || !state.chatMeta) return;
+    var changed = false, ended = false;
+    Object.keys(state.chatMeta).forEach(function (username) {
+      var meta = state.chatMeta[username];
+      if (meta.status !== "running") return;
+      meta.minsLeft -= 1; meta.talked += 1; changed = true;
+      if (!meta.premium && meta.talked % 20 === 0 && meta.creditLeft > 0) {
+        meta.creditLeft -= 1;
+        deductChatCredit(username, meta);
+      }
+      if (meta.minsLeft <= 0 || (!meta.premium && meta.creditLeft <= 0)) {
+        meta.minsLeft = Math.max(0, meta.minsLeft);
+        meta.status = "ended"; ended = true;
+      }
+    });
+    if (!changed) return;
+    save(); saveProfileToCloud(state.me);
+    if (ended) { renderAll(); return; }
+    // শুধু সংখ্যা বদলায়, পুরো পর্দা নয় — যাতে ঝাপসা/কাঁপা না হয়
+    if (state.page === "chat" && state.chatWith && state.chatMeta[state.chatWith]) {
+      var meta = state.chatMeta[state.chatWith];
+      if ($("chatMins")) $("chatMins").textContent = bnNum(meta.minsLeft);
+      if ($("chatCredit")) $("chatCredit").textContent = bnNum(meta.creditLeft);
+      if ($("chatBalance")) $("chatBalance").textContent = bnNum(state.me.credits);
+    }
+    $("creditPill").innerHTML = '<span class="mini-coin">' + bnNum(state.me.credits) + '</span><span class="cc-word">' + t("creditsWord") + "</span>";
+  }, CHAT_TICK_MS);
+}
+function sendChatMsg(ev, username) {
+  ev.preventDefault();
+  var text = $("chatInput").value.trim();
+  if (!text) return false;
+  var msg = { id: "chat-" + Date.now(), type: "chatmsg", from: state.me.username, to: username, text: text, time: Date.now() };
+  chatMsgs(username).push(msg);
+  save(); saveSwapToCloud(msg); renderChat();
+  var partner = memberByUsername(username);
+  if (partner && partner.sample) setTimeout(function () {
+    chatMsgs(username).push({ id: "chat-r" + Date.now(), type: "chatmsg", from: username, to: state.me.username,
+      text: state.lang === "bn" ? "ঠিক আছে, শুরু করি! (নমুনা উত্তর)" : "Okay, let us start! (sample reply)", time: Date.now() });
+    save(); if (state.page === "chat") renderChat();
+  }, 1200);
+  return false;
+}
+function mergeRemoteChats(docs) {
+  if (!state.me) return;
+  docs.filter(function (x) { return x.type === "chatmsg"; }).forEach(function (msg) {
+    var other = msg.from === state.me.username ? msg.to : msg.to === state.me.username ? msg.from : "";
+    if (!other) return;
+    var arr = chatMsgs(other);
+    if (!arr.some(function (m) { return m.id === msg.id; })) arr.push(msg);
+  });
+  Object.keys(state.chats || {}).forEach(function (k) {
+    state.chats[k].sort(function (a, b) { return a.time - b.time; });
+  });
+}
+

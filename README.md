@@ -19,7 +19,7 @@ SkillSwap is a skill-exchange platform for Bangladesh. Learners spend credits, t
 - **Guest mode — no login needed:** on the Log in screen, the big yellow "Continue as Guest" button opens the app instantly, free to use without logging in, with a labelled sample Student profile (20 credits), so judges can use every feature without a personal sign-up. The guest profile stays on that device only
 - Sign up once with full details, then log in from any phone with mobile number or @username + password; password eye toggle; forgot password (sample flow)
 - Mobile OTP login option (sample code shown on screen)
-- Unique @username, multiple skills (dropdown + Others), profile photo everyone can see, secret WhatsApp number
+- Unique @username, multiple skills (dropdown + Others), profile photo everyone can see; talking happens in the in-app chat box, no number needed
 - Institute typed with 98 university/college suggestions (or type your own); department dropdown with Others to type your own (SSC/HSC included); batch typed freely
 - Edit Profile from My Profile — the button says Update Profile when editing
 - 5 free credits on sign-up; referral code gives both sides +5
@@ -27,9 +27,10 @@ SkillSwap is a skill-exchange platform for Bangladesh. Learners spend credits, t
 - Ranking by average rating, skill-wise ranking, 3/4/5-star filter, "New" badge for unrated users
 - Feed with three post types (want to swap / want to learn / want to teach), refresh puts newest on top
 - Skill communities with real cover photos (no emoji badge); posts inside a community also appear in the Feed
-- Interest → notification → profile view → accept: credits are deducted only on accept, then WhatsApp unlocks
+- Interest → notification → profile view → accept: credits are deducted only on accept, then the chat box opens
 - Swap pricing by rating (3★=2, 4★=3, 5★=4 credits). The teacher's credits increase, the learner's decrease. In a swap both teach each other at the same time — I teach you one skill, you teach me another — and the app connected the two of us, so for making this connection the platform keeps 50% in between. Example: at 3★ the price is 2 credits; each side nets −1 (learning −2, teaching +1) and the platform earns 2. Full breakdown in the ledger
 - After a swap finishes, you can swap with the same person again
+- **Chat box inside the app:** separate Chat page with a profile-wise chat list; tapping a profile opens its chat box directly. A session is 60 minutes with a 3-credit budget — credit is deducted by talking time (20 minutes = 1 credit), taking a break deducts nothing, and it can be turned off anytime. Whoever learns pays; if both learn, both pay. When time ends: **Use credit** (3 credits, 60 more minutes) / **Wait 48 hours** (then 30 more minutes) / **Premium** (sample, no credit deducted). Sample speed in the demo: 1 second = 1 minute
 - Secret ratings — only the average is visible, never who gave how many stars
 - Wallet with credit packs, bKash/Nagad send-money steps + TrxID, card option (sample payment, labelled), ledger. **Student Profiles get a special student price — 20% off** credit packs; General Profiles pay the normal price
 - The price of credits is not decided yet — wallet packs are assumed samples for now; the real price will be decided later
@@ -47,8 +48,9 @@ Files: `index.html`, `style.css`, `script.js`, `docs.html` — plain HTML/CSS/JS
 2. Log out → log in again with mobile number + password
 3. Search a @username on the Dashboard and see the rank position
 4. Post in the Feed → Refresh → newest post on top
-5. Tap Interested on a post → no credit deducted → accept on the other side → credit deducted, WhatsApp unlocked
-6. Finish the session → give a secret rating → average changes on profile/ranking
+5. Tap Interested on a post → no credit deducted → accept on the other side → credit deducted, chat box opened
+6. Chat page → tap a profile → chat box opens directly → start session, take a break (no credit deducted), at time-up choose Use credit / Wait 48 hours / Premium
+7. Finish the session → give a secret rating → average changes on profile/ranking
 7. Send Interested to the same person again
 8. Post inside a community → it also appears in the Feed
 9. Buy credits in the Wallet (sample) → balance and ledger update
