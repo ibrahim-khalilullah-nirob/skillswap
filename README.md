@@ -27,6 +27,7 @@ SkillSwap is a skill-exchange platform for Bangladesh. Match/accept deducts noth
 - Ranking by average rating, skill-wise ranking, 3/4/5-star filter, "New" badge for unrated users
 - Feed with three post types (want to swap / want to learn / want to teach), refresh puts newest on top
 - Skill communities with real cover photos (no emoji badge); posts inside a community also appear in the Feed
+- Feed: scroll through every post with full details (who, which skill, why, who learns/teaches), select the post you like and send interest
 - Three post types: **Want to learn / Want to teach / Want to swap**. From a post, who learns/teaches is automatic in the chat box — no select option. From a profile, you select I want to learn / I want to teach / We both exchange when sending the interest, with the skill and full reason/details, then it is sent
 - Interest with full details (why, what they will learn/teach) → notification → understand and accept: match/accept deducts nothing, the chat box opens directly; credit is deducted only when the chat starts
 - Credit split at chat start only (never on match/accept, never twice): learner pays 3 credits for 1 hour, teacher earns 50% (1.5), platform keeps 50% (1.5). If both learn, both pay 3 and get 1.5 back — net −1.5 each, platform 3. Every line is in the ledger

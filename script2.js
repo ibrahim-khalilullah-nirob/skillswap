@@ -250,7 +250,17 @@ function postCard(p) {
     '<div><div class="name-line">' + esc(author.name) + ' <span class="username">@' + esc(author.username) + "</span>" + sampleBadge + "</div>" +
     '<div class="muted">' + memberMeta(author) + " · " + when + "</div></div>" +
     '<span class="badge post-type">' + postTypeLabel(p.type) + "</span></div>" +
-    '<p><span class="chip soft">' + esc(skillLabel(p.skill)) + "</span></p><p>" + esc(p.text) + "</p>" +
+    '<p><span class="chip soft">' + esc(skillLabel(p.skill)) + "</span>" +
+    (author.skills || []).map(function (sk) { return ' <span class="chip soft">' + esc(skillLabel(sk)) + "</span>"; }).join("") + "</p>" +
+    '<p><b>' + (state.lang === "bn" ? "পুরো details: " : "Full details: ") + "</b>" + esc(p.text) + "</p>" +
+    '<p class="hint">' + (p.type === "teach"
+      ? (state.lang === "bn" ? "Post অনুযায়ী auto: ও শেখাবে, তুমি শিখবে — select লাগবে না।" : "Automatic from the post: they teach, you learn — no selecting needed.")
+      : p.type === "learn"
+      ? (state.lang === "bn" ? "Post অনুযায়ী auto: ও শিখবে, তুমি শেখাবে — select লাগবে না।" : "Automatic from the post: they learn, you teach — no selecting needed.")
+      : (state.lang === "bn" ? "Post অনুযায়ী auto: দুজনেই exchange করে শিখবে/শেখাবে — select লাগবে না।" : "Automatic from the post: both exchange, learning and teaching — no selecting needed.")) +
+    "<br>" + (state.lang === "bn"
+      ? "Scroll করে সব details দেখে পছন্দের post select করে Interested পাঠাও। Interest-এর সঙ্গে এই details যাবে; ও বুঝে accept করলে direct chat box। Match/accept-এ credit কাটবে না, chat session শুরু হলেই ঘণ্টা হিসেবে যে শিখবে তার ৩, শেখাবে সে ১.৫, platform ১.৫।"
+      : "Scroll, read the full details, select the post you like and send interest. These details go with the interest; if they understand and accept, the chat box opens directly. Match/accept deducts nothing; at chat start the learner pays 3 per hour, teacher earns 1.5, platform 1.5.") + "</p>" +
     (author.id && author.username !== state.me.username
       ? '<div class="btn-row"><button class="ghost-btn" onclick="openProfile(\'' + author.id + '\')">' + (state.lang === "bn" ? "প্রোফাইল দেখো" : "View profile") + "</button>" +
         interestButton(author, p) + "</div>" : "") +
