@@ -895,8 +895,9 @@ function renderSessions() {
       '<p>' + wa + "</p>" + action + "</div>";
   }).join("");
 }
-/* Session শেষ করা; credit আগেই কাটা, এখানে নতুন কাটে না। */
-function finishSession(id) {
+/* Session শেষ করা; credit আগেই কাটা, এখানে নতুন কাটে না।
+   fromChat হলে chat-এর রেটিং পর্দাই দেখাবে, এখান থেকে toast নয়। */
+function finishSession(id, fromChat) {
   var s = state.sessions.filter(function (x) { return x.id === id; })[0];
   if (!s || s.status !== "active") return;
   s.status = "done";
@@ -908,6 +909,8 @@ function finishSession(id) {
     state.overrides[partner.id] = o;
   }
   save(); saveProfileToCloud(state.me); saveSwapToCloud(s);
+  if (!fromChat && typeof syncChatFinished === "function") syncChatFinished(s.partnerUsername);
+  if (fromChat) return;
   renderAll();
   toast(state.lang === "bn" ? "সেশন শেষ! এখন রেটিং দিতে পারো" : "Session done! You can give a rating now");
 }

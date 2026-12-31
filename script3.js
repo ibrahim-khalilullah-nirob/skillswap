@@ -18,6 +18,8 @@
    শুরুতে ৩ করে কাটে, শেষে দুজনেই ১.৫ করে ফেরত — net −১.৫ করে।
    Post থেকে match হলে select option থাকে না, post থেকেই auto বোঝা যায়;
    profile দেখে Interested পাঠানোর সময়ই select, তারপর interest যায়।
+   যেকোনো সময় সেশন শেষ করা যায় — ১ ঘণ্টা শেষ হওয়ার আগেও;
+   শেষ করলেই গোপন রেটিং দিয়ে চ্যাট থেকে বের হয়ে যাবে।
    সময় শেষ হলে তিন option:
    Use credit (আবার ৬০ মিনিট) / Wait 48 hours (তারপর ৩০ মিনিট) / Premium (নমুনা)।
    Timer আসল সময়ের: ১ ঘণ্টা মানে আসল ১ ঘণ্টা — প্রতি আসল
@@ -27,7 +29,7 @@ var CHAT_TICK_MS = 60000;
 function chatMetaFor(username) {
   if (!state.chatMeta) state.chatMeta = {};
   if (!state.chatMeta[username])
-    state.chatMeta[username] = { minsLeft: 60, creditLeft: 3, talked: 0, status: "idle", learn: "both", partnerLearn: "both", waitUntil: 0, premium: false, sessionId: "", starter: "", updatedAt: 0, autoPostType: "" };
+    state.chatMeta[username] = { minsLeft: 60, creditLeft: 3, talked: 0, status: "idle", learn: "both", partnerLearn: "both", waitUntil: 0, premium: false, sessionId: "", starter: "", updatedAt: 0, autoPostType: "", reviewPending: false, reviewSessionId: "", reviewedSessionId: "", endedBy: "" };
   return state.chatMeta[username];
 }
 /* কারো সঙ্গে সব message-এর তালিকা। */
@@ -46,7 +48,14 @@ function chatAccepted(username) {
    "বিনিময় চাই" → দুজনেই শিখবো। Chat শুরুর আগে বদলানো যাবে। */
 function presetChatFromPost(username, postType, iAmAuthor, choice) {
   var meta = chatMetaFor(username);
+  /* আগের সেশন শেষ+রেটিং হয়ে থাকলে নতুন accept-এ আবার নতুন করে শুরু। */
+  if (meta.status === "finished" && !(meta.waitUntil && meta.waitUntil > Date.now())) {
+    meta.status = "idle"; meta.minsLeft = 60; meta.creditLeft = 3; meta.talked = 0;
+    meta.premium = false; meta.sessionId = ""; meta.starter = ""; meta.reviewPending = false;
+    meta.reviewSessionId = ""; meta.endedBy = "";
+  }
   if (meta.status !== "idle" || (meta.waitUntil && meta.waitUntil > Date.now())) return;
+  meta.reviewPending = false;
   if (!postType && choice) {
     /* Profile থেকে Interested পাঠানোর সময় select করা — chat-এ আর select নেই।
        choice পাঠানো মানুষের দিক থেকে: me = সে শিখবে, partner = সে শেখাবে। */
@@ -79,6 +88,7 @@ function publishChatSession(username) {
     starter: meta.starter || state.me.username, learnMode: chatModeFromStarter(meta),
     status: meta.status, minsLeft: meta.minsLeft, creditLeft: meta.creditLeft,
     talked: meta.talked, premium: !!meta.premium, waitUntil: meta.waitUntil || 0,
+    reviewPending: !!meta.reviewPending, endedBy: meta.endedBy || "",
     sessionId: meta.sessionId || "", updatedAt: meta.updatedAt, time: meta.updatedAt
   });
 }
@@ -100,6 +110,13 @@ function mergeRemoteChatSessions(docs) {
     meta.creditLeft = doc.creditLeft != null ? doc.creditLeft : 3; meta.talked = doc.talked || 0;
     meta.premium = !!doc.premium; meta.waitUntil = doc.waitUntil || 0;
     meta.sessionId = doc.sessionId || ""; meta.starter = doc.starter || "";
+    meta.endedBy = doc.endedBy || "";
+    /* ওপাশ সেশন শেষ করলে এপাশেও রেটিং দিয়ে বের হওয়ার সুযোগ আসবে;
+       নিজে আগেই রেটিং/বাদ দিয়ে থাকলে আবার আসবে না। */
+    var swap = latestChatSwap(other);
+    meta.reviewPending = !!doc.reviewPending && meta.reviewedSessionId !== meta.sessionId &&
+      !!(swap && !swap.rated);
+    if (meta.reviewPending) meta.reviewSessionId = swap.id;
     meta.updatedAt = doc.updatedAt || 0; changed = true;
     if (meta.status === "running") ensureChatTimer();
   });
@@ -220,11 +237,24 @@ function renderChat() {
     ? (bn ? "আমি শেখাবো → ও শিখবে · ওর শুরুতে ৩ ক্রেডিট কাটবে, আমি সেশন শেষে ১.৫ পাবো, প্ল্যাটফর্ম ১.৫" : "I teach → partner learns · partner pays 3 at start, I earn 1.5 at session end, platform 1.5")
     : (bn ? "দুজনেই শিখবো → দুজনেরই শুরুতে ৩ করে কাটবে, সেশন শেষে ১.৫ করে ফেরত, শেষে −১.৫ করে" : "We both learn → both pay 3 at start, both get 1.5 back at session end, net −1.5 each");
   var controls = "";
-  if (meta.status === "running") {
-    controls = '<button class="ghost-btn" onclick="chatOff(\'' + partner.username + '\')">⏹ ' + (bn ? "বন্ধ করো" : "Stop") + "</button>";
+  var endBtn = '<button class="ghost-btn" onclick="endChatSession(\'' + partner.username + '\')">⏹ ' +
+    (bn ? "সেশন শেষ করো" : "End session") + "</button>";
+  if (meta.reviewPending) {
+    /* সেশন শেষ — রেটিং দিলেই চ্যাট থেকে বের হয়ে তালিকায় ফিরবে। */
+    controls = '<div class="chat-end"><b>' + (bn ? "সেশন শেষ হয়েছে। রেটিং দাও:" : "Session ended. Give a rating:") + "</b>" +
+      '<p class="hint">' + (bn ? "রেটিং গোপন থাকবে, শুধু গড় বদলাবে। রেটিং দিলেই বের হয়ে যাবে।"
+        : "Your rating stays secret; only the average changes. You will exit after rating.") + "</p>" +
+      '<div class="rate-row">' + [1, 2, 3, 4, 5].map(function (n) {
+        return '<button onclick="rateChatSession(\'' + partner.username + '\',' + n + ')" aria-label="' +
+          (bn ? bnNum(n) + " তারা" : n + (n === 1 ? " star" : " stars")) + '">★</button>';
+      }).join("") + "</div>" +
+      '<div class="btn-row"><button class="ghost-btn" onclick="skipChatReview(\'' + partner.username + '\')">' +
+      (bn ? "রেটিং ছাড়াই বের হও" : "Exit without rating") + "</button></div></div>";
+  } else if (meta.status === "running") {
+    controls = '<button class="ghost-btn" onclick="chatBreak(\'' + partner.username + '\')">⏸ ' +
+      (bn ? "বিরতি নাও" : "Take a break") + "</button>" + endBtn;
   } else if (meta.status === "break") {
-    controls = '<button class="primary-btn" onclick="chatResume(\'' + partner.username + '\')">▶ ' + (bn ? "আবার শুরু করো" : "Start again") + "</button>" +
-      '<button class="ghost-btn" onclick="chatOff(\'' + partner.username + '\')">⏹ ' + (bn ? "বন্ধ করো" : "Stop") + "</button>";
+    controls = '<button class="primary-btn" onclick="chatResume(\'' + partner.username + '\')">▶ ' + (bn ? "আবার শুরু করো" : "Start again") + "</button>" + endBtn;
   } else if (meta.status === "wait" || (meta.status === "idle" && meta.waitUntil && meta.waitUntil > Date.now())) {
     /* অপেক্ষা off করলেও মুছে যায় না — হয় অপেক্ষা শেষ, নয় Use credit/Premium। */
     var hrs = Math.max(0, Math.ceil((meta.waitUntil - Date.now()) / 3600000));
@@ -234,7 +264,7 @@ function renderChat() {
       '<button class="primary-btn" onclick="chatUseCredit(\'' + partner.username + '\')">🪙 ' + (bn ? "ক্রেডিট ব্যবহার করো — এখনই অতিরিক্ত ১ ঘণ্টা" : "Use credit — 1 extra hour now") + "</button>" +
       '<button class="ghost-btn" onclick="chatPremium(\'' + partner.username + '\')">⭐ ' + (bn ? "প্রিমিয়াম (নমুনা) — ক্রেডিট কাটবে না" : "Premium (sample) — no credit deducted") + "</button>" +
       '<button class="ghost-btn" onclick="chatSkipWait(\'' + partner.username + '\')">' + (bn ? "নমুনা: ৪৮ ঘণ্টা পার করো → ৩০ মিনিট শুরু" : "Sample: skip 48 hours → start 30 minutes") + "</button>" +
-      '<button class="ghost-btn" onclick="chatOff(\'' + partner.username + '\')">⏹ ' + (bn ? "বন্ধ করো" : "Turn off") + "</button>" +
+      endBtn +
       "</div></div>";
   } else if (meta.status === "ended") {
     controls = '<div class="chat-end"><b>' + (bn ? "সময় শেষ! এখন বাছো:" : "Time is up! Choose:") + "</b>" +
@@ -244,8 +274,12 @@ function renderChat() {
         : (meta.learn === "partner" ? "Use credit — partner's 3 credits again, 1 extra hour" : "Use credit — 3 credits again, 1 extra hour")) + "</button>" +
       '<button class="ghost-btn" onclick="chatWait(\'' + partner.username + '\')">⏳ ' + (bn ? "৪৮ ঘণ্টা অপেক্ষা করো — তারপর ৩০ মিনিট" : "Wait 48 hours — then 30 minutes") + "</button>" +
       '<button class="ghost-btn" onclick="chatPremium(\'' + partner.username + '\')">⭐ ' + (bn ? "প্রিমিয়াম (নমুনা) — ক্রেডিট কাটবে না" : "Premium (sample) — no credit deducted") + "</button>" +
-      '<button class="ghost-btn" onclick="chatOff(\'' + partner.username + '\')">⏹ ' + (bn ? "বন্ধ করো" : "Turn off") + "</button>" +
+      endBtn +
       "</div></div>";
+  } else if (meta.status === "finished") {
+    controls = '<div class="chat-end"><b>' + (bn ? "সেশন শেষ হয়েছে।" : "Session ended.") + "</b>" +
+      '<div class="btn-row"><button class="ghost-btn" onclick="closeChat()">' +
+      (bn ? "সব চ্যাট-এ ফেরো" : "Back to all chats") + "</button></div></div>";
   } else {
     var pr = chatPrices(partner.username, meta);
     var payTxt = meta.learn === "partner" ? (bn ? "ওর " + bnNum(pr.partners) + " ক্রেডিট" : "partner pays " + pr.partners)
@@ -396,6 +430,11 @@ function chatStart(username, extra) {
     return;
   }
   if (meta.status === "running" || meta.status === "break") return;
+  if (meta.reviewPending || meta.status === "finished") {
+    toast(state.lang === "bn" ? "সেশন শেষ হয়েছে — আবার কথা বলতে নতুন করে আগ্রহ পাঠাও"
+      : "Session ended — send a new interest to talk again");
+    renderChat(); return;
+  }
   /* অপেক্ষা চললে সাধারণ শুরু নয় — Use credit/Premium দিয়েই এগোনো যাবে। */
   if (meta.waitUntil && meta.waitUntil > Date.now() && !extra) {
     toast(state.lang === "bn" ? "৪৮ ঘণ্টা অপেক্ষা চলছে — বন্ধ করলেও যাবে না; ক্রেডিট ব্যবহার করো বা প্রিমিয়াম বাছো"
@@ -491,12 +530,67 @@ function chatResume(username) {
   if (meta.status !== "break") return;
   meta.status = "running"; save(); publishChatSession(username); renderChat(); ensureChatTimer();
 }
-/* যেকোনো সময় chat বন্ধ করা যায় — কিন্তু ৪৮ ঘণ্টা অপেক্ষা মুছে যায় না। */
-function chatOff(username) {
+/* এই মানুষের সর্বশেষ বিনিময়/session record। */
+function latestChatSwap(username) {
+  return state.sessions.filter(function (x) { return x.partnerUsername === username; })
+    .sort(function (a, b) { return b.time - a.time; })[0] || null;
+}
+/* যেকোনো সময় সেশন শেষ করা যায় — ১ ঘণ্টা কথা বলতে না চাইলেও।
+   শেষ করলেই গোপন রেটিং আসবে, রেটিং দিলেই চ্যাট থেকে বের হয়ে যাবে।
+   ৪৮ ঘণ্টা অপেক্ষা থাকলে সেটা মুছে যায় না। ওপাশেও শেষের খবর
+   সঙ্গে সঙ্গে যাবে, ও-ও রেটিং দিয়ে বের হতে পারবে। */
+function endChatSession(username) {
+  var meta = chatMetaFor(username);
+  if (meta.reviewPending) { renderChat(); return; }
+  var waiting = meta.waitUntil && meta.waitUntil > Date.now();
+  if (meta.status !== "running" && meta.status !== "break" &&
+      meta.status !== "ended" && meta.status !== "wait" && !waiting) return;
+  if ((meta.status === "running" || meta.status === "break") && meta.talked > 0) settleTeacherEarn(username);
+  var swap = latestChatSwap(username);
+  var canReview = !!(swap && !swap.rated);
+  if (swap && swap.status === "active" && typeof finishSession === "function") finishSession(swap.id, true);
+  meta.status = waiting ? "wait" : "finished";
+  meta.reviewPending = canReview;
+  meta.reviewSessionId = swap ? swap.id : "";
+  meta.endedBy = state.me.username;
+  save(); publishChatSession(username);
+  renderAll(); // session শেষে পাওয়া credit সব পর্দায় একই সঙ্গে দেখাবে
+  toast(state.lang === "bn"
+    ? (canReview ? "সেশন শেষ — রেটিং দিয়ে বের হও" : "সেশন শেষ হয়েছে")
+    : (canReview ? "Session ended — give a rating to exit" : "Session ended"));
+  if (!canReview) closeChat();
+}
+/* পুরনো নাম — এখন মানেই সেশন শেষ করে রেটিং। */
+function chatOff(username) { endChatSession(username); }
+/* রেটিং দিলেই বের হয়ে সব চ্যাট-এর তালিকায় ফেরা। */
+function rateChatSession(username, stars) {
+  var meta = chatMetaFor(username);
+  var swap = state.sessions.filter(function (x) { return x.id === meta.reviewSessionId; })[0] || latestChatSwap(username);
+  meta.reviewPending = false;
+  meta.reviewedSessionId = meta.sessionId || (swap ? swap.id : "");
+  if (swap && swap.status === "active" && typeof finishSession === "function") finishSession(swap.id, true);
+  save();
+  if (swap && !swap.rated && typeof rateSession === "function") rateSession(swap.id, stars);
+  closeChat();
+}
+/* রেটিং না দিয়েও বের হওয়া যাবে — আটকে থাকবে না। */
+function skipChatReview(username) {
+  var meta = chatMetaFor(username);
+  var swap = state.sessions.filter(function (x) { return x.id === meta.reviewSessionId; })[0] || latestChatSwap(username);
+  meta.reviewPending = false;
+  meta.reviewedSessionId = meta.sessionId || (swap ? swap.id : "");
+  if (swap && swap.status === "active" && typeof finishSession === "function") finishSession(swap.id, true);
+  save(); closeChat();
+  toast(state.lang === "bn" ? "সেশন শেষ হয়েছে" : "Session ended");
+}
+/* আমার সেশন পর্দা থেকে শেষ করলেও chat-এর timer/অবস্থা সঙ্গে সঙ্গে থামবে;
+   রেটিং ওই পর্দাতেই দেওয়া যায় বলে chat-এ আবার চাইবে না। */
+function syncChatFinished(username) {
   var meta = chatMetaFor(username);
   if ((meta.status === "running" || meta.status === "break") && meta.talked > 0) settleTeacherEarn(username);
-  meta.status = "idle"; save(); publishChatSession(username);
-  renderAll(); // session শেষে পাওয়া credit সব পর্দায় একই সঙ্গে দেখাবে
+  meta.status = meta.waitUntil && meta.waitUntil > Date.now() ? "wait" : "finished";
+  meta.reviewPending = false; meta.endedBy = state.me.username;
+  save(); publishChatSession(username);
 }
 /* Extra ১ ঘণ্টা: আবার একই credit ভাগ। */
 function chatUseCredit(username) { chatStart(username, true); }
