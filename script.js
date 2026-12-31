@@ -272,6 +272,17 @@ function avatarHtml(m, cls) {
    দুজনেই শিখলে দুজনেরই ৩ করে কাটে। */
 /* Credit-এর দশমিক দুই ঘরে গোল করা, যাতে হিসাব পরিষ্কার থাকে। */
 function roundCredit(n) { return Math.round(n * 100) / 100; }
+/* একটাই balance: সব পর্দা (উপরের pill, dashboard, profile, wallet, chat)
+   এই এক জায়গা থেকেই পড়ে, তাই একই account-এ দুই রকম সংখ্যা হবে না।
+   Balance বদলালেই সময়টা লিখে রাখা হয়, যাতে পুরনো cloud copy
+   নতুন balance-কে পেছনে ফিরিয়ে দিতে না পারে। */
+function myBalance() { return state.me ? roundCredit(Number(state.me.credits) || 0) : 0; }
+function addMyBalance(delta) {
+  if (!state.me) return 0;
+  state.me.credits = roundCredit(myBalance() + delta);
+  state.me.creditsUpdatedAt = Date.now();
+  return state.me.credits;
+}
 /* Rating কোন star-এর দলে পড়ে তা বের করা। */
 function bandOf(rating) { return rating <= 0 ? 0 : rating >= 4.5 ? 5 : rating >= 4 ? 4 : 3; } // rating না থাকলে কোনো star band নয়
 
@@ -316,7 +327,9 @@ function allMembers() {
   });
   if (state.me && !seen[state.me.username]) {
     seen[state.me.username] = true;
-    list.push(withRating(state.me, stats));
+    var selfCopy = withRating(state.me, stats);
+    selfCopy.credits = myBalance(); // নিজের কার্ডেও একই balance
+    list.push(selfCopy);
   }
   // নমুনা সদস্য শেষে, আসল কারো সঙ্গে username মিললে নমুনাটা বাদ।
   SAMPLES.forEach(function (m) {
@@ -470,10 +483,19 @@ function finishAccountLogin(profile, localPhoto) {
   var me = Object.assign({}, profile);
   me.id = "me-" + me.username;
   me.skills = me.skills || []; me.credits = me.credits != null ? me.credits : 5;
+  /* একই laptop-এ আগের balance নতুন হলে ওটাই থাকবে — cloud-এ save
+     ব্যর্থ হলে (quota/ইন্টারনেট) পুরনো cloud সংখ্যা balance বদলে দেবে না। */
+  var localMe = state.lastProfile;
+  if (localMe && localMe.username === me.username && localMe.credits != null &&
+      (localMe.creditsUpdatedAt || 0) >= (me.creditsUpdatedAt || 0)) {
+    me.credits = localMe.credits;
+    me.creditsUpdatedAt = localMe.creditsUpdatedAt || me.creditsUpdatedAt || Date.now();
+  }
+  me.credits = roundCredit(Number(me.credits) || 0);
   me.rating = me.rating || 0; me.reviews = me.reviews || 0; me.swaps = me.swaps || 0;
   me.photo = localPhoto || me.photo || "";
   if (!me.referral) me.referral = makeReferralCode();
-  state.me = me; save(); enterApp();
+  state.me = me; save(); saveProfileToCloud(me); enterApp(); // cloud-ও একই balance-এ মিলিয়ে দাও
   if (me.photo && (!profile.photo || me.photo.length > 700000)) {
     // আগের বড়/local ছবি ছোট করে cloud-এ তুলি, যাতে অন্যরাও দেখতে পায়
     shrinkPhoto(me.photo, function (small) {

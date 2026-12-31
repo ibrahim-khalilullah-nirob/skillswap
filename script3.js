@@ -115,8 +115,8 @@ function applyChatPayments(docs) {
   .forEach(function (ev) {
     if (state.appliedChatPays.indexOf(ev.id) !== -1) return;
     var delta = ev.delta != null ? ev.delta : -(ev.amount || 3);
-    var actual = delta < 0 ? -Math.min(-delta, Math.max(0, state.me.credits)) : delta;
-    state.me.credits = roundCredit(state.me.credits + actual);
+    var actual = delta < 0 ? -Math.min(-delta, Math.max(0, myBalance())) : delta;
+    addMyBalance(actual);
     state.ledger.unshift({
       text: (state.lang === "bn" ? "চ্যাট সেশন — " : "Chat session — ") + (ev.fromName || ev.fromUsername) + " · " +
         (state.lang === "bn" ? ev.whyBn : ev.whyEn) +
@@ -265,7 +265,7 @@ function renderChat() {
     '<div class="muted">' + esc(skillLabel((partner.skills || [])[0] || "")) + " · " + presenceLabel(partner) + "</div></div></div>" +
     '<div class="chat-meter"><span>⏱ <b id="chatMins">' + bnNum(meta.minsLeft) + "</b> " + (bn ? "মিনিট বাকি" : "minutes left") + "</span>" +
     '<span>🪙 <b id="chatCredit">' + (meta.premium ? "∞" : bnNum(meta.creditLeft)) + "</b> " + (bn ? "ক্রেডিট" : "credit") + " " + (meta.premium ? (bn ? "প্রিমিয়াম (নমুনা)" : "Premium (sample)") : (bn ? "বাকি" : "left")) + "</span>" +
-    '<span>' + (bn ? "আমার জমা" : "My balance") + ': <b id="chatBalance">' + bnNum(state.me.credits) + "</b></span></div>" +
+    '<span>' + (bn ? "আমার জমা" : "My balance") + ': <b id="chatBalance">' + bnNum(myBalance()) + "</b></span></div>" +
     '<div class="chat-msgs" id="chatMsgs">' + (msgs.length ? msgs.map(function (msg) {
       return '<div class="chat-msg' + (msg.from === state.me.username ? " mine" : "") + '">' +
         esc(msg.text) + "</div>";
@@ -348,7 +348,7 @@ function payChatSession(username, meta, whyBn, whyEn) {
   meta.paidSession = true; meta.earnSettled = false;
   meta.myPrice = iLearn ? price.mine : 0; meta.partnerPrice = partnerLearns ? price.partners : 0;
   if (iLearn) {
-    state.me.credits = roundCredit(state.me.credits - price.mine);
+    addMyBalance(-price.mine);
     chatLedger(username, -price.mine, whyBn + " · আমি শিখছি, শুরুতে আমার " + bnNum(price.mine) + " ক্রেডিট কেটেছে; ও সেশন শেষে " + bnNum(price.mine / 2) + " পাবে, প্ল্যাটফর্ম " + bnNum(price.mine / 2),
       whyEn + " · I learn, my " + price.mine + " credits deducted at start; partner earns " + (price.mine / 2) + " at session end, platform " + (price.mine / 2));
   }
@@ -369,7 +369,7 @@ function settleTeacherEarn(username) {
   var iLearn = meta.learn === "me" || meta.learn === "both";
   var partnerLearns = meta.learn === "partner" || meta.learn === "both";
   if (partnerLearns) {
-    var earnMine = (meta.partnerPrice || 3) / 2; state.me.credits = roundCredit(state.me.credits + earnMine);
+    var earnMine = (meta.partnerPrice || 3) / 2; addMyBalance(earnMine);
     chatLedger(username, earnMine, "সেশন শেষ · আমি শেখিয়েছি, ৫০% হিসেবে " + bnNum(earnMine) + " ক্রেডিট পেয়েছি (প্ল্যাটফর্ম " + bnNum(earnMine) + ")",
       "Session ended · I taught, earned " + earnMine + " credits as 50% (platform " + earnMine + ")");
     saveProfileToCloud(state.me);
@@ -412,7 +412,7 @@ function chatStart(username, extra) {
   var iLearn = meta.learn === "me" || meta.learn === "both";
   var partnerLearns = meta.learn === "partner" || meta.learn === "both";
   var price = chatPrices(username, meta);
-  if (iLearn && state.me.credits < price.mine) {
+  if (iLearn && myBalance() < price.mine) {
     toast(state.lang === "bn" ? "ক্রেডিট কম — শিখতে " + bnNum(price.mine) + " ক্রেডিট লাগবে, ওয়ালেট থেকে কেনো" : "Not enough credits — learning needs " + price.mine + ", buy some in Wallet");
     showPage("wallet"); return;
   }
@@ -492,7 +492,8 @@ function chatResume(username) {
 function chatOff(username) {
   var meta = chatMetaFor(username);
   if ((meta.status === "running" || meta.status === "break") && meta.talked > 0) settleTeacherEarn(username);
-  meta.status = "idle"; save(); publishChatSession(username); renderChat();
+  meta.status = "idle"; save(); publishChatSession(username);
+  renderAll(); // session শেষে পাওয়া credit সব পর্দায় একই সঙ্গে দেখাবে
 }
 /* Extra ১ ঘণ্টা: আবার একই credit ভাগ। */
 function chatUseCredit(username) { chatStart(username, true); }
@@ -553,9 +554,8 @@ function ensureChatTimer() {
       var meta = state.chatMeta[state.chatWith];
       if ($("chatMins")) $("chatMins").textContent = bnNum(meta.minsLeft);
       if ($("chatCredit")) $("chatCredit").textContent = meta.premium ? "∞" : bnNum(meta.creditLeft);
-      if ($("chatBalance")) $("chatBalance").textContent = bnNum(state.me.credits);
     }
-    $("creditPill").innerHTML = '<span class="mini-coin">' + bnNum(state.me.credits) + '</span><span class="cc-word">' + t("creditsWord") + "</span>";
+    syncBalanceUI(); // pill আর chat-এর জমা সবসময় একই সংখ্যা
   }, CHAT_TICK_MS);
 }
 /* Chat-এ personal number/WhatsApp/Instagram share করা যাবে না — আটকানো হয়।

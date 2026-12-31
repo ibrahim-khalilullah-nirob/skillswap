@@ -76,6 +76,22 @@ function loadFromCloud(force) {
     var seen = {};
     state.remoteProfiles = snap.docs.map(function (d) { var p = d.data(); p.id = "r-" + p.username; p.photo = p.photo || ""; if (!Array.isArray(p.skills)) p.skills = []; delete p.passHash; return p; })
       .filter(function (p) { if (!p.username || seen[p.username]) return false; seen[p.username] = true; return true; });
+    /* নিজের cloud copy-তে পুরনো balance থাকলে সেটা পর্দায় আসবে না:
+       একটাই balance (myBalance) সব জায়গায়, cloud-কেও ওটাই লিখে মেলানো হয়।
+       অন্য device-এ পরে বদলে থাকলে (সময় নতুন) তবেই cloud-এরটা নেওয়া হয়। */
+    if (state.me && !state.me.demo) {
+      var ownCloud = state.remoteProfiles.filter(function (p) { return p.username === state.me.username; })[0];
+      if (ownCloud && ownCloud.credits != null &&
+          (ownCloud.creditsUpdatedAt || 0) > (state.me.creditsUpdatedAt || 0) &&
+          roundCredit(Number(ownCloud.credits) || 0) !== myBalance()) {
+        state.me.credits = roundCredit(Number(ownCloud.credits) || 0);
+        state.me.creditsUpdatedAt = ownCloud.creditsUpdatedAt;
+        save();
+      } else if (ownCloud && roundCredit(Number(ownCloud.credits) || 0) !== myBalance()) {
+        ownCloud.credits = myBalance();
+        saveProfileToCloud(state.me);
+      }
+    }
     if (state.me) renderAll();
   }).catch(function () { restoreCloudCache(); if (state.me) renderAll(); }).then(finish, finish);
   db.collection("posts").orderBy("time", "desc").limit(50).get().then(function (snap) {
@@ -114,6 +130,28 @@ function markOffline() {
 document.addEventListener("visibilitychange", function () {
   if (!document.hidden && state.me) { pingPresence(); renderAll(); }
 });
+/* একই laptop-এর অন্য tab/window-এ balance বদলালে এই tab-এও সঙ্গে সঙ্গে
+   একই সংখ্যা — দুই tab-এ দুই রকম balance দেখাবে না। */
+window.addEventListener("storage", function (e) {
+  if (e.key !== "skillswap_v1" || !e.newValue || !state.me || state.me.demo) return;
+  try {
+    var d = JSON.parse(e.newValue);
+    if (!d.me || d.me.username !== state.me.username) return;
+    state.me.credits = roundCredit(Number(d.me.credits) || 0);
+    state.me.creditsUpdatedAt = d.me.creditsUpdatedAt || state.me.creditsUpdatedAt;
+    if (d.ledger) state.ledger = d.ledger;
+    renderAll();
+  } catch (err) {}
+});
+/* Balance-এর সব জায়গা একসঙ্গে হালনাগাদ: উপরের pill আর chat-এর "আমার জমা"।
+   বাকি পর্দা (dashboard/profile/wallet) renderAll-এ একই myBalance() পড়ে। */
+function syncBalanceUI() {
+  if (!state.me) return;
+  var pill = $("creditPill");
+  if (pill) pill.innerHTML = '<span class="mini-coin">' + bnNum(myBalance()) + '</span><span class="cc-word">' + t("creditsWord") + "</span>";
+  var chatBal = $("chatBalance");
+  if (chatBal) chatBal.textContent = bnNum(myBalance());
+}
 
 /* ---------- App-এ ঢোকা ও page বদলানো ---------- */
 function enterApp() {
@@ -151,7 +189,7 @@ document.addEventListener("click", function () { var m = $("dotMenu"); if (m) m.
 /* সব page নতুন data দিয়ে আবার সাজানো। */
 function renderAll() {
   if (!state.me) return;
-  $("creditPill").innerHTML = '<span class="mini-coin">' + bnNum(state.me.credits) + '</span><span class="cc-word">' + t("creditsWord") + "</span>";
+  syncBalanceUI();
   $("loggedBadge").textContent = t("loggedIn") + " " + state.me.name + " (@" + state.me.username + ")";
   renderDashboard(); renderRanking(); renderFeed(); renderCommunity();
   renderMembers(); renderNotifications(); renderSessions(); renderChat(); renderWallet(); renderMyProfile();
@@ -245,7 +283,7 @@ function renderDashboard() {
     '<div><div class="name-line">' + esc(me.name) + ' <span class="username">@' + esc(me.username) + "</span></div>" +
     '<div class="muted">' + memberMeta(me) + "</div></div></div>" +
     '<div class="stat-row">' +
-    '<div class="stat"><b>' + bnNum(me.credits) + "</b>" + (state.lang === "bn" ? "Credit" : "Credits") + "</div>" +
+    '<div class="stat"><b>' + bnNum(myBalance()) + "</b>" + (state.lang === "bn" ? "Credit" : "Credits") + "</div>" +
     '<div class="stat"><b>' + ratingLabel(me) + "</b>" + (state.lang === "bn" ? "আমার রেটিং" : "My Rating") + "</div>" +
     '<div class="stat"><b>#' + bnNum(myRank()) + "</b>" + (state.lang === "bn" ? "আমার র‍্যাঙ্কিং" : "My Ranking") + "</div></div></div>";
   var best = ranked(allMembers()).filter(function (m) { return m.username !== me.username; })[0] || me;
@@ -940,7 +978,7 @@ function renderWallet() {
   }
   $("walletBox").innerHTML =
     '<div class="card"><div class="stat-row">' +
-    '<div class="stat"><b>' + bnNum(state.me.credits) + "</b>" + (bn ? "আমার ক্রেডিট" : "My Credits") + "</div>" +
+    '<div class="stat"><b>' + bnNum(myBalance()) + "</b>" + (bn ? "আমার ক্রেডিট" : "My Credits") + "</div>" +
     '<div class="stat"><b>' + bnNum(state.ledger.filter(function (l) { return l.amount > 0; }).reduce(function (a, l) { return a + l.amount; }, 0)) + "</b>" + (bn ? "মোট আয়" : "Total earned") + "</div>" +
     '<div class="stat"><b>' + bnNum(state.sessions.length) + "</b>" + (bn ? "বিনিময়" : "Swaps") + "</div></div>" +
     "<h4>" + (bn ? "ক্রেডিট প্যাক বেছে নাও" : "Choose a credit pack") + "</h4>" +
@@ -981,7 +1019,7 @@ function confirmPayment(ev) {
     if (!$("payTrx").value.trim()) { toast(bn ? "TrxID দাও" : "Enter the TrxID"); return false; }
     detail = methodName + " Send Money · TrxID " + $("payTrx").value.trim();
   }
-  state.me.credits += pack.credits;
+  addMyBalance(pack.credits);
   state.ledger.unshift({
     text: detail + " · " + pack.credits + " credit " + (bn ? "কেনা" : "bought") + " (" + packPrice(pack) + "৳" +
       (isStudent() ? (bn ? ", শিক্ষার্থী ছাড় ২০%" : ", student discount 20%") : "") + ") · " + (bn ? "নমুনা পেমেন্ট" : "Sample payment"),
@@ -1003,7 +1041,7 @@ function renderMyProfile() {
     '<div class="stat-row">' +
     '<div class="stat"><b>' + ratingLabel(me) + "</b>" + (bn ? "আমার রেটিং" : "My Rating") + "</div>" +
     '<div class="stat"><b>#' + bnNum(myRank()) + "</b>" + (bn ? "আমার র‍্যাঙ্কিং" : "My Ranking") + "</div>" +
-    '<div class="stat"><b>' + bnNum(me.credits) + "</b>Credit</div></div>" +
+    '<div class="stat"><b>' + bnNum(myBalance()) + "</b>Credit</div></div>" +
     "<h4>" + (state.lang === "bn" ? "স্কিল" : "Skill") + "</h4><div class=\"chips\">" + me.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div>" +
     "<h4>" + (bn ? "আমার রেফারেল কোড" : "My referral code") + "</h4>" +
     '<div class="toolbar"><input id="myReferral" readonly value="' + esc(me.referral) + '">' +
