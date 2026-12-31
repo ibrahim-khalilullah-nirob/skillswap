@@ -607,7 +607,12 @@ function sendChatMsg(ev, username) {
   }
   var msg = { id: "chat-" + Date.now(), type: "chatmsg", from: state.me.username, to: username, text: text, time: Date.now() };
   chatMsgs(username).push(msg);
+  /* পাঠানোর সঙ্গে সঙ্গে লেখার বাক্স খালি — renderChat আগের লেখা
+     ফিরিয়ে বসায় (draft বাঁচাতে), তাই render-এর আগেই মুছতে হবে।
+     Enter হোক বা Send বোতাম, দুটোতেই বাক্স খালি হবে। */
+  $("chatInput").value = "";
   save(); saveSwapToCloud(msg); renderChat();
+  var box = $("chatInput"); if (box) box.focus(); // আবার লিখতে তৈরি
   return false;
 }
 /* অন্য phone থেকে আসা message মেলানো। */
