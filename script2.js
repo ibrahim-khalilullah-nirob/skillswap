@@ -110,6 +110,85 @@ function loadFromCloud(force) {
   }).catch(function () { restoreCloudCache(); if (state.me) renderAll(); }).then(finish, finish);
 }
 
+/* ---------- আগ্রহের notification দ্রুত পৌঁছানো ----------
+   নিয়ম: interest পাঠালে ৩০ সেকেন্ড–১ মিনিটের ভিতরে অন্যের কাছে
+   notification যাবে। তাই পুরো data বারবার না পড়ে শুধু আমার কাছে
+   আসা আর আমার পাঠানো interest-এর উপর real-time listener থাকে —
+   নতুন interest এলেই সঙ্গে সঙ্গে (কয়েক সেকেন্ডে) bell badge আর
+   notification পর্দা হালনাগাদ হয়। Quota বাঁচে, কারণ listener শুধু
+   বদলানো document-টাই পড়ে; profile/post/chat-এর বড় refresh
+   আগের মতোই ২ মিনিটে একবার। Listener কোনো কারণে না চললে
+   ৪৫ সেকেন্ডে একবার শুধু নিজের interest দুটো ছোট query দিয়ে আনা হয়। */
+function mergeMyInterests(docs, isFirst) {
+  if (!state.me) return;
+  var mine = docs.filter(function (x) { return x && x.type === "interest" && x.id; });
+  var byId = {};
+  state.remoteInterests.forEach(function (x) { if (x && x.id) byId[x.id] = x; });
+  var changed = false, fresh = [];
+  mine.forEach(function (x) {
+    if (!byId[x.id] || JSON.stringify(byId[x.id]) !== JSON.stringify(x)) changed = true;
+    if (!isFirst && x.toUsername === state.me.username && x.status === "pending" &&
+        !(state._knownInterestIds || {})[x.id]) fresh.push(x);
+    byId[x.id] = x;
+    if (!state._knownInterestIds) state._knownInterestIds = {};
+    state._knownInterestIds[x.id] = true;
+  });
+  if (!changed && !fresh.length) return;
+  state.remoteInterests = Object.keys(byId).map(function (k) { return byId[k]; });
+  applyAcceptedInterests(); // ওপাশ accept করলেও সঙ্গে সঙ্গে খবর আসে
+  renderAll(); // bell badge + notification পর্দা তখনই হালনাগাদ
+  if (fresh.length) toast(state.lang === "bn"
+    ? "🔔 নতুন আগ্রহ এসেছে — নোটিফিকেশন দেখো"
+    : "🔔 New interest — check Notifications");
+}
+/* শুধু নিজের interest আনা (listener না চললে ৪৫ সেকেন্ডের fallback)। */
+function fetchMyInterests() {
+  if (!db || !state.me || state.me.demo || document.hidden) return;
+  if (Date.now() - (state._interestFetchAt || 0) < 20000) return; // quota বাঁচাতে ২০ সেকেন্ডে একবারের বেশি নয়
+  state._interestFetchAt = Date.now();
+  var me = state.me.username;
+  ["toUsername", "fromUsername"].forEach(function (field) {
+    db.collection("swaps").where(field, "==", me).get().then(function (snap) {
+      if (state.me && state.me.username === me)
+        mergeMyInterests(snap.docs.map(function (d) { return d.data(); }), false);
+    }).catch(function () {});
+  });
+}
+/* আমার interest-এর listener চালু করা; account বদলালে আগেরটা বন্ধ। */
+function watchMyInterests() {
+  if (!db || !state.me || state.me.demo) { stopWatchMyInterests(); return; }
+  if (state._interestWatchUser === state.me.username) return;
+  stopWatchMyInterests();
+  var me = state.me.username;
+  state._interestWatchUser = me;
+  state._knownInterestIds = {};
+  allInterests().forEach(function (x) { state._knownInterestIds[x.id] = true; });
+  var first = { toUsername: true, fromUsername: true };
+  try {
+    state._interestUnsubs = ["toUsername", "fromUsername"].map(function (field) {
+      return db.collection("swaps").where(field, "==", me).onSnapshot(function (snap) {
+        if (!state.me || state.me.username !== me) return;
+        mergeMyInterests(snap.docs.map(function (d) { return d.data(); }), first[field]);
+        first[field] = false;
+      }, function () {
+        // Listener বন্ধ হলে ৪৫ সেকেন্ডে একবার ছোট query — তবু ১ মিনিটের ভিতরে খবর যাবে
+        if (!state._interestPollTimer)
+          state._interestPollTimer = setInterval(fetchMyInterests, 45000);
+      });
+    });
+  } catch (e) {
+    if (!state._interestPollTimer)
+      state._interestPollTimer = setInterval(fetchMyInterests, 45000);
+  }
+}
+/* Logout / account বদলালে listener আর fallback দুটোই বন্ধ। */
+function stopWatchMyInterests() {
+  (state._interestUnsubs || []).forEach(function (u) { try { u(); } catch (e) {} });
+  state._interestUnsubs = [];
+  if (state._interestPollTimer) { clearInterval(state._interestPollTimer); state._interestPollTimer = null; }
+  state._interestWatchUser = "";
+}
+
 /* ---------- Active status: আমি app-এ আছি তা জানানো ----------
    Quota বাঁচাতে প্রতি ২ মিনিটে মাত্র একটা ছোট write (শুধু lastSeen),
    tab লুকানো থাকলে লেখা হয় না — ৫ মিনিট পার হলেই Active নাই দেখাবে।
@@ -128,7 +207,7 @@ function markOffline() {
     .set({ lastSeen: Date.now(), presenceOff: true }, { merge: true }).catch(function () {});
 }
 document.addEventListener("visibilitychange", function () {
-  if (!document.hidden && state.me) { pingPresence(); renderAll(); }
+  if (!document.hidden && state.me) { pingPresence(); watchMyInterests(); fetchMyInterests(); if (typeof watchMyChats === "function") watchMyChats(); if (typeof fetchMyChats === "function") fetchMyChats(); renderAll(); }
 });
 /* একই laptop-এর অন্য tab/window-এ balance বদলালে এই tab-এও সঙ্গে সঙ্গে
    একই সংখ্যা — দুই tab-এ দুই রকম balance দেখাবে না। */
@@ -159,6 +238,8 @@ function enterApp() {
   state.history = ["dashboard"]; state.histIdx = 0;
   showPage("dashboard", true);
   loadFromCloud();
+  watchMyInterests(); // interest-এর notification কয়েক সেকেন্ডেই আসবে
+  if (typeof watchMyChats === "function") watchMyChats(); // chat message-ও সাথে সাথে, refresh নয়
   pingPresence(); // ঢুকলেই আমি সক্রিয়
   if (!state.pollTimer) state.pollTimer = setInterval(function () { loadFromCloud(); pingPresence(); }, 120000) // ২ মিনিটে একবার;
 }

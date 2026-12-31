@@ -845,6 +845,8 @@ function enterDemo() {
 }
 /* Logout করে login পর্দায় ফেরা। */
 function logout() {
+  if (typeof stopWatchMyInterests === "function") stopWatchMyInterests(); // বের হলে notification listener বন্ধ
+  if (typeof stopWatchMyChats === "function") stopWatchMyChats(); // বের হলে chat listener-ও বন্ধ
   if (typeof markOffline === "function") markOffline(); // বের হলেই Active নাই দেখাবে
   if (state.me && state.me.demo && state._realData) { // demo শেষে আসল local data ফিরিয়ে দাও
     state.myPosts = state._realData.myPosts; state.sessions = state._realData.sessions; state.chats = state._realData.chats || {}; state.chatMeta = state._realData.chatMeta || {};

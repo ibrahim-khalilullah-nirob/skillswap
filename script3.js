@@ -191,6 +191,8 @@ function renderChat() {
     { name: state.chatWith, username: state.chatWith, skills: [], photo: "", sample: false };
   var meta = chatMetaFor(partner.username);
   var inputVal = ($("chatInput") || {}).value || "";
+  /* লিখতে লিখতে নতুন message এলে লেখা আর cursor দুটোই থাকবে। */
+  var inputFocused = document.activeElement && document.activeElement.id === "chatInput";
   var msgs = chatMsgs(partner.username);
   /* Session শুরু হয়ে গেলে কে শিখবে আর বদলানো যাবে না — button বন্ধ। */
   var learnLocked = meta.status !== "idle" || (meta.waitUntil && meta.waitUntil > Date.now()) || !!meta.autoPostType;
@@ -278,6 +280,7 @@ function renderChat() {
     '<button class="primary-btn" type="submit"' + (meta.status === "running" ? "" : " disabled") + '>' + (bn ? "পাঠাও" : "Send") + "</button></form>" +
     '<div class="btn-row chat-controls">' + controls + "</div>";
   if (inputVal) $("chatInput").value = inputVal;
+  if (inputFocused && $("chatInput") && !$("chatInput").disabled) $("chatInput").focus();
   /* Messenger-এর মতো: খুললেই/নতুন message-এ একদম নিচে, এর বেশি নিচে যাবে না। */
   var msgsEl = $("chatMsgs");
   if (msgsEl) msgsEl.scrollTop = keepScroll != null ? keepScroll : msgsEl.scrollHeight;
@@ -617,9 +620,11 @@ function sendChatMsg(ev, username) {
   var box = $("chatInput"); if (box) box.focus(); // আবার লিখতে তৈরি
   return false;
 }
-/* অন্য phone থেকে আসা message মেলানো। */
+/* অন্য phone থেকে আসা message মেলানো। নতুন message এলে true ফেরত,
+   যাতে পর্দা সঙ্গে সঙ্গে হালনাগাদ হয় — refresh লাগবে না। */
 function mergeRemoteChats(docs) {
-  if (!state.me) return;
+  if (!state.me) return false;
+  var changed = false;
   docs.filter(function (x) { return x.type === "learnchoice" && x.to === state.me.username; }).forEach(function (x) {
     var meta = chatMetaFor(x.from);
     if (meta.status === "idle" && x.choice) meta.partnerLearn = x.choice; // ওর বাছাই আমার পর্দায়
@@ -629,10 +634,66 @@ function mergeRemoteChats(docs) {
     if (!other) return;
     if (containsPersonalContact(msg.text)) return; // ওপাশ থেকে এলেও দেখা যাবে না
     var arr = chatMsgs(other);
-    if (!arr.some(function (m) { return m.id === msg.id; })) arr.push(msg);
+    if (!arr.some(function (m) { return m.id === msg.id; })) { arr.push(msg); changed = true; }
   });
   Object.keys(state.chats || {}).forEach(function (k) {
     state.chats[k].sort(function (a, b) { return a.time - b.time; });
   });
+  return changed;
+}
+
+/* ---------- Chat message সাথে সাথে পৌঁছানো ----------
+   নিয়ম: message পাঠালে refresh ছাড়াই সঙ্গে সঙ্গে অন্যের পর্দায়
+   দেখাবে। তাই শুধু আমার কাছে আসা/আমার পাঠানো message আর আমার
+   chat session-এর উপর real-time listener থাকে — নতুন message
+   এলেই কয়েক সেকেন্ডে chat তালিকা আর খোলা chat box হালনাগাদ হয়।
+   Quota বাঁচে, কারণ listener শুধু বদলানো document-টাই পড়ে;
+   পুরো data-র বড় refresh আগের মতোই ২ মিনিটে একবার।
+   Listener না চললে ৪৫ সেকেন্ডে একবার শুধু নিজের message আনা হয়। */
+function fetchMyChats() {
+  if (!db || !state.me || state.me.demo || document.hidden) return;
+  if (Date.now() - (state._chatFetchAt || 0) < 20000) return; // quota বাঁচাতে ২০ সেকেন্ডে একবারের বেশি নয়
+  state._chatFetchAt = Date.now();
+  var me = state.me.username;
+  ["to", "from"].forEach(function (field) {
+    db.collection("swaps").where(field, "==", me).get().then(function (snap) {
+      if (!state.me || state.me.username !== me) return;
+      if (mergeRemoteChats(snap.docs.map(function (d) { return d.data(); }))) { save(); renderChat(); }
+    }).catch(function () {});
+  });
+}
+/* আমার chat-এর listener চালু করা; account বদলালে আগেরটা বন্ধ। */
+function watchMyChats() {
+  if (!db || !state.me || state.me.demo) { stopWatchMyChats(); return; }
+  if (state._chatWatchUser === state.me.username) return;
+  stopWatchMyChats();
+  var me = state.me.username;
+  state._chatWatchUser = me;
+  function fallback() {
+    if (!state._chatPollTimer) state._chatPollTimer = setInterval(fetchMyChats, 45000);
+  }
+  try {
+    state._chatUnsubs = ["to", "from"].map(function (field) {
+      return db.collection("swaps").where(field, "==", me).onSnapshot(function (snap) {
+        if (!state.me || state.me.username !== me) return;
+        if (mergeRemoteChats(snap.docs.map(function (d) { return d.data(); }))) {
+          save(); renderChat(); // নতুন message সঙ্গে সঙ্গে পর্দায়, refresh নয়
+        }
+      }, fallback);
+    });
+    /* Session শুরু/বন্ধও সাথে সাথে অন্য পাশে — যাতে ও তখনই লিখতে পারে। */
+    state._chatUnsubs.push(db.collection("swaps").where("users", "array-contains", me)
+      .onSnapshot(function (snap) {
+        if (!state.me || state.me.username !== me) return;
+        mergeRemoteChatSessions(snap.docs.map(function (d) { return d.data(); }));
+      }, fallback));
+  } catch (e) { fallback(); }
+}
+/* Logout / account বদলালে chat listener আর fallback দুটোই বন্ধ। */
+function stopWatchMyChats() {
+  (state._chatUnsubs || []).forEach(function (u) { try { u(); } catch (e) {} });
+  state._chatUnsubs = [];
+  if (state._chatPollTimer) { clearInterval(state._chatPollTimer); state._chatPollTimer = null; }
+  state._chatWatchUser = "";
 }
 
