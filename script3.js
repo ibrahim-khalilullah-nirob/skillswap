@@ -13,9 +13,9 @@
    দুজনেই "আমি শেখাবো" হতে পারবে না। Session শুরু হলে এই বাছাই আর
    বদলানো যাবে না (বন্ধ করে নতুন session-এ আবার বাছা যাবে)।
    Match/accept-এ credit কাটে না, chat শুরু হলেই কাটে:
-   যে শিখবে তার ৩ credit কাটে, যে শেখাবে সে ৫০% (১.৫) পায়,
-   platform ৫০% (১.৫) রাখে। দুজন শিখলে দুজনেরই ৩ করে কাটে,
-   দুজনেই শেখানোর ১.৫ করে ফেরত পায় — net প্রত্যেকের −১.৫।
+   যে শিখবে তার শুরুতে ৩ credit কাটে, যে শেখাবে সে session শেষে
+   ৫০% (১.৫) পায়, platform ৫০% (১.৫) রাখে। দুজন শিখলে দুজনেরই
+   শুরুতে ৩ করে কাটে, শেষে দুজনেই ১.৫ করে ফেরত — net −১.৫ করে।
    Post থেকে match হলে select option থাকে না, post থেকেই auto বোঝা যায়;
    profile দেখে Interested পাঠানোর সময়ই select, তারপর interest যায়।
    সময় শেষ হলে তিন option:
@@ -168,8 +168,8 @@ function renderChat() {
     })
     .sort(function (a, b) { return lastAt(b.username) - lastAt(a.username); });
   list.innerHTML = '<p class="hint">' + (bn
-    ? "এখানে শুধু তারাই আছে, যারা তোমার swap accept করেছে। যার সঙ্গে শেষে কথা হয়েছে সে সবার উপরে। Profile-এ click করলেই direct chat box খুলবে। Match/accept-এ credit কাটে না। Chat শুরু হলেই যে শিখবে তার ৩ credit কাটে (১ ঘণ্টা), যে শেখাবে সে ১.৫ পায়, platform ১.৫ রাখে; দুজন শিখলে দুজনেরই কেটে ১.৫ করে ফেরত। Extra ১ ঘণ্টা চাইলে Use credit-এ আবার একই হিসাব। প্রতিবার ledger-এ কখন, কত, কেন — সব দেখা যাবে। বিরতিতে কাটবে না।"
-    : "Only people who accepted your swap are here. Whoever you talked to last is on top. Tap a profile to open its chat box directly. Match/accept deducts nothing. When the chat starts, the learner pays 3 credits (1 hour), the teacher earns 1.5 and the platform keeps 1.5; if both learn, both pay 3 and get 1.5 back. Use credit repeats the same for 1 extra hour. Every deduction shows in the ledger with when, how much and why. Breaks are free.") + "</p>" +
+    ? "এখানে শুধু তারাই আছে, যারা তোমার swap accept করেছে। যার সঙ্গে শেষে কথা হয়েছে সে সবার উপরে। Profile-এ click করলেই direct chat box খুলবে। Match/accept-এ credit কাটে না। Chat শুরু হলেই যে শিখবে তার শুরুতে ৩ credit কাটে (১ ঘণ্টা), যে শেখাবে সে session শেষে ১.৫ পায়, platform ১.৫ রাখে; দুজন শিখলে দুজনেরই কেটে শেষে ১.৫ করে ফেরত। Extra ১ ঘণ্টা চাইলে Use credit-এ আবার একই হিসাব। প্রতিবার ledger-এ কখন, কত, কেন — সব দেখা যাবে। বিরতিতে কাটবে না।"
+    : "Only people who accepted your swap are here. Whoever you talked to last is on top. Tap a profile to open its chat box directly. Match/accept deducts nothing. When the chat starts, the learner pays 3 credits at start (1 hour), the teacher earns 1.5 at session end and the platform keeps 1.5; if both learn, both pay 3 and get 1.5 back at the end. Use credit repeats the same for 1 extra hour. Every deduction shows in the ledger with when, how much and why. Breaks are free.") + "</p>" +
     (members.length ? "" : '<p class="muted">' + (bn
       ? "এখনো কোনো chat নেই। Feed থেকে কারো post-এ Interested দাও — ও accept করলেই এখানে chat আসবে।"
       : "No chats yet. Tap Interested on a Feed post — once they accept, the chat appears here.") + "</p>") +
@@ -210,10 +210,10 @@ function renderChat() {
     ? (bn ? "দুজনের বাছাই মিলছে না — একজন শিখলে আরেকজনকে শেখাতে হবে, নাহলে দুজনকেই “দুজনেই শিখবো” বাছতে হবে। একই বাছাই হলে session শুরু হবে না।"
           : "Your choices do not match — if one learns the other must teach, or both must choose “We both learn”. Same choice cannot start a session.")
     : meta.learn === "me"
-    ? (bn ? "আমি শিখবো → ও শেখাবে · আমার ৩ credit কাটবে, ও ১.৫ পাবে, platform ১.৫" : "I learn → partner teaches · I pay 3, partner earns 1.5, platform 1.5")
+    ? (bn ? "আমি শিখবো → ও শেখাবে · আমার শুরুতে ৩ credit কাটবে, ও session শেষে ১.৫ পাবে, platform ১.৫" : "I learn → partner teaches · I pay 3 at start, partner earns 1.5 at session end, platform 1.5")
     : meta.learn === "partner"
-    ? (bn ? "আমি শেখাবো → ও শিখবে · ওর ৩ credit কাটবে, আমি ১.৫ পাবো, platform ১.৫" : "I teach → partner learns · partner pays 3, I earn 1.5, platform 1.5")
-    : (bn ? "দুজনেই শিখবো → দুজনেরই ৩ করে কাটবে, ১.৫ করে ফেরত, net −১.৫ করে" : "We both learn → both pay 3, both get 1.5 back, net −1.5 each");
+    ? (bn ? "আমি শেখাবো → ও শিখবে · ওর শুরুতে ৩ credit কাটবে, আমি session শেষে ১.৫ পাবো, platform ১.৫" : "I teach → partner learns · partner pays 3 at start, I earn 1.5 at session end, platform 1.5")
+    : (bn ? "দুজনেই শিখবো → দুজনেরই শুরুতে ৩ করে কাটবে, session শেষে ১.৫ করে ফেরত, net −১.৫ করে" : "We both learn → both pay 3 at start, both get 1.5 back at session end, net −1.5 each");
   var controls = "";
   if (meta.status === "running") {
     controls = '<button class="ghost-btn" onclick="chatBreak(\'' + partner.username + '\')">⏸ ' + (bn ? "বিরতি নাও (credit কাটবে না)" : "Take a break (no credit deducted)") + "</button>" +
@@ -245,8 +245,8 @@ function renderChat() {
       "</div></div>";
   } else {
     controls = '<button class="primary-btn" onclick="chatStart(\'' + partner.username + '\')">▶ ' +
-      (bn ? (meta.learn === "partner" ? "Chat শুরু করো (১ ঘণ্টা · ওর ৩ credit কাটবে, আমি ১.৫ পাবো)" : meta.learn === "both" ? "Chat শুরু করো (১ ঘণ্টা · দুজনেরই ৩ করে কেটে ১.৫ ফেরত)" : "Chat শুরু করো (১ ঘণ্টা · আমার ৩ credit কাটবে, ও ১.৫ পাবে)")
-          : (meta.learn === "partner" ? "Start chat (1 hour · partner pays 3, I earn 1.5)" : meta.learn === "both" ? "Start chat (1 hour · both pay 3, 1.5 back each)" : "Start chat (1 hour · I pay 3, partner earns 1.5)")) + "</button>";
+      (bn ? (meta.learn === "partner" ? "Chat শুরু করো (১ ঘণ্টা · ওর ৩ credit কাটবে, আমি session শেষে ১.৫ পাবো)" : meta.learn === "both" ? "Chat শুরু করো (১ ঘণ্টা · দুজনেরই ৩ করে কাটবে, session শেষে ১.৫ ফেরত)" : "Chat শুরু করো (১ ঘণ্টা · আমার ৩ credit কাটবে, ও session শেষে ১.৫ পাবে)")
+          : (meta.learn === "partner" ? "Start chat (1 hour · partner pays 3, I earn 1.5 at session end)" : meta.learn === "both" ? "Start chat (1 hour · both pay 3, 1.5 back each at session end)" : "Start chat (1 hour · I pay 3, partner earns 1.5 at session end)")) + "</button>";
   }
   /* আগের scroll: নিচে থাকলে নতুন message-এ নিচেই, পুরনো পড়লে ওই জায়গাতেই। */
   var prevMsgs = $("chatMsgs");
@@ -269,14 +269,15 @@ function renderChat() {
     '<p class="hint"><b>' + pairLine + "</b><br>" +
       (bn ? "তুমি বেছেছো: <b>" + choiceLabel(meta.learn) + "</b> · ও বেছেছে: <b>" + choiceLabel(meta.partnerLearn) + "</b><br>"
           : "You chose: <b>" + choiceLabel(meta.learn) + "</b> · Partner chose: <b>" + choiceLabel(meta.partnerLearn) + "</b><br>") + (bn
-      ? (meta.autoPostType === "profile" ? "Interested পাঠানোর সময়ই select করা হয়েছে — তাই এখানে আর select option নেই। " : meta.autoPostType ? "Post দেখেই auto বোঝা গেছে কে শিখবে, কে শেখাবে — তাই এখানে select option নেই। " : "এখানে select করে session শুরু করো। দুজনেই আলাদা করে বাছতে পারবে — কিন্তু একই বাছাই (দুজনেই শিখবো/দুজনেই শেখাবো) হবে না; একজন শিখলে আরেকজন শেখাবে, নাহলে দুজনেই “দুজনেই শিখবো”। ") + "Match/accept-এ credit কাটে না; chat শুরু হলেই যে শিখবে তার ৩ কাটে, শেখাবে সে ১.৫ পায়, platform ১.৫ রাখে। " +
+      ? (meta.autoPostType === "profile" ? "Interested পাঠানোর সময়ই select করা হয়েছে — তাই এখানে আর select option নেই। " : meta.autoPostType ? "Post দেখেই auto বোঝা গেছে কে শিখবে, কে শেখাবে — তাই এখানে select option নেই। " : "এখানে select করে session শুরু করো। দুজনেই আলাদা করে বাছতে পারবে — কিন্তু একই বাছাই (দুজনেই শিখবো/দুজনেই শেখাবো) হবে না; একজন শিখলে আরেকজন শেখাবে, নাহলে দুজনেই “দুজনেই শিখবো”। ") + "Match/accept-এ credit কাটে না; chat শুরু হলেই যে শিখবে তার শুরুতে ৩ কাটে, শেখাবে সে session শেষে ১.৫ পায়, platform ১.৫ রাখে। " +
         (meta.autoPostType ? "আগের select/post অনুযায়ীই session চলবে।" : learnLocked ? "Session শুরু হয়ে গেছে, তাই এই বাছাই আর বদলানো যাবে না — বন্ধ করে নতুন session-এ আবার বাছা যাবে।" : "Session শুরু করলে এই বাছাই আর বদলানো যাবে না।") +
-        " ২০ মিনিট কথা = ১ credit।"
-      : (meta.autoPostType === "profile" ? "Selected when the interest was sent — no select option here. " : meta.autoPostType ? "The post already says who learns and who teaches, so there is no select option here. " : "Select here and start the session. Both sides choose separately — but the same choice (both “I learn” or both “I teach”) is not allowed; if one learns the other teaches, or both choose “We both learn”. ") + "Match/accept deducts nothing; when the chat starts the learner pays 3, the teacher earns 1.5 and the platform keeps 1.5. " +
+        " ২০ মিনিট কথা = ১ credit। Personal number/WhatsApp/Instagram share করা যাবে না।"
+      : (meta.autoPostType === "profile" ? "Selected when the interest was sent — no select option here. " : meta.autoPostType ? "The post already says who learns and who teaches, so there is no select option here. " : "Select here and start the session. Both sides choose separately — but the same choice (both “I learn” or both “I teach”) is not allowed; if one learns the other teaches, or both choose “We both learn”. ") + "Match/accept deducts nothing; when the chat starts the learner pays 3 at start, the teacher earns 1.5 at session end and the platform keeps 1.5. " +
         (meta.autoPostType ? "The session follows the earlier selection/post." : learnLocked ? "The session has started, so this choice is locked — turn it off to choose again in a new session." : "Once the session starts, this choice cannot be changed.") +
-        " 20 minutes of talking = 1 credit.") + "</p>" +
+        " 20 minutes of talking = 1 credit. Personal numbers/WhatsApp/Instagram cannot be shared.") + "</p>" +
     '<div class="chat-msgs" id="chatMsgs">' + (msgs.length ? msgs.map(function (msg) {
-      return '<div class="chat-msg' + (msg.from === state.me.username ? " mine" : "") + '">' + esc(msg.text) + "</div>";
+      return '<div class="chat-msg' + (msg.from === state.me.username ? " mine" : "") + '">' +
+        (containsPersonalContact(msg.text) ? (bn ? "🚫 Personal contact share আটকানো হয়েছে" : "🚫 Personal contact sharing blocked") : esc(msg.text)) + "</div>";
     }).join("") : '<p class="muted">' + (bn ? "এখনো কোনো message নেই। Session শুরু করে কথা বলো।" : "No messages yet. Start the session and talk.") + "</p>") + "</div>" +
     '<form class="chat-form" onsubmit="return sendChatMsg(event,\'' + partner.username + '\')">' +
     '<input id="chatInput" placeholder="' + (meta.status === "running"
@@ -325,45 +326,60 @@ function chatLedger(username, amount, whyBn, whyEn) {
     (partner ? partner.name : username) + " · " + (state.lang === "bn" ? whyBn : whyEn),
     amount: amount, time: Date.now() });
 }
-/* Chat শুরুর credit ভাগ: যে শিখবে তার ৩ কাটে, যে শেখাবে সে ৫০% (১.৫) পায়,
-   platform ৫০% (১.৫) রাখে। দুজন শিখলে দুজনেরই ৩ করে কেটে ১.৫ করে ফেরত।
-   Partner আসল মানুষ হলে তার হিসাব cloud event হয়ে ওর device-এ বসে;
-   নমুনা partner হলে এখানেই হিসাব বদলায়। Ledger-এ সত্যি কথাই লেখা থাকে। */
-function payChatSession(username, meta, whyBn, whyEn) {
+/* Chat শুরুর credit: যে শিখবে তার শুরুতে ৩ কাটে।
+   যে শেখাবে সে session শেষে ৫০% (১.৫) পাবে, platform ৫০% (১.৫)।
+   Partner আসল মানুষ হলে তার হিসাব cloud event হয়ে ওর device-এ বসে। */
+function partnerChatDelta(username, meta, delta, kind, textBn, textEn) {
   var partner = memberByUsername(username);
+  if (!partner) return;
+  if (partner.sample) {
+    var o = state.overrides[partner.id] || {};
+    o.credits = Math.max(0, roundCredit((o.credits != null ? o.credits : partner.credits) + delta));
+    state.overrides[partner.id] = o;
+  } else if (db && !state.me.demo) {
+    saveSwapToCloud({ id: (meta.sessionId || "chat") + "-" + kind + "-" + partner.username, type: "chatpay",
+      fromUsername: state.me.username, fromName: state.me.name, toUsername: partner.username,
+      delta: delta, whyBn: textBn, whyEn: textEn, time: Date.now() });
+  }
+}
+function payChatSession(username, meta, whyBn, whyEn) {
   var iLearn = meta.learn === "me" || meta.learn === "both";
   var partnerLearns = meta.learn === "partner" || meta.learn === "both";
-  var sessionId = meta.sessionId || ("chat-" + Date.now());
-  function partnerDelta(delta, kind, textBn, textEn) {
-    if (!partner) return;
-    if (partner.sample) {
-      var o = state.overrides[partner.id] || {};
-      o.credits = Math.max(0, roundCredit((o.credits != null ? o.credits : partner.credits) + delta));
-      state.overrides[partner.id] = o;
-    } else if (db && !state.me.demo) {
-      saveSwapToCloud({ id: sessionId + "-" + kind + "-" + partner.username, type: "chatpay",
-        fromUsername: state.me.username, fromName: state.me.name, toUsername: partner.username,
-        delta: delta, whyBn: textBn, whyEn: textEn, time: Date.now() });
-    }
-  }
+  meta.paidSession = true; meta.earnSettled = false;
   if (iLearn) {
     state.me.credits = roundCredit(state.me.credits - 3);
-    chatLedger(username, -3, whyBn + " · আমি শিখছি, আমার ৩ credit কেটেছে",
-      whyEn + " · I learn, my 3 credits deducted");
+    chatLedger(username, -3, whyBn + " · আমি শিখছি, শুরুতে আমার ৩ credit কেটেছে; ও session শেষে ১.৫ পাবে, platform ১.৫",
+      whyEn + " · I learn, my 3 credits deducted at start; partner earns 1.5 at session end, platform 1.5");
   }
   if (partnerLearns) {
-    partnerDelta(-3, "pay", whyBn + " · তুমি শিখছো, তোমার ৩ credit কেটেছে",
-      whyEn + " · you learn, your 3 credits deducted");
+    partnerChatDelta(username, meta, -3, "pay", whyBn + " · তুমি শিখছো, শুরুতে তোমার ৩ credit কেটেছে",
+      whyEn + " · you learn, your 3 credits deducted at start");
+    if (meta.learn === "partner") {
+      chatLedger(username, 0, whyBn + " · ও শিখছে, শুরুতে ওর ৩ কেটেছে; আমি session শেষে ১.৫ পাবো, platform ১.৫",
+        whyEn + " · partner learns and paid 3 at start; I earn 1.5 at session end, platform 1.5");
+    }
+  }
+}
+/* Session শেষে শেখানো মানুষের ১.৫ credit — একবারই, premium/wait ফ্রি session-এ নয়। */
+function settleTeacherEarn(username) {
+  var meta = chatMetaFor(username);
+  if (!meta.paidSession || meta.earnSettled || meta.premium) return;
+  meta.earnSettled = true;
+  var iLearn = meta.learn === "me" || meta.learn === "both";
+  var partnerLearns = meta.learn === "partner" || meta.learn === "both";
+  if (partnerLearns) {
     state.me.credits = roundCredit(state.me.credits + 1.5);
-    chatLedger(username, 1.5, whyBn + " · আমি শেখাচ্ছি, ৫০% হিসেবে ১.৫ credit পেয়েছি (platform ১.৫)",
-      whyEn + " · I teach, earned 1.5 credits as 50% (platform 1.5)");
+    chatLedger(username, 1.5, "Session শেষ · আমি শেখিয়েছি, ৫০% হিসেবে ১.৫ credit পেয়েছি (platform ১.৫)",
+      "Session ended · I taught, earned 1.5 credits as 50% (platform 1.5)");
+    saveProfileToCloud(state.me);
   }
   if (iLearn) {
-    partnerDelta(1.5, "earn", whyBn + " · তুমি শেখাচ্ছো, ৫০% হিসেবে ১.৫ credit পেয়েছো (platform ১.৫)",
-      whyEn + " · you teach, earned 1.5 credits as 50% (platform 1.5)");
+    partnerChatDelta(username, meta, 1.5, "earn",
+      "Session শেষ · তুমি শেখিয়েছো, ৫০% হিসেবে ১.৫ credit পেয়েছো (platform ১.৫)",
+      "Session ended · you taught, earned 1.5 credits as 50% (platform 1.5)");
     if (meta.learn === "me") {
-      chatLedger(username, 0, whyBn + " · ও শেখাচ্ছে বলে ও ১.৫ পাবে, platform ১.৫ রাখবে",
-        whyEn + " · partner teaches and earns 1.5, platform keeps 1.5");
+      chatLedger(username, 0, "Session শেষ · ও শেখিয়েছে বলে ও ১.৫ পেয়েছে, platform ১.৫ রেখেছে",
+        "Session ended · partner taught and earned 1.5, platform kept 1.5");
     }
   }
 }
@@ -418,12 +434,12 @@ function chatStart(username, extra) {
     meta.waitUntil = 0; meta.status = "running"; meta.updatedAt = Date.now();
     save(); saveProfileToCloud(state.me); publishChatSession(username); renderAll(); ensureChatTimer();
     toast(state.lang === "bn"
-      ? (meta.learn === "partner" ? "Chat শুরু — ওর ৩ credit কেটেছে, তুমি ১.৫ পেয়েছো, platform ১.৫"
-        : meta.learn === "both" ? "Chat শুরু — দুজনেরই ৩ করে কেটে ১.৫ করে ফেরত, net −১.৫ করে"
-        : "Chat শুরু — তোমার ৩ credit কেটেছে, ও ১.৫ পাবে, platform ১.৫")
-      : (meta.learn === "partner" ? "Chat started — partner paid 3, you earned 1.5, platform 1.5"
-        : meta.learn === "both" ? "Chat started — both paid 3 and got 1.5 back, net −1.5 each"
-        : "Chat started — you paid 3, partner earns 1.5, platform 1.5"));
+      ? (meta.learn === "partner" ? "Chat শুরু — ওর ৩ credit কেটেছে, তুমি session শেষে ১.৫ পাবে, platform ১.৫"
+        : meta.learn === "both" ? "Chat শুরু — দুজনেরই ৩ করে কেটেছে, session শেষে ১.৫ করে ফেরত"
+        : "Chat শুরু — তোমার ৩ credit কেটেছে, ও session শেষে ১.৫ পাবে, platform ১.৫")
+      : (meta.learn === "partner" ? "Chat started — partner paid 3, you earn 1.5 at session end, platform 1.5"
+        : meta.learn === "both" ? "Chat started — both paid 3, both get 1.5 back at session end"
+        : "Chat started — you paid 3, partner earns 1.5 at session end, platform 1.5"));
   }
   /* আসল partner: cloud-এ একটাই session দখল করা হয়, যাতে দুই phone থেকে
      একই সঙ্গে দুটো session/দুবার কাটা না হয়। */
@@ -473,6 +489,7 @@ function chatResume(username) {
 /* যেকোনো সময় chat বন্ধ করা যায় — কিন্তু ৪৮ ঘণ্টা অপেক্ষা মুছে যায় না। */
 function chatOff(username) {
   var meta = chatMetaFor(username);
+  if ((meta.status === "running" || meta.status === "break") && meta.talked > 0) settleTeacherEarn(username);
   meta.status = "idle"; save(); publishChatSession(username); renderChat();
 }
 /* Extra ১ ঘণ্টা: আবার একই credit ভাগ। */
@@ -490,7 +507,7 @@ function chatSkipWait(username) {
   var meta = chatMetaFor(username);
   if (!(meta.status === "wait" || (meta.waitUntil && meta.waitUntil > Date.now()))) return;
   meta.minsLeft = 30; meta.creditLeft = 2; meta.talked = 0; meta.premium = false;
-  meta.waitUntil = 0; meta.status = "running"; meta.starter = state.me.username;
+  meta.waitUntil = 0; meta.status = "running"; meta.starter = state.me.username; meta.paidSession = false;
   meta.sessionId = "chat-" + Date.now() + "-" + state.me.username;
   chatLedger(username, 0, "৪৮ ঘণ্টা অপেক্ষার পর ৩০ মিনিট, credit কাটেনি", "30 minutes after waiting 48 hours, no credit deducted");
   save(); publishChatSession(username); renderChat(); ensureChatTimer();
@@ -500,7 +517,7 @@ function chatPremium(username) {
   var meta = chatMetaFor(username);
   if (!(meta.status === "ended" || meta.status === "wait" || (meta.waitUntil && meta.waitUntil > Date.now()))) return;
   meta.minsLeft = 60; meta.creditLeft = 3; meta.talked = 0; meta.premium = true;
-  meta.waitUntil = 0; meta.status = "running"; meta.starter = state.me.username;
+  meta.waitUntil = 0; meta.status = "running"; meta.starter = state.me.username; meta.paidSession = false;
   meta.sessionId = "chat-" + Date.now() + "-" + state.me.username;
   chatLedger(username, 0, "Premium session (নমুনা), credit কাটেনি", "Premium session (sample), no credit deducted");
   save(); publishChatSession(username); renderChat(); ensureChatTimer();
@@ -526,7 +543,7 @@ function ensureChatTimer() {
     if (!changed) return;
     save(); // প্রতি সেকেন্ডে cloud write নয় — quota বাঁচে, credit আগেই কাটা
     if (ended) {
-      endedUsers.forEach(function (u) { publishChatSession(u); });
+      endedUsers.forEach(function (u) { settleTeacherEarn(u); publishChatSession(u); });
       renderAll(); return;
     }
     // শুধু সংখ্যা বদলায়, পুরো পর্দা নয় — যাতে ঝাপসা/কাঁপা না হয়
@@ -539,6 +556,19 @@ function ensureChatTimer() {
     $("creditPill").innerHTML = '<span class="mini-coin">' + bnNum(state.me.credits) + '</span><span class="cc-word">' + t("creditsWord") + "</span>";
   }, CHAT_TICK_MS);
 }
+/* Chat-এ personal number/WhatsApp/Instagram share করা যাবে না — আটকানো হয়।
+   কথা হবে app-এর ভিতরেই, যাতে credit হিসাব আর নিরাপত্তা ঠিক থাকে। */
+function containsPersonalContact(text) {
+  var raw = String(text || "");
+  var bnDigits = "০১২৩৪৫৬৭৮৯";
+  var norm = raw.replace(/[০-৯]/g, function (d) { return String(bnDigits.indexOf(d)); }).toLowerCase();
+  if (/whatsapp|হোয়াটসঅ্যাপ|হোয়াটসাপ|instagram|ইনস্টাগ্রাম|ইনস্টা|wa\.me|instagram\.com|facebook\.com|fb\.com|messenger|t\.me\//.test(norm)) return true;
+  if (/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/.test(norm)) return true;
+  var digits = norm.replace(/[^0-9+]/g, "");
+  if (/(\+?880|0)1[3-9][0-9]{8}/.test(digits)) return true;
+  if (/[0-9][0-9\s-]{8,}[0-9]/.test(norm) && digits.replace(/\+/g, "").length >= 10) return true;
+  return false;
+}
 /* Message পাঠানো, cloud-এও যায়। */
 function sendChatMsg(ev, username) {
   ev.preventDefault();
@@ -550,6 +580,11 @@ function sendChatMsg(ev, username) {
   }
   var text = $("chatInput").value.trim();
   if (!text) return false;
+  if (containsPersonalContact(text)) {
+    toast(state.lang === "bn" ? "Personal number/WhatsApp/Instagram share করা যাবে না — কথা হবে app-এর chat-এই"
+      : "Personal numbers/WhatsApp/Instagram cannot be shared — talk inside the app chat");
+    return false;
+  }
   var msg = { id: "chat-" + Date.now(), type: "chatmsg", from: state.me.username, to: username, text: text, time: Date.now() };
   chatMsgs(username).push(msg);
   save(); saveSwapToCloud(msg); renderChat();

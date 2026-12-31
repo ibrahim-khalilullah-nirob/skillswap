@@ -317,6 +317,9 @@ function openCommunity(skill) {
   box.innerHTML =
     '<div class="card">' + coverHtml(meta, ";border-radius:12px") +
     "<h3>" + esc(skillLabel(skill)) + (state.lang === "bn" ? " কমিউনিটি</h3>" : " Community</h3>") +
+    '<p class="hint">' + (state.lang === "bn"
+      ? "Community থেকে সদস্যের profile দেখে detailsসহ interest পাঠানো যাবে, আবার post দেখেও interest পাঠানো যাবে।"
+      : "From the community, send interest with full details from a member profile or from a post.") + "</p>" +
     '<button class="primary-btn" onclick="postInCommunity(\'' + skill + '\')">' +
     (state.lang === "bn" ? "এই কমিউনিটিতে পোস্ট করো" : "Post in this community") + "</button></div>" +
     "<h3>" + (state.lang === "bn" ? "সদস্য" : "Members") + "</h3>" +
