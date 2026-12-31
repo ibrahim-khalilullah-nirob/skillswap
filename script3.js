@@ -21,7 +21,7 @@ var CHAT_TICK_MS = 1000;
 function chatMetaFor(username) {
   if (!state.chatMeta) state.chatMeta = {};
   if (!state.chatMeta[username])
-    state.chatMeta[username] = { minsLeft: 60, creditLeft: 3, talked: 0, status: "idle", learn: "both", waitUntil: 0, premium: false };
+    state.chatMeta[username] = { minsLeft: 60, creditLeft: 3, talked: 0, status: "idle", learn: "both", partnerLearn: "both", waitUntil: 0, premium: false };
   return state.chatMeta[username];
 }
 /* কারো সঙ্গে সব message-এর তালিকা। */
@@ -73,8 +73,8 @@ function renderChat() {
     })
     .sort(function (a, b) { return lastAt(b.username) - lastAt(a.username); });
   list.innerHTML = '<p class="hint">' + (bn
-    ? "এখানে শুধু তারাই আছে, যারা তোমার swap accept করেছে। যার সঙ্গে শেষে কথা হয়েছে সে সবার উপরে। Profile-এ click করলেই direct chat box খুলবে। Session নেওয়ার সময় ৩ credit কাটে, ১ ঘণ্টা কথা; extra ১ ঘণ্টা চাইলে Use credit-এ আবার ৩ কাটে। প্রতিবার ledger-এ কখন, কত, কেন — সব দেখা যাবে। বিরতিতে কাটবে না। (নমুনা গতি: ১ সেকেন্ড = ১ মিনিট)"
-    : "Only people who accepted your swap are here. Whoever you talked to last is on top. Tap a profile to open its chat box directly. Taking a session deducts 3 credits for 1 hour of talking; Use credit deducts 3 again for 1 extra hour. Every deduction shows in the ledger with when, how much and why. Breaks are free. (Sample speed: 1 second = 1 minute)") + "</p>" +
+    ? "এখানে শুধু তারাই আছে, যারা তোমার swap accept করেছে। যার সঙ্গে শেষে কথা হয়েছে সে সবার উপরে। Profile-এ click করলেই direct chat box খুলবে। Session নেওয়ার সময় ৩ credit কাটে, ১ ঘণ্টা কথা; extra ১ ঘণ্টা চাইলে Use credit-এ আবার ৩ কাটে। প্রতিবার ledger-এ কখন, কত, কেন — সব দেখা যাবে। বিরতিতে কাটবে না।"
+    : "Only people who accepted your swap are here. Whoever you talked to last is on top. Tap a profile to open its chat box directly. Taking a session deducts 3 credits for 1 hour of talking; Use credit deducts 3 again for 1 extra hour. Every deduction shows in the ledger with when, how much and why. Breaks are free.") + "</p>" +
     (members.length ? "" : '<p class="muted">' + (bn
       ? "এখনো কোনো chat নেই। Feed থেকে কারো post-এ Interested দাও — ও accept করলেই এখানে chat আসবে।"
       : "No chats yet. Tap Interested on a Feed post — once they accept, the chat appears here.") + "</p>") +
@@ -83,7 +83,7 @@ function renderChat() {
       var last = chatMsgs(m.username).slice(-1)[0];
       return '<button class="chat-row" onclick="openChat(\'' + esc(m.username) + '\')">' + avatarHtml(m) +
         '<span class="grow"><span class="name-line">' + esc(m.name) + ' <span class="username">@' + esc(m.username) + "</span>" +
-        (m.sample ? ' <span class="badge sample">' + (bn ? "নমুনা" : "Sample") + "</span>" : "") + "</span>" +
+        "</span>" +
         '<span class="muted">' + esc(last ? last.text : skillLabel((m.skills || [])[0] || "")) + "</span></span>" +
         (meta && meta.status === "running" ? '<span class="badge">● ' + (bn ? "চলছে" : "Live") + "</span>" : "") +
         '<span class="chat-open">' + (bn ? "চ্যাট খোলো" : "Open chat") + " ›</span></button>";
@@ -102,7 +102,19 @@ function renderChat() {
       ' onclick="setChatLearn(\'' + partner.username + '\',\'' + mode + '\')">' + label + "</button>";
   };
   /* একদিক বাছলেই অন্যদিক ঠিক: দুজনেই শিখবো/শেখাবো হতে পারবে না। */
-  var pairLine = meta.learn === "me"
+  if (!meta.partnerLearn) meta.partnerLearn = "both";
+  var choiceLabel = function (mode) {
+    return mode === "me" ? (bn ? "আমি শিখবো" : "I learn")
+      : mode === "partner" ? (bn ? "আমি শেখাবো" : "I teach")
+      : (bn ? "দুজনেই শিখবো" : "We both learn");
+  };
+  var pairValid = (meta.learn === "me" && meta.partnerLearn === "partner") ||
+    (meta.learn === "partner" && meta.partnerLearn === "me") ||
+    (meta.learn === "both" && meta.partnerLearn === "both");
+  var pairLine = !pairValid
+    ? (bn ? "দুজনের বাছাই মিলছে না — একজন শিখলে আরেকজনকে শেখাতে হবে, নাহলে দুজনকেই “দুজনেই শিখবো” বাছতে হবে। একই বাছাই হলে session শুরু হবে না।"
+          : "Your choices do not match — if one learns the other must teach, or both must choose “We both learn”. Same choice cannot start a session.")
+    : meta.learn === "me"
     ? (bn ? "আমি শিখবো → ও শেখাবে · আমার ৩ credit কাটবে" : "I learn → partner teaches · my 3 credits")
     : meta.learn === "partner"
     ? (bn ? "আমি শেখাবো → ও শিখবে · ওর ৩ credit কাটবে, আমার নয়" : "I teach → partner learns · partner's 3 credits, not mine")
@@ -119,7 +131,6 @@ function renderChat() {
     var hrs = Math.max(0, Math.ceil((meta.waitUntil - Date.now()) / 3600000));
     controls = '<div class="chat-end"><b>' + (bn ? "অপেক্ষা চলছে" : "Waiting") + "</b>" +
       '<p class="hint">' + (bn ? "আর " + bnNum(hrs) + " ঘণ্টা পর আবার ৩০ মিনিট কথা বলতে পারবে।" : "In " + hrs + " hours you can talk again for 30 minutes.") + "</p>" +
-      '<button class="ghost-btn" onclick="chatSkipWait(\'' + partner.username + '\')">' + (bn ? "নমুনা: ৪৮ ঘণ্টা পার করো → ৩০ মিনিট শুরু" : "Sample: skip 48 hours → start 30 minutes") + "</button>" +
       '<button class="ghost-btn" onclick="chatOff(\'' + partner.username + '\')">⏹ ' + (bn ? "বন্ধ করো" : "Turn off") + "</button></div>";
   } else if (meta.status === "ended") {
     controls = '<div class="chat-end"><b>' + (bn ? "সময় শেষ! এখন বাছো:" : "Time is up! Choose:") + "</b>" +
@@ -144,7 +155,7 @@ function renderChat() {
     '<div class="chat-head"><button class="chat-back" onclick="closeChat()" aria-label="' +
     (bn ? "সব chat-এ ফেরো" : "Back to all chats") + '">‹</button>' + avatarHtml(partner) +
     '<div class="grow"><div class="name-line">' + esc(partner.name) + ' <span class="username">@' + esc(partner.username) + "</span>" +
-    (partner.sample ? ' <span class="badge sample">' + (bn ? "নমুনা" : "Sample") + "</span>" : "") + "</div>" +
+    "</div>" +
     '<div class="muted">' + esc(skillLabel((partner.skills || [])[0] || "")) + "</div></div></div>" +
     '<div class="chat-meter"><span>⏱ <b id="chatMins">' + bnNum(meta.minsLeft) + "</b> " + (bn ? "মিনিট বাকি" : "minutes left") + "</span>" +
     '<span>🪙 <b id="chatCredit">' + bnNum(meta.creditLeft) + "</b> credit " + (bn ? "বাকি" : "left") + "</span>" +
@@ -153,11 +164,13 @@ function renderChat() {
     learnBtn("me", bn ? "আমি শিখবো" : "I learn") +
     learnBtn("both", bn ? "দুজনেই শিখবো" : "We both learn") +
     learnBtn("partner", bn ? "আমি শেখাবো" : "I teach") + "</div>" +
-    '<p class="hint"><b>' + pairLine + "</b><br>" + (bn
-      ? "দুজনেই “আমি শিখবো” হতে পারবে না — একজন শিখলে আরেকজন শেখাবে, নাহলে দুজনেই শিখবো। যে শিখবে তার credit কাটবে, শেখালে কাটবে না। " +
+    '<p class="hint"><b>' + pairLine + "</b><br>" +
+      (bn ? "তুমি বেছেছো: <b>" + choiceLabel(meta.learn) + "</b> · ও বেছেছে: <b>" + choiceLabel(meta.partnerLearn) + "</b><br>"
+          : "You chose: <b>" + choiceLabel(meta.learn) + "</b> · Partner chose: <b>" + choiceLabel(meta.partnerLearn) + "</b><br>") + (bn
+      ? "দুজনেই আলাদা করে বাছতে পারবে — কিন্তু একই বাছাই (দুজনেই শিখবো/দুজনেই শেখাবো) হবে না; একজন শিখলে আরেকজন শেখাবে, নাহলে দুজনেই “দুজনেই শিখবো”। যে শিখবে তার credit কাটবে, শেখালে কাটবে না। " +
         (learnLocked ? "Session শুরু হয়ে গেছে, তাই এই বাছাই আর বদলানো যাবে না — বন্ধ করে নতুন session-এ আবার বাছা যাবে।" : "Session শুরু করলে এই বাছাই আর বদলানো যাবে না।") +
         " ২০ মিনিট কথা = ১ credit।"
-      : "Both sides cannot choose “I learn” — if one learns, the other teaches, or both learn together. Whoever learns pays; teaching is free. " +
+      : "Both sides choose separately — but the same choice (both “I learn” or both “I teach”) is not allowed; if one learns the other teaches, or both choose “We both learn”. Whoever learns pays; teaching is free. " +
         (learnLocked ? "The session has started, so this choice is locked — turn it off to choose again in a new session." : "Once the session starts, this choice cannot be changed.") +
         " 20 minutes of talking = 1 credit.") + "</p>" +
     '<div class="chat-msgs" id="chatMsgs">' + (msgs.length ? msgs.map(function (msg) {
@@ -183,7 +196,17 @@ function setChatLearn(username, mode) {
     return;
   }
   if (mode !== "me" && mode !== "both" && mode !== "partner") return;
-  meta.learn = mode; save(); renderChat();
+  meta.learn = mode;
+  var partner = memberByUsername(username);
+  if (partner && partner.sample) {
+    /* ওপাশের বাছাইও দেখা যাবে — মিলিয়ে বাছে, একই বাছাই নয়। */
+    meta.partnerLearn = mode === "me" ? "partner" : mode === "partner" ? "me" : "both";
+  } else {
+    /* আসল মানুষ: আমার বাছাই cloud-এ যাবে, ওর পর্দায় দেখা যাবে। */
+    saveSwapToCloud({ id: "learn-" + state.me.username + "-" + username, type: "learnchoice",
+      from: state.me.username, to: username, choice: mode, time: Date.now() });
+  }
+  save(); renderChat();
 }
 /* Chat-এর credit কাটা ledger-এ লেখা: কখন, কত, কেন। */
 function chatLedger(username, amount, whyBn, whyEn) {
@@ -218,6 +241,16 @@ function chatStart(username, extra) {
   var meta = chatMetaFor(username);
   /* চলমান session আবার শুরু করা যাবে না — বাছাইও lock থাকবে। */
   if (meta.status === "running" || meta.status === "break") return;
+  /* দুজনের বাছাই মিলতে হবে — একই বাছাই হলে session শুরু হবে না। */
+  if (!meta.partnerLearn) meta.partnerLearn = "both";
+  var pairOk = (meta.learn === "me" && meta.partnerLearn === "partner") ||
+    (meta.learn === "partner" && meta.partnerLearn === "me") ||
+    (meta.learn === "both" && meta.partnerLearn === "both");
+  if (!pairOk) {
+    toast(state.lang === "bn" ? "দুজনের বাছাই একই হয়ে গেছে — একজন শিখলে আরেকজন শেখাবে, নাহলে দুজনেই “দুজনেই শিখবো” বাছো"
+      : "Both chose the same — if one learns the other must teach, or both choose “We both learn”");
+    return;
+  }
   if ((meta.learn === "me" || meta.learn === "both") && state.me.credits < 3) {
     toast(state.lang === "bn" ? "Credit কম — ওয়ালেট থেকে credit কেনো" : "Not enough credits — buy some in Wallet");
     showPage("wallet"); return;
@@ -258,13 +291,6 @@ function chatWait(username) {
   meta.status = "wait"; meta.waitUntil = Date.now() + 48 * 3600000;
   save(); renderChat();
   toast(state.lang === "bn" ? "৪৮ ঘণ্টা অপেক্ষা — তারপর আবার ৩০ মিনিট কথা বলতে পারবে" : "Wait 48 hours — then you can talk again for 30 minutes");
-}
-/* নমুনা: demo-তে ৪৮ ঘণ্টা পার করে দেখানো। */
-function chatSkipWait(username) { // নমুনা: demo-তে ৪৮ ঘণ্টা পার করে দেখানো
-  var meta = chatMetaFor(username);
-  meta.minsLeft = 30; meta.creditLeft = 2; meta.talked = 0; meta.premium = false; meta.status = "running";
-  chatLedger(username, 0, "৪৮ ঘণ্টা অপেক্ষার পর ৩০ মিনিট, credit কাটেনি", "30 minutes after waiting 48 hours, no credit deducted");
-  save(); renderChat(); ensureChatTimer();
 }
 /* Premium (নমুনা): এই session-এ credit কাটবে না। */
 function chatPremium(username) {
@@ -312,17 +338,15 @@ function sendChatMsg(ev, username) {
   var msg = { id: "chat-" + Date.now(), type: "chatmsg", from: state.me.username, to: username, text: text, time: Date.now() };
   chatMsgs(username).push(msg);
   save(); saveSwapToCloud(msg); renderChat();
-  var partner = memberByUsername(username);
-  if (partner && partner.sample) setTimeout(function () {
-    chatMsgs(username).push({ id: "chat-r" + Date.now(), type: "chatmsg", from: username, to: state.me.username,
-      text: state.lang === "bn" ? "ঠিক আছে, শুরু করি! (নমুনা উত্তর)" : "Okay, let us start! (sample reply)", time: Date.now() });
-    save(); if (state.page === "chat") renderChat();
-  }, 1200);
   return false;
 }
 /* অন্য phone থেকে আসা message মেলানো। */
 function mergeRemoteChats(docs) {
   if (!state.me) return;
+  docs.filter(function (x) { return x.type === "learnchoice" && x.to === state.me.username; }).forEach(function (x) {
+    var meta = chatMetaFor(x.from);
+    if (meta.status === "idle" && x.choice) meta.partnerLearn = x.choice; // ওর বাছাই আমার পর্দায়
+  });
   docs.filter(function (x) { return x.type === "chatmsg"; }).forEach(function (msg) {
     var other = msg.from === state.me.username ? msg.to : msg.to === state.me.username ? msg.from : "";
     if (!other) return;

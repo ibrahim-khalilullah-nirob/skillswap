@@ -77,8 +77,10 @@ function loadFromCloud(force) {
     var docs = snap.docs.map(function (d) { return d.data(); });
     state.remoteInterests = docs.filter(function (x) { return x.type === "interest"; });
     state.remoteRatings = docs.filter(function (x) { return x.type === "rating"; });
+    applyAcceptedInterests(); // accept আগে বসলে chat-এর দরজা ঠিকমতো খোলে
     mergeRemoteChats(docs);
-    applyAcceptedInterests();
+    if (typeof mergeRemoteChatSessions === "function") mergeRemoteChatSessions(docs);
+    if (typeof applyChatPayments === "function") applyChatPayments(docs);
     if (state.me) renderAll(); // rating/ranking/profile সব হালনাগাদ
   }).catch(function () { restoreCloudCache(); if (state.me) renderAll(); }).then(finish, finish);
 }
@@ -141,7 +143,8 @@ function memberRow(m, rank) {
     '<div class="chips">' + m.skills.map(function (s) { return '<span class="chip soft">' + esc(skillLabel(s)) + "</span>"; }).join("") + "</div></div>" +
     '<div style="text-align:right"><div class="stars">' + ratingLabel(m) + '</div>' +
     '<div class="muted">' + (state.lang === "bn" ? "গড় রেটিং" : "Avg rating") + "</div>" +
-    '<button class="ghost-btn" onclick="openProfile(\'' + m.id + '\')">' + (state.lang === "bn" ? "প্রোফাইল" : "Profile") + "</button></div></div>";
+    '<button class="ghost-btn" onclick="openProfile(\'' + m.id + '\')">' + (state.lang === "bn" ? "প্রোফাইল" : "Profile") + "</button>" +
+    (state.me && m.username !== state.me.username ? interestButton(m, null) : "") + "</div></div>";
 }
 
 /* ---------- Dashboard ---------- */
@@ -230,11 +233,19 @@ function postTypeLabel(type) {
   var map = { swap: ["Swap চাই", "Want to swap"], learn: ["শিখতে চাই", "Want to learn"], teach: ["শেখাতে চাই", "Want to teach"] };
   return map[type] ? map[type][state.lang === "bn" ? 0 : 1] : type;
 }
+/* তারিখ-সময় ভাষা অনুযায়ী: বাংলায় AM/PM নয়, ২৪ ঘণ্টার হিসাব। */
+function formatDateTime(time, short) {
+  var opts = short
+    ? { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }
+    : { day: "numeric", month: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" };
+  if (state.lang === "bn") opts.hour12 = false;
+  return new Date(time).toLocaleString(state.lang === "bn" ? "bn-BD" : "en-GB", opts);
+}
 /* একটা post-এর card বানানো। */
 function postCard(p) {
   var author = memberById(p.authorId) || memberByUsername(p.authorUsername) || { name: p.authorName || "?", username: p.authorUsername || "", skills: [], photo: "" };
   var sampleBadge = p.sample ? ' <span class="badge sample">' + (state.lang === "bn" ? "নমুনা" : "Sample") + "</span>" : "";
-  var when = new Date(p.time).toLocaleString(state.lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  var when = formatDateTime(p.time, true);
   return '<article class="card"><div class="post-head">' + avatarHtml(author) +
     '<div><div class="name-line">' + esc(author.name) + ' <span class="username">@' + esc(author.username) + "</span>" + sampleBadge + "</div>" +
     '<div class="muted">' + memberMeta(author) + " · " + when + "</div></div>" +
@@ -369,13 +380,13 @@ function requestSwap(partnerId) {
   closeProfile(); showPage("sessions");
   toast(state.lang === "bn"
     ? "Swap নিশ্চিত! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + " — net −" + bnNum(netFor(cost)) + " credit, chat box খুলেছে"
-    : "Swap confirmed! Learning −" + cost + ", teaching +" + netFor(cost) + " — net −" + netFor(cost) + " credits, chat box খুলেছেed");
+    : "Swap confirmed! Learning −" + cost + ", teaching +" + netFor(cost) + " — net −" + netFor(cost) + " credits, chat box opened");
 }
 
 
 /* ---------- আগ্রহ / Notification / Accept ----------
    নিয়ম: আগ্রহ পাঠালে credit কাটে না। মালিক profile দেখে accept করলেই
-   দুই পক্ষের net অর্ধেক credit কাটে (platform ৫০% রাখে), chat box খুলেছে হয়। */
+   দুই পক্ষের net অর্ধেক credit কাটে (platform ৫০% রাখে), chat box খোলে। */
 /* আসা আর পাঠানো সব আগ্রহ একসঙ্গে। */
 function allInterests() {
   var seen = {}, out = [];
@@ -466,7 +477,7 @@ function sampleAccept(id) {
   save(); saveProfileToCloud(state.me); saveInterestToCloud(it); renderAll();
   toast(state.lang === "bn"
     ? "🔔 " + partner.name + " (নমুনা) accept করেছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", chat box খুলেছে"
-    : "🔔 " + partner.name + " (Sample) accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", chat box খুলেছেed");
+    : "🔔 " + partner.name + " (Sample) accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", chat box opened");
 }
 /* Accept হলেই credit হিসাব, session তৈরি, chat খোলে। */
 function acceptInterest(id) {
@@ -500,7 +511,7 @@ function acceptInterest(id) {
   showPage("sessions");
   toast(state.lang === "bn"
     ? "Swap accept হয়েছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", chat box খুলেছে"
-    : "Swap accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", chat box খুলেছেed");
+    : "Swap accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", chat box opened");
 }
 /* বাদ দিলে কোনো credit কাটে না। */
 function declineInterest(id) {
@@ -538,7 +549,7 @@ function applyAcceptedInterests() {
     state.appliedInterests.push(it.id); changed = true;
     toast(state.lang === "bn"
       ? "🔔 " + partner.name + " accept করেছে! শেখার খরচ −" + bnNum(cost) + ", শেখানো আয় +" + bnNum(netFor(cost)) + ", net −" + bnNum(netFor(cost)) + ", chat box খুলেছে"
-      : "🔔 " + partner.name + " accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", chat box খুলেছেed");
+      : "🔔 " + partner.name + " accepted! Learning −" + cost + ", teaching +" + netFor(cost) + ", net −" + netFor(cost) + ", chat box opened");
   });
   if (changed) { save(); saveProfileToCloud(state.me); if (state.me) renderAll(); }
 }
@@ -744,7 +755,7 @@ function renderWallet() {
     '<div class="card"><h4>' + (bn ? "হিসাবের খাতা" : "Ledger") + "</h4>" +
     (state.ledger.length ? state.ledger.map(function (l) {
       return '<div class="ledger-item"><span>' + esc(l.text) + '<br><span class="muted">' +
-        new Date(l.time).toLocaleString(bn ? "bn-BD" : "en-GB") + '</span></span>' +
+        formatDateTime(l.time) + '</span></span>' +
         '<span class="' + (l.amount >= 0 ? "plus" : "minus") + '">' + (l.amount >= 0 ? "+" : "") + bnNum(l.amount) + "</span></div>";
     }).join("") : '<p class="muted">—</p>') + "</div>";
   Object.keys(keep).forEach(function (id) { var el = $(id); if (el) el.value = keep[id]; });
