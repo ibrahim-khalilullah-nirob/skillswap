@@ -65,7 +65,7 @@ function loadFromCloud(force) {
   state._cloudLoading = true; state._cloudAt = now;
   var done = 0;
   function finish() { if (++done >= 3) { state._cloudLoading = false; saveCloudCache(); } }
-  db.collection("profiles").limit(50).get().then(function (snap) {
+  db.collection("profiles").limit(200).get().then(function (snap) { // নতুন profile-ও যেন search-এ আসে, তাই সীমা বড়
     state.remoteProfiles = snap.docs.map(function (d) { var p = d.data(); p.id = "r-" + p.username; p.photo = p.photo || ""; delete p.passHash; return p; });
     if (state.me) renderAll();
   }).catch(function () { restoreCloudCache(); if (state.me) renderAll(); }).then(finish, finish);
@@ -147,15 +147,59 @@ function memberRow(m, rank) {
     (state.me && m.username !== state.me.username ? interestButton(m, null) : "") + "</div></div>";
 }
 
+/* ---------- Search: নাম / @username / skill ----------
+   Profile তৈরি হলেই search-এ আসবে: নিজেরটা সঙ্গে সঙ্গে (allMembers-এ আমি আছি),
+   অন্য phone-এর নতুন profile cloud থেকে আসে। Skill বাংলা বা English —
+   যেভাবেই লেখা হোক, দুই ভাষাতেই মিলবে (যেমন: ফটোগ্রাফি = Photography)। */
+/* Search-এর লেখা পরিষ্কার করা: সামনের @ বাদ, ছোট হাতের, বাড়তি ফাঁক বাদ। */
+function searchQuery(id) {
+  return ($(id).value || "").trim().toLowerCase().replace(/^@/, "").replace(/\s+/g, " ");
+}
+/* একটা skill-এর সব নাম একসঙ্গে: যেমন লেখা আছে + বাংলা + English। */
+function skillSearchText(skill) {
+  var parts = [skill];
+  SKILLS.forEach(function (s) {
+    if (s.name === skill || s.bn === skill) parts.push(s.name, s.bn);
+  });
+  SKILL_DICT.forEach(function (pair) {
+    if (pair[0] === skill || pair[1].toLowerCase() === String(skill).toLowerCase()) parts.push(pair[0], pair[1]);
+  });
+  return parts.join(" ").toLowerCase();
+}
+/* সদস্য search-এর লেখার সঙ্গে মেলে কিনা: নাম, @username, skill — তিনটাই। */
+function memberMatches(m, q) {
+  if (!q) return true;
+  var hay = [m.name, m.username].concat((m.skills || []).map(skillSearchText)).join(" ").toLowerCase();
+  return hay.indexOf(q) !== -1;
+}
+/* নতুন profile অন্য phone-এ তৈরি হলে cache-এর জন্য দেরি হতে পারে।
+   পুরো @username লিখলে cloud থেকে শুধু ওই একটা profile এনে search-এ বসানো হয়
+   (একবারে একটা read, লেখা থামার পর — quota বাঁচাতে)। */
+var _usernameFetchAt = {};
+function fetchProfileByUsername(q) {
+  if (!db || !/^[a-z0-9._]{3,}$/.test(q)) return;
+  if (allMembers().some(function (m) { return m.username === q; })) return;
+  if (_usernameFetchAt[q] && Date.now() - _usernameFetchAt[q] < 60000) return;
+  _usernameFetchAt[q] = Date.now();
+  clearTimeout(fetchProfileByUsername._t);
+  fetchProfileByUsername._t = setTimeout(function () {
+    db.collection("profiles").doc(q).get().then(function (doc) {
+      if (!doc.exists) return;
+      var p = doc.data(); p.id = "r-" + p.username; p.photo = p.photo || ""; delete p.passHash;
+      state.remoteProfiles = state.remoteProfiles.filter(function (x) { return x.username !== p.username; }).concat([p]);
+      renderDashSearch(); renderRanking(); renderMembers();
+    }).catch(function () {});
+  }, 600);
+}
+
 /* ---------- Dashboard ---------- */
 function renderDashSearch() {
-  var q = ($("dashSearch").value || "").trim().toLowerCase().replace(/^@/, "");
+  var q = searchQuery("dashSearch");
   var box = $("dashSearchResults");
   if (!q) { box.innerHTML = ""; return; }
+  fetchProfileByUsername(q);
   var all = ranked(allMembers());
-  var hits = all.filter(function (m) {
-    return m.name.toLowerCase().indexOf(q) !== -1 || m.username.toLowerCase().indexOf(q) !== -1;
-  });
+  var hits = all.filter(function (m) { return memberMatches(m, q); });
   box.innerHTML = hits.length
     ? hits.map(function (m) { return memberRow(m, all.indexOf(m) + 1); }).join("")
     : '<p class="muted">' + (state.lang === "bn" ? "কাউকে পাওয়া গেল না।" : "No one found.") + "</p>";
@@ -190,7 +234,7 @@ function renderDashboard() {
     '<div class="stat"><b>' + bnNum(SKILLS.length) + "</b>" + (state.lang === "bn" ? "কমিউনিটি" : "Community") + "</div>" +
     '<div class="stat"><b>' + bnNum(totalSwaps) + "</b>" + (state.lang === "bn" ? "সোয়াপ" : "Swap") + "</div>" +
     '<div class="stat"><b>' + bnNum(avgR) + "★</b>" + (state.lang === "bn" ? "গড় রেটিং" : "Average rating") + "</div>";
-  $("dashSearch").placeholder = state.lang === "bn" ? "নাম / @username দিয়ে খুঁজো" : "Search by name / @username";
+  $("dashSearch").placeholder = state.lang === "bn" ? "নাম / @username / skill দিয়ে খুঁজো" : "Search by name / @username / skill";
   $("dashRanking").innerHTML = ranked(allMembers()).slice(0, 5).map(function (m, i) { return memberRow(m, i + 1); }).join("");
   var skill = $("dashSkill").value || SKILLS[0].name;
   var bySkill = ranked(allMembers().filter(function (m) { return m.skills.indexOf(skill) !== -1; }));
@@ -207,12 +251,13 @@ function setStarFilter(star, btn) {
 }
 /* Ranking তালিকা সাজানো। */
 function renderRanking() {
-  var q = ($("rankSearch").value || "").trim().toLowerCase().replace(/^@/, "");
+  var q = searchQuery("rankSearch");
+  if (q) fetchProfileByUsername(q);
   var list = ranked(allMembers());
   var withRank = list.map(function (m, i) { return { m: m, rank: i + 1 }; });
   var filtered = withRank.filter(function (x) {
     if (state.starFilter && bandOf(x.m.rating) !== state.starFilter) return false;
-    if (q && x.m.name.toLowerCase().indexOf(q) === -1 && x.m.username.toLowerCase().indexOf(q) === -1) return false;
+    if (q && !memberMatches(x.m, q)) return false;
     return true;
   });
   $("rankingList").innerHTML = filtered.length
@@ -341,12 +386,12 @@ function postInCommunity(skill) {
 
 /* ---------- সদস্য / Match / Swap ---------- */
 function renderMembers() {
-  var q = ($("memberSearch").value || "").trim().toLowerCase().replace(/^@/, "");
-  var list = ranked(allMembers()).filter(function (m) { return !state.me || m.id !== state.me.id; });
-  if (q) list = list.filter(function (m) {
-    return m.name.toLowerCase().indexOf(q) !== -1 || m.username.toLowerCase().indexOf(q) !== -1 ||
-      m.skills.join(" ").toLowerCase().indexOf(q) !== -1;
-  });
+  var q = searchQuery("memberSearch");
+  if (q) fetchProfileByUsername(q);
+  // Search না করলে তালিকায় অন্যরা; search করলে নিজের profile-ও আসবে,
+  // যাতে profile তৈরি করে নিজেই খুঁজে দেখতে পারো ঠিক আছে কিনা।
+  var list = ranked(allMembers()).filter(function (m) { return q || !state.me || m.id !== state.me.id; });
+  if (q) list = list.filter(function (m) { return memberMatches(m, q); });
   $("memberList").innerHTML = list.map(function (m) { return memberRow(m); }).join("");
 }
 /* দুই দিকের match খোঁজা: আমি যা চাই সে পারে, সে যা চায় আমি পারি। */

@@ -23,7 +23,7 @@ SkillSwap is a skill-exchange platform for Bangladesh. Match/accept deducts noth
 - Institute typed with 98 university/college suggestions (or type your own); department dropdown with Others to type your own (SSC/HSC included); batch typed freely
 - Edit Profile from My Profile — the button says Update Profile when editing
 - 5 free credits on sign-up; referral code gives both sides +5
-- Dashboard with member/community/swap/average-rating stats, ranking, and name/@username search showing rank position
+- Dashboard with member/community/swap/average-rating stats, ranking, and name/@username/skill search (skill matches in Bangla or English; a newly created profile is searchable right away) showing rank position
 - Ranking by average rating, skill-wise ranking, 3/4/5-star filter, "New" badge for unrated users
 - Feed with three post types (want to swap / want to learn / want to teach), refresh puts newest on top
 - Skill communities with real cover photos (no emoji badge); posts inside a community also appear in the Feed
@@ -49,7 +49,7 @@ Files: `index.html`, `style.css`, `script.js`, `script2.js`, `script3.js`, `docs
 ## Test steps
 1. Choose language → **Continue as Guest** (no login, 20 credits) — or Sign up → create profile (5 free credits)
 2. Log out → log in again with mobile number + password
-3. Search a @username on the Dashboard and see the rank position
+3. Search a name, @username or skill (Bangla or English) on the Dashboard and see the rank position
 4. Post in the Feed → Refresh → newest post on top
 5. Tap Interested on a post → match/accept deducts nothing → chat box opened, teach/learn automatic from the post (no select option)
 6. Chat page → tap a profile → chat box opens directly → start the chat (learner −3, teacher +1.5, platform 1.5; from a profile, the selection was made when sending interest), take a break (no deduction), at time-up choose Use credit / Wait 48 hours / Premium
