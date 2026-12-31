@@ -20,8 +20,9 @@
    profile দেখে Interested পাঠানোর সময়ই select, তারপর interest যায়।
    সময় শেষ হলে তিন option:
    Use credit (আবার ৬০ মিনিট) / Wait 48 hours (তারপর ৩০ মিনিট) / Premium (নমুনা)।
-   নমুনা গতি: demo-তে ১ সেকেন্ড = ১ মিনিট, যাতে judges চোখে দেখতে পায়। */
-var CHAT_TICK_MS = 1000;
+   Timer আসল সময়ের: ১ ঘণ্টা মানে আসল ১ ঘণ্টা — প্রতি আসল
+   ১ মিনিটে (৬০,০০০ ms) বাকি সময় ১ মিনিট করে কমে। */
+var CHAT_TICK_MS = 60000;
 /* প্রতিটা chat-এর হিসাব: বাকি সময়, বাকি credit, অবস্থা। */
 function chatMetaFor(username) {
   if (!state.chatMeta) state.chatMeta = {};
