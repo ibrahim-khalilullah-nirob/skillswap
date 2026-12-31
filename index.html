@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 </head>
 <body>
 <!-- ============================================================
@@ -197,7 +197,7 @@
         <button onclick="showPage('members')" data-i18n="members">সদস্য / Match</button>
         <button onclick="showPage('notifications')" data-i18n="notifications">Notification</button>
         <button onclick="showPage('sessions')" data-i18n="sessions">আমার Session</button>
-        <button onclick="showPage('chat')" data-i18n="chat">চ্যাট</button>
+        <button onclick="openChatList()" data-i18n="chat">চ্যাট</button>
         <button onclick="showPage('wallet')" data-i18n="wallet">ওয়ালেট</button>
         <button onclick="showPage('profile')" data-i18n="myProfile">আমার Profile</button>
         <a href="docs.html" target="_blank" rel="noopener" data-i18n="docs">ডকস</a>
@@ -210,6 +210,7 @@
     <button data-nav="profile" onclick="showPage('profile')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span data-i18n="profile">প্রোফাইল</span></button>
     <button data-nav="post" onclick="showPage('post')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span data-i18n="post">পোস্ট</span></button>
     <button data-nav="community" onclick="showPage('community')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 14.9c2.2.7 3.7 2.4 3.7 5.1"/></svg><span data-i18n="community">কমিউনিটি</span></button>
+    <button data-nav="chat" onclick="openChatList()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg><span data-i18n="chat">চ্যাট</span></button>
     <button data-nav="wallet" onclick="showPage('wallet')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="15" r="1.3" fill="currentColor"/></svg><span data-i18n="wallet">ওয়ালেট</span></button>
    </nav>
   </header>
@@ -234,7 +235,7 @@
             <button class="ghost-btn" onclick="showPage('members')" data-i18n="match">ম্যাচ</button>
             <button class="ghost-btn" onclick="showPage('community')" data-i18n="community">কমিউনিটি</button>
             <button class="ghost-btn" onclick="showPage('wallet')" data-i18n="wallet">ওয়ালেট</button>
-            <button class="ghost-btn" onclick="showPage('chat')" data-i18n="chat">চ্যাট</button>
+            <button class="ghost-btn" onclick="openChatList()" data-i18n="chat">চ্যাট</button>
           </div>
         </div>
         <div class="swap-visual" aria-hidden="true">
@@ -410,6 +411,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="script.js?v=22"></script>
 <script src="script2.js?v=22"></script>
-<script src="script3.js?v=23"></script>
+<script src="script3.js?v=24"></script>
 <datalist id="instList"><option value="Southeast University"><option value="Dhaka University"><option value="University of Rajshahi"><option value="University of Chittagong"><option value="Jahangirnagar University"><option value="Khulna University"><option value="Shahjalal University of Science and Technology (SUST)"><option value="BUET"><option value="RUET"><option value="CUET"><option value="KUET"><option value="DUET"><option value="Bangladesh Agricultural University (BAU)"><option value="Hajee Mohammad Danesh Science and Technology University (HSTU)"><option value="Mawlana Bhashani Science and Technology University (MBSTU)"><option value="Islamic University"><option value="Jagannath University"><option value="Comilla University"><option value="University of Barisal"><option value="Pabna University of Science and Technology (PUST)"><option value="Begum Rokeya University Rangpur (BRUR)"><option value="Noakhali Science and Technology University (NSTU)"><option value="Jashore University of Science and Technology (JUST)"><option value="Bangabandhu Sheikh Mujibur Rahman Science and Technology University (BSMRSTU)"><option value="Rangamati Science and Technology University (RMSTU)"><option value="Sher-e-Bangla Agricultural University"><option value="Chittagong Veterinary and Animal Sciences University"><option value="Sylhet Agricultural University"><option value="Bangladesh University of Professionals (BUP)"><option value="MIST"><option value="IUT"><option value="National University"><option value="Bangladesh Open University"><option value="NSU (North South University)"><option value="BRAC University"><option value="AIUB"><option value="Daffodil International University (DIU)"><option value="IUB"><option value="East West University (EWU)"><option value="UIU"><option value="AUST"><option value="ULAB"><option value="BUBT"><option value="Stamford University"><option value="Green University"><option value="City University"><option value="Eastern University"><option value="Primeasia University"><option value="ASA University"><option value="BUFT"><option value="IUBAT"><option value="UITS"><option value="Northern University Bangladesh"><option value="Presidency University"><option value="Canadian University of Bangladesh"><option value="German University Bangladesh"><option value="Fareast International University"><option value="World University of Bangladesh"><option value="Royal University of Dhaka"><option value="Sonargaon University"><option value="Uttara University"><option value="Manarat International University"><option value="Shanto-Mariam University"><option value="Bangladesh University"><option value="Prime University"><option value="People's University of Bangladesh"><option value="Atish Dipankar University"><option value="IBAIS University"><option value="Victoria University of Bangladesh"><option value="European University of Bangladesh"><option value="First Capital University"><option value="Khwaja Yunus Ali University"><option value="North East University Bangladesh"><option value="Leading University"><option value="Sylhet International University"><option value="Metropolitan University"><option value="Premier University"><option value="Port City International University"><option value="University of Creative Technology Chittagong"><option value="East Delta University"><option value="Feni University"><option value="Cox's Bazar International University"><option value="Notre Dame College"><option value="Dhaka College"><option value="Viqarunnisa Noon School and College"><option value="Ideal School and College"><option value="Dhaka City College"><option value="Rajshahi College"><option value="Chittagong College"><option value="Comilla Victoria College"><option value="Carmichael College"><option value="Government Azizul Haque College"><option value="Holy Cross College"><option value="Adamjee Cantonment College"><option value="Milestone College"><option value="Udayan Higher Secondary School"><option value="Monipur High School and College"><option value="Motijheel Ideal School and College"></datalist></body>
 </html>

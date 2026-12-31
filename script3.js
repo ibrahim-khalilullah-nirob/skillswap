@@ -25,19 +25,25 @@ function chatMsgs(username) {
   if (!state.chats[username]) state.chats[username] = [];
   return state.chats[username];
 }
-/* Profile-এ click করলেই direct সেই chat box। */
+/* Profile-এ click করলেই direct সেই chat box — শুধু ওই chat-ই দেখা যাবে,
+   তালিকা/অন্য chat নয়, Messenger-এর মতো। */
 function openChat(username) {
   closeProfile();
   state.chatWith = username;
   showPage("chat");
-  var box = $("chatBox");
-  if (box && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+/* Chat থেকে তালিকায় ফেরা। */
+function closeChat() { state.chatWith = null; renderChat(); window.scrollTo(0, 0); }
+/* Menu/Dashboard থেকে Chat-এ গেলে প্রথমে তালিকা। */
+function openChatList() { state.chatWith = null; showPage("chat"); }
 /* Chat page: profile অনুযায়ী তালিকা আর খোলা chat box। */
 function renderChat() {
   var list = $("chatList"), box = $("chatBox");
   if (!list || !box || !state.me) return;
   var bn = state.lang === "bn";
+  /* একটা chat খোলা থাকলে শুধু ওইটাই — তালিকা লুকানো, বাইরের chat দেখা যাবে না। */
+  list.style.display = state.chatWith ? "none" : "";
+  box.style.display = state.chatWith ? "" : "none";
   var partners = {};
   state.sessions.forEach(function (s) { partners[s.partnerUsername] = true; });
   var members = allMembers().filter(function (m) { return m.username !== state.me.username; })
@@ -88,8 +94,13 @@ function renderChat() {
     controls = '<button class="primary-btn" onclick="chatStart(\'' + partner.username + '\')">▶ ' +
       (bn ? "Session নাও (১ ঘণ্টা · এখনই ৩ credit কাটবে)" : "Take session (1 hour · 3 credits deducted now)") + "</button>";
   }
+  /* আগের scroll: নিচে থাকলে নতুন message-এ নিচেই, পুরনো পড়লে ওই জায়গাতেই। */
+  var prevMsgs = $("chatMsgs");
+  var keepScroll = prevMsgs && prevMsgs.scrollHeight - prevMsgs.scrollTop - prevMsgs.clientHeight > 60
+    ? prevMsgs.scrollTop : null;
   box.innerHTML =
-    '<div class="chat-head">' + avatarHtml(partner) +
+    '<div class="chat-head"><button class="chat-back" onclick="closeChat()" aria-label="' +
+    (bn ? "সব chat-এ ফেরো" : "Back to all chats") + '">‹</button>' + avatarHtml(partner) +
     '<div class="grow"><div class="name-line">' + esc(partner.name) + ' <span class="username">@' + esc(partner.username) + "</span>" +
     (partner.sample ? ' <span class="badge sample">' + (bn ? "নমুনা" : "Sample") + "</span>" : "") + "</div>" +
     '<div class="muted">' + esc(skillLabel((partner.skills || [])[0] || "")) + "</div></div></div>" +
@@ -110,7 +121,9 @@ function renderChat() {
     '<button class="primary-btn" type="submit">' + (bn ? "পাঠাও" : "Send") + "</button></form>" +
     '<div class="btn-row chat-controls">' + controls + "</div>";
   if (inputVal) $("chatInput").value = inputVal;
-  var msgsEl = $("chatMsgs"); if (msgsEl) msgsEl.scrollTop = msgsEl.scrollHeight;
+  /* Messenger-এর মতো: খুললেই/নতুন message-এ একদম নিচে, এর বেশি নিচে যাবে না। */
+  var msgsEl = $("chatMsgs");
+  if (msgsEl) msgsEl.scrollTop = keepScroll != null ? keepScroll : msgsEl.scrollHeight;
 }
 /* কে শিখবে বাছা: আমি/দুজনেই/আমি শেখাবো। */
 function setChatLearn(username, mode) { chatMetaFor(username).learn = mode; save(); renderChat(); }
