@@ -16,6 +16,7 @@ SkillSwap is a skill-exchange platform for Bangladesh. Learners spend credits, t
 
 ## Features
 - Bangla / English language choice; everything follows the chosen language, including skill names (রং করা → Painting) and professions (ব্যবসায়ী → Businessman)
+- **Guest mode — no login needed:** on the Log in screen, the big yellow "Continue as Guest" button opens the app instantly, free to use without logging in, with a labelled sample Student profile (20 credits), so judges can use every feature without a personal sign-up. The guest profile stays on that device only
 - Sign up once with full details, then log in from any phone with mobile number or @username + password; password eye toggle; forgot password (sample flow)
 - Mobile OTP login option (sample code shown on screen)
 - Unique @username, multiple skills (dropdown + Others), profile photo everyone can see, secret WhatsApp number
@@ -33,16 +34,16 @@ SkillSwap is a skill-exchange platform for Bangladesh. Learners spend credits, t
 - Wallet with credit packs, bKash/Nagad send-money steps + TrxID, card option (sample payment, labelled), ledger. **Student Profiles get a special student price — 20% off** credit packs; General Profiles pay the normal price
 - The price of credits is not decided yet — wallet packs are assumed samples for now; the real price will be decided later
 - Settings: language, theme colours, and Auto/Dark/Light appearance (one normal layout, balanced for everyone)
-- Firebase Firestore saves profiles, posts, swaps, notifications and ratings across phones (15-second auto-refresh), with localStorage fallback
+- Firebase Firestore saves profiles, posts, swaps, notifications and ratings across phones (2-minute auto-refresh), with localStorage fallback
 
 ## How to run
 No install needed — open the live link. To run locally, open `index.html` in a browser.
 Files: `index.html`, `style.css`, `script.js`, `docs.html` — plain HTML/CSS/JS, no framework.
 
-First time: Sign up and create your profile. Later: log in with mobile number or @username + password. Full demo-account instructions are in docs.html.
+**Easiest:** choose a language, then tap **"Continue as Guest"** on the Log in screen — you are straight inside with a sample Student profile and 20 credits. Or sign up and create your own profile; later log in with mobile number or @username + password. Full instructions are in docs.html.
 
 ## Test steps
-1. Choose language → Sign up → create profile (5 free credits)
+1. Choose language → **Continue as Guest** (no login, 20 credits) — or Sign up → create profile (5 free credits)
 2. Log out → log in again with mobile number + password
 3. Search a @username on the Dashboard and see the rank position
 4. Post in the Feed → Refresh → newest post on top
